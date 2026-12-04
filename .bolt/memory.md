@@ -18,7 +18,7 @@
 
 - JSX + Tailwind + lucide-react icons only (per `.bolt/prompt`); `@/` path alias.
 - Header language picker always available; language switching low-friction.
-- Voice read-aloud first-class: ElevenLabs online, device speech synthesis offline fallback; scan screen has voice record button.
+- Voice read-aloud first-class: ElevenLabs online, device speech synthesis offline fallback; scan screen has voice record button plus a "Upload a PDF (QR bill)" button beside it.
 - Collective Threat Radar: inline SVG map of Switzerland, pulsing red markers per canton/region sized by report count, labeled with localized region name + count; no external map service (offline-safe). Includes weekly trend line, advisory feed, and a yellow demo button simulating reports crossing k ≥ 3 (live pitch).
 - Anti-Scam Gym: Duolingo-style mini-game (30s timer, points + speed bonus, streak multiplier, confetti/stars), works offline.
 - Admin Console (secret `/admin` route): Alerts (filter/triage, internal notes), Data Workbench (search, demo wave injection, one-tap demo reset, PII self-check), Provider Alerts (create/toggle/delete).
@@ -34,10 +34,14 @@
 - AI pipeline deployed: Qwen vision OCR, Whisper voicemail transcription (needs Infomaniak product ID; returns "temporarily unavailable"), Apertus explanations; no thinking mode with tool calling/JSON on Apertus; server-side text normalization for ElevenLabs Flash v2.5.
 - i18n: per-locale dictionaries behind shared i18n module; language resolution: explicit choice (persisted) → URL `lang` param → device language. Schwizerdütsch not a selectable locale.
 - All game mechanics and forensic checks client-side to stay offline-capable.
+- PDF QR-bill upload: uses `@firecrawl/anydoc-wasm` (browser WASM build — plain `@firecrawl/anydoc` is Node-only), fully on-device and offline once cached. Runs the same SPC math checks as scanned QR. Reconstruction step rebuilds the SPC payload from extracted fields for text-embedded bills; SMS-style analysis handles unstructured text; image-only (scanned) PDFs prompt user to photograph the QR code instead. New locale strings across all six languages.
+- `parseQrBill` splits on single newlines to preserve empty SPC fields (fixed line positions required for the 31-line check); demo "Tampered QR bill" payload was one line short — fixed, now correctly flags bad IBAN.
+- PDF metadata/tamper heuristics (PRD item) remain separate and unimplemented.
 
 ## Open questions & assumptions
 
 - Not yet implemented (per PRD): wiring GPS capture into scan flow, Whisper product-ID setting, admin audit-log, CSV export in Data Workbench, Apertus 8B fallback, Ministral vision option, Schwizerdütsch locale, PDF-producer metadata heuristic. First two affect the live demo most.
+- PDF pipeline verified end-to-end only with a synthetic QR-bill PDF; real-world PDFs vary — field-reconstruction edge cases may surface.
 - Offline behavior for language switching and voice fallback untested; language persistence vs URL param precedence unverified.
 - Radar markers use approximate regional positioning; precise geos may not be needed. Gym timing/points may need tuning.
 - Amount z-score baselines derive from synthetic data — validate against real Swiss billing distributions post-hackathon.
