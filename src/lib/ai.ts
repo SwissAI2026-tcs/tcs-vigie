@@ -120,3 +120,25 @@ export async function speakWithCloud(text: string, lang: Lang): Promise<Blob | n
     return null;
   }
 }
+
+// Admin console: draft a multilingual campaign summary via Apertus. The cluster
+// facts are already anonymized (artifact hash, counts, regions, domains).
+export async function draftCampaignSummary(facts: string, lang: Lang): Promise<string | null> {
+  if (!navigator.onLine) return null;
+  try {
+    const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/vigie-ai`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ text: facts, lang }),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const explanation = typeof data?.explanation === 'string' ? data.explanation.trim() : '';
+    return explanation || null;
+  } catch {
+    return null;
+  }
+}

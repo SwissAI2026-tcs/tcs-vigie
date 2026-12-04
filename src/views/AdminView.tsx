@@ -3,15 +3,18 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import {
   ShieldAlert, LogOut, Trash2, Loader2, Mail, Lock, RefreshCw, BarChart3,
   Inbox, Database, Megaphone, CheckCircle2, Eye, XCircle, Sparkles, Waves, Search, Plus,
+  Layers, Send, ThumbsUp,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { dict, type Lang } from '../lib/i18n';
 import { REGIONS } from '../lib/privacy';
 import { langFromPath } from '../lib/langFromPath';
 import { submitReport, type ProviderAlert } from '../lib/radar';
+import { draftCampaignSummary } from '../lib/ai';
 
-type Tab = 'alerts' | 'workbench' | 'provider';
-type TriageStatus = 'new' | 'reviewing' | 'confirmed' | 'dismissed';
+type Tab = 'alerts' | 'campaigns' | 'workbench' | 'provider';
+type TriageStatus = 'new' | 'reviewing' | 'confirmed' | 'dismissed' | 'escalated';
+type SummaryLang = 'fr' | 'de' | 'it' | 'en';
 
 interface ReportRow {
   id: string;
@@ -26,12 +29,35 @@ interface ReportRow {
   created_at: string;
 }
 
+interface CampaignSummaryRow {
+  id: string;
+  artifact_hash: string;
+  lang: string;
+  summary: string;
+  approved: boolean;
+}
+
+interface CampaignCluster {
+  hash: string;
+  count: number;
+  kinds: string[];
+  regions: string[];
+  domain: string | null;
+  risk: string | null;
+  synthetic: boolean;
+  lastAt: string;
+}
+
 const STATUS_STYLE: Record<TriageStatus, string> = {
   new: 'bg-brand-500/20 text-brand-300',
   reviewing: 'bg-amber-500/20 text-amber-300',
   confirmed: 'bg-red-500/20 text-red-300',
   dismissed: 'bg-slate-500/20 text-slate-300',
+  escalated: 'bg-sky-500/20 text-sky-300',
 };
+
+const ALL_STATUS: TriageStatus[] = ['new', 'reviewing', 'confirmed', 'dismissed', 'escalated'];
+const SUMMARY_LANGS: SummaryLang[] = ['fr', 'de', 'it', 'en'];
 
 export default function AdminView() {
   const navigate = useNavigate();
@@ -53,9 +79,19 @@ export default function AdminView() {
   const [last24h, setLast24h] = useState<number | null>(null);
   const [filterKind, setFilterKind] = useState<string>('all');
   const [filterStatus, setFilterStatus] = useState<string>('all');
+  const [filterRegion, setFilterRegion] = useState<string>('all');
+  const [filterRisk, setFilterRisk] = useState<string>('all');
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [notesFor, setNotesFor] = useState<string | null>(null);
   const [notesDraft, setNotesDraft] = useState('');
+
+  // Campaigns tab
+  const [clusters, setClusters] = useState<CampaignCluster[] | null>(null);
+  const [summaries, setSummaries] = useState<CampaignSummaryRow[]>([]);
+  const [draftLang, setDraftLang] = useState<Record<string, SummaryLang>>({});
+  const [draftText, setDraftText] = useState<Record<string, string>>({});
+  const [draftingHash, setDraftingHash] = useState<string | null>(null);
+  const [draftMsg, setDraftMsg] = useState<string | null>(null);
 
   // Workbench tab
   const [workBusy, setWorkBusy] = useState<string | null>(null);
@@ -88,6 +124,31 @@ export default function AdminView() {
     if (!day.error) setLast24h(day.count ?? 0);
   };
 
+  const loadCampaigns = async () => {
+    setClusters(null);
+    const [rep, sum] = await Promise.all([
+      supabase.from('scam_reports').select('artifact_hash, artifact_kind, root_domain, region, risk, synthetic, created_at').order('created_at', { ascending: false }).limit(1000),
+      supabase.from('campaign_summaries').select('*').order('created_at', { ascending: false }),
+    ]);
+    if (!rep.error) {
+      const byHash = new Map<string, CampaignCluster>();
+      for (const r of (rep.data || []) as ReportRow[]) {
+        const c = byHash.get(r.artifact_hash) || {
+          hash: r.artifact_hash, count: 0, kinds: [], regions: [],
+          domain: r.root_domain, risk: r.risk, synthetic: r.synthetic, lastAt: r.created_at,
+        };
+        c.count += 1;
+        if (!c.kinds.includes(r.artifact_kind)) c.kinds.push(r.artifact_kind);
+        if (r.region && !c.regions.includes(r.region)) c.regions.push(r.region);
+        if (!c.domain && r.root_domain) c.domain = r.root_domain;
+        if (r.synthetic) c.synthetic = true;
+        byHash.set(r.artifact_hash, c);
+      }
+      setClusters([...byHash.values()].sort((a, b) => b.count - a.count));
+    }
+    if (!sum.error) setSummaries((sum.data || []) as CampaignSummaryRow[]);
+  };
+
   const loadProviderAlerts = async () => {
     setAlerts(null);
     const { data } = await supabase.from('provider_alerts').select('*').order('created_at', { ascending: false }).limit(50);
@@ -97,6 +158,7 @@ export default function AdminView() {
   useEffect(() => {
     if (session) {
       void loadRows();
+      void loadCampaigns();
       void loadProviderAlerts();
     }
   }, [session]);
@@ -137,6 +199,7 @@ export default function AdminView() {
     if (!err) {
       setRows((r) => (r ? r.filter((x) => x.id !== id) : r));
       void loadRows();
+      void loadCampaigns();
     }
   };
 
@@ -147,6 +210,48 @@ export default function AdminView() {
     if (!err) {
       setRows((r) => (r ? r.map((x) => (x.id === id ? { ...x, status, notes: notes !== undefined ? notes : x.notes } : x)) : r));
     }
+  };
+
+  // Campaigns: draft a multilingual summary via Apertus, save, approve.
+  const draftSummary = async (c: CampaignCluster, sLang: SummaryLang) => {
+    setDraftingHash(c.hash);
+    setDraftMsg(null);
+    const regionNames = c.regions.map((r) => REGIONS.find((x) => x.id === r)?.labels[sLang as Lang] || r).join(', ');
+    const facts = [
+      `Campaign cluster: ${c.count} user reports.`,
+      c.domain ? `Domain involved: ${c.domain}.` : `Artifact kinds: ${c.kinds.join(', ')}.`,
+      c.regions.length ? `Regions: ${regionNames}.` : '',
+      `Channels: ${c.kinds.join(', ')}.`,
+      'Draft a short public warning summary for app users about this scam campaign: 2-3 sentences, calm, no percentages.',
+    ].filter(Boolean).join(' ');
+    const text = await draftCampaignSummary(facts, sLang);
+    setDraftingHash(null);
+    if (text) {
+      setDraftText((d) => ({ ...d, [`${c.hash}:${sLang}`]: text }));
+    } else {
+      setDraftMsg(t.cmpDraftFailed);
+    }
+  };
+
+  const saveSummary = async (c: CampaignCluster, sLang: SummaryLang, approve: boolean) => {
+    const text = (draftText[`${c.hash}:${sLang}`] || '').trim();
+    if (!text) return;
+    setDraftingHash(c.hash);
+    const existing = summaries.find((s) => s.artifact_hash === c.hash && s.lang === sLang);
+    const payload = { artifact_hash: c.hash, lang: sLang, summary: text, approved: approve };
+    const { error: err } = existing
+      ? await supabase.from('campaign_summaries').update({ summary: text, approved: approve }).eq('id', existing.id)
+      : await supabase.from('campaign_summaries').insert(payload);
+    setDraftingHash(null);
+    if (!err) {
+      setDraftMsg(t.cmpSaved);
+      await loadCampaigns();
+    }
+  };
+
+  const toggleApproved = async (s: CampaignSummaryRow) => {
+    await supabase.from('campaign_summaries').update({ approved: !s.approved }).eq('id', s.id);
+    await loadCampaigns();
   };
 
   // Workbench: seed synthetic demo data (a full campaign burst).
@@ -162,7 +267,7 @@ export default function AdminView() {
         await submitReport({ kind: c.kind, rootDomain: c.rootDomain, region: c.region, risk: c.risk, synthetic: true });
       }
     }
-    await Promise.all([loadRows(), loadProviderAlerts()]);
+    await Promise.all([loadRows(), loadProviderAlerts(), loadCampaigns()]);
     setWorkBusy(null);
     setWorkMsg(t.wbSeeded);
   };
@@ -173,7 +278,7 @@ export default function AdminView() {
     const { error: err } = await supabase.from('scam_reports').delete().eq('synthetic', true);
     setWorkBusy(null);
     if (!err) {
-      await loadRows();
+      await Promise.all([loadRows(), loadCampaigns()]);
       setWorkMsg(t.wbReset);
     } else {
       setWorkMsg(err.message);
@@ -285,9 +390,14 @@ export default function AdminView() {
   const filtered = (rows || []).filter((r) =>
     (filterKind === 'all' || r.artifact_kind === filterKind) &&
     (filterStatus === 'all' || r.status === filterStatus) &&
+    (filterRegion === 'all' || r.region === filterRegion) &&
+    (filterRisk === 'all' || r.risk === filterRisk) &&
     (!search.trim() || r.artifact_hash.includes(search.trim().toLowerCase()) || (r.root_domain || '').includes(search.trim().toLowerCase())),
   );
   const pii = piiCheck();
+  const statusLabel = (s: TriageStatus) =>
+    s === 'new' ? t.statusNew : s === 'reviewing' ? t.statusReviewing : s === 'confirmed' ? t.statusConfirmed
+      : s === 'escalated' ? t.statusEscalated : t.statusDismissed;
 
   return (
     <div className="min-h-screen bg-slate-950 text-white">
@@ -302,9 +412,10 @@ export default function AdminView() {
             <LogOut size={15} /> {t.adminLogout}
           </button>
         </div>
-        <div className="max-w-3xl mx-auto px-4 pb-3 flex gap-2">
+        <div className="max-w-3xl mx-auto px-4 pb-3 flex flex-wrap gap-2">
           {([
             ['alerts', <Inbox key="i" size={15} />, t.tabAlerts],
+            ['campaigns', <Layers key="c" size={15} />, t.tabCampaigns],
             ['workbench', <Database key="d" size={15} />, t.tabWorkbench],
             ['provider', <Megaphone key="m" size={15} />, t.tabProvider],
           ] as [Tab, React.ReactNode, string][]).map(([id, icon, label]) => (
@@ -345,10 +456,17 @@ export default function AdminView() {
               </select>
               <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm font-semibold">
                 <option value="all">{t.filterAllStatus}</option>
-                <option value="new">{t.statusNew}</option>
-                <option value="reviewing">{t.statusReviewing}</option>
-                <option value="confirmed">{t.statusConfirmed}</option>
-                <option value="dismissed">{t.statusDismissed}</option>
+                {ALL_STATUS.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}
+              </select>
+              <select value={filterRegion} onChange={(e) => setFilterRegion(e.target.value)} className="rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm font-semibold">
+                <option value="all">{t.paAllRegions}</option>
+                {REGIONS.map((r) => <option key={r.id} value={r.id}>{r.labels[lang]}</option>)}
+              </select>
+              <select value={filterRisk} onChange={(e) => setFilterRisk(e.target.value)} className="rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm font-semibold">
+                <option value="all">{t.filterAllRisks}</option>
+                <option value="low">LOW</option>
+                <option value="uncertain">UNCERTAIN</option>
+                <option value="high">HIGH</option>
               </select>
               <button onClick={() => void loadRows()} className="ml-auto p-2 rounded-lg hover:bg-slate-800 transition" aria-label="refresh">
                 <RefreshCw size={18} />
@@ -379,7 +497,7 @@ export default function AdminView() {
                           {r.synthetic && <span className="ml-2 rounded-full px-2 py-0.5 text-xs bg-violet-500/20 text-violet-300">{t.syntheticTag}</span>}
                         </p>
                         <p className="mt-0.5 text-xs text-slate-500">
-                          {region ? region.labels[lang] : '—'} · {new Date(r.created_at).toLocaleString()}
+                          {region ? region.labels[lang] : '—'} · {new Date(r.created_at).toLocaleDateString()}
                         </p>
                       </div>
                       <button
@@ -392,7 +510,7 @@ export default function AdminView() {
                       </button>
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">
-                      {(['new', 'reviewing', 'confirmed', 'dismissed'] as TriageStatus[]).map((s) => (
+                      {ALL_STATUS.map((s) => (
                         <button
                           key={s}
                           onClick={() => void setTriage(r.id, s)}
@@ -400,7 +518,7 @@ export default function AdminView() {
                             r.status === s ? STATUS_STYLE[s] : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
                           }`}
                         >
-                          {s === 'new' ? t.statusNew : s === 'reviewing' ? t.statusReviewing : s === 'confirmed' ? t.statusConfirmed : t.statusDismissed}
+                          {statusLabel(s)}
                         </button>
                       ))}
                       <button
@@ -435,6 +553,93 @@ export default function AdminView() {
               })}
             </div>
           </>
+        )}
+
+        {/* ===== Campaigns tab ===== */}
+        {tab === 'campaigns' && (
+          <div className="space-y-4">
+            <p className="text-xs text-slate-500 flex items-start gap-1.5"><Layers size={13} className="mt-0.5 flex-shrink-0" /> {t.cmpHint}</p>
+            {draftMsg && <p className="text-sm font-semibold text-brand-300">{draftMsg}</p>}
+            {clusters === null && <Loader2 className="animate-spin text-brand-400 mx-auto mt-8" size={28} />}
+            {clusters !== null && clusters.length === 0 && <p className="text-slate-400 font-semibold">{t.cmpEmpty}</p>}
+            {clusters !== null && clusters.map((c) => {
+              const sLang = draftLang[c.hash] || 'fr';
+              const key = `${c.hash}:${sLang}`;
+              const clusterSummaries = summaries.filter((s) => s.artifact_hash === c.hash);
+              const reached = c.count >= 3;
+              return (
+                <div key={c.hash} className="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
+                  <div className="flex items-start gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold text-sm">
+                        {c.count} {t.cmpClusterReports}
+                        {c.domain && <span className="text-brand-400"> · {c.domain}</span>}
+                      </p>
+                      <p className="text-xs text-slate-500 font-mono truncate">{c.hash.slice(0, 24)}…</p>
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${reached ? 'bg-red-500/20 text-red-300' : 'bg-slate-700/50 text-slate-400'}`}>
+                          {reached ? t.cmpThresholdReached : t.cmpThresholdPending}
+                        </span>
+                        {c.kinds.map((k) => <span key={k} className="rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-300">{k}</span>)}
+                        {c.regions.map((r) => {
+                          const reg = REGIONS.find((x) => x.id === r);
+                          return reg ? <span key={r} className="rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-300">{reg.labels[lang]}</span> : null;
+                        })}
+                        {c.synthetic && <span className="rounded-full px-2 py-0.5 text-xs bg-violet-500/20 text-violet-300">{t.syntheticTag}</span>}
+                      </div>
+                    </div>
+                    <span className="text-xs text-slate-500 flex-shrink-0">{new Date(c.lastAt).toLocaleDateString()}</span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      value={sLang}
+                      onChange={(e) => setDraftLang((d) => ({ ...d, [c.hash]: e.target.value as SummaryLang }))}
+                      className="rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs font-bold"
+                      aria-label={t.cmpLangLabel}
+                    >
+                      {SUMMARY_LANGS.map((l) => <option key={l} value={l}>{l.toUpperCase()}</option>)}
+                    </select>
+                    <button
+                      onClick={() => void draftSummary(c, sLang)}
+                      disabled={draftingHash === c.hash}
+                      className="flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-bold hover:bg-slate-700 transition disabled:opacity-40"
+                    >
+                      {draftingHash === c.hash ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />} {t.cmpDraftButton}
+                    </button>
+                    {draftingHash === c.hash && <span className="text-xs text-slate-400">{t.cmpDrafting}</span>}
+                  </div>
+
+                  <textarea
+                    value={draftText[key] ?? clusterSummaries.find((s) => s.lang === sLang)?.summary ?? ''}
+                    onChange={(e) => setDraftText((d) => ({ ...d, [key]: e.target.value }))}
+                    rows={3}
+                    placeholder={t.cmpDraftPlaceholder}
+                    className="w-full rounded-lg bg-slate-800 border border-slate-700 p-2.5 text-sm"
+                  />
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      onClick={() => void saveSummary(c, sLang, false)}
+                      disabled={draftingHash === c.hash || !(draftText[key] ?? '').trim()}
+                      className="flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-bold hover:bg-brand-500 transition disabled:opacity-40"
+                    >
+                      <CheckCircle2 size={13} /> {t.cmpSave}
+                    </button>
+                    {clusterSummaries.filter((s) => s.lang === sLang).map((s) => (
+                      <button
+                        key={s.id}
+                        onClick={() => void toggleApproved(s)}
+                        className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${s.approved ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
+                      >
+                        <ThumbsUp size={13} /> {s.approved ? t.cmpApproved : t.cmpApprove} · {s.lang.toUpperCase()}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         )}
 
         {/* ===== Data Workbench tab ===== */}
