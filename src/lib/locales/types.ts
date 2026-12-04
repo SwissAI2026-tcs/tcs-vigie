@@ -105,6 +105,9 @@ export interface Dict {
   adminLogout: string;
   adminNotAuthorized: string;
   adminBadCredentials: string;
+  prevPage: string;
+  nextPage: string;
+  pageOf: string;
   adminReports: string;
   adminTotal: string;
   adminScanTotal: string;

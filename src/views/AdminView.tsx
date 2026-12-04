@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import {
   ShieldAlert, LogOut, Trash2, Loader2, Mail, Lock, RefreshCw, BarChart3,
   Inbox, Database, Megaphone, CheckCircle2, Eye, XCircle, Sparkles, Waves, Search, Plus,
-  Layers, Send, ThumbsUp, ScanLine,
+  Layers, Send, ThumbsUp, ScanLine, ChevronLeft, ChevronRight,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { dict, type Lang } from '../lib/i18n';
@@ -95,6 +95,11 @@ export default function AdminView() {
   const [draftingHash, setDraftingHash] = useState<string | null>(null);
   const [draftMsg, setDraftMsg] = useState<string | null>(null);
 
+  // Pagination (alerts + campaigns), 10 rows per page
+  const [alertPage, setAlertPage] = useState(1);
+  const [campaignPage, setCampaignPage] = useState(1);
+  const PAGE_SIZE = 10;
+
   // Workbench tab
   const [workBusy, setWorkBusy] = useState<string | null>(null);
   const [workMsg, setWorkMsg] = useState<string | null>(null);
@@ -173,6 +178,8 @@ export default function AdminView() {
       void loadCampaigns();
       void loadProviderAlerts();
       void loadStats();
+      setAlertPage(1);
+      setCampaignPage(1);
     }
   }, [session]);
 
@@ -407,6 +414,10 @@ export default function AdminView() {
     (filterRisk === 'all' || r.risk === filterRisk) &&
     (!search.trim() || r.artifact_hash.includes(search.trim().toLowerCase()) || (r.root_domain || '').includes(search.trim().toLowerCase())),
   );
+  const alertPageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safeAlertPage = Math.min(alertPage, alertPageCount);
+  const campaignPageCount = Math.max(1, Math.ceil((clusters || []).length / PAGE_SIZE));
+  const safeCampaignPage = Math.min(campaignPage, campaignPageCount);
   const pii = piiCheck();
   const statusLabel = (s: TriageStatus) =>
     s === 'new' ? t.statusNew : s === 'reviewing' ? t.statusReviewing : s === 'confirmed' ? t.statusConfirmed
@@ -497,8 +508,8 @@ export default function AdminView() {
             {rows === null && <Loader2 className="animate-spin text-brand-400 mx-auto mt-8" size={28} />}
             {rows !== null && filtered.length === 0 && <p className="text-slate-400 font-semibold">{t.adminEmpty}</p>}
 
-            <div className="space-y-2 pb-16">
-              {filtered.map((r) => {
+            <div className="space-y-2">
+              {filtered.slice((safeAlertPage - 1) * PAGE_SIZE, safeAlertPage * PAGE_SIZE).map((r) => {
                 const region = REGIONS.find((x) => x.id === r.region);
                 return (
                   <div key={r.id} className="rounded-xl bg-slate-900 border border-slate-800 p-4 space-y-2">
@@ -573,6 +584,30 @@ export default function AdminView() {
                 );
               })}
             </div>
+
+            {filtered.length > PAGE_SIZE && (
+              <div className="flex items-center justify-center gap-4 pb-16">
+                <button
+                  onClick={() => setAlertPage((p) => Math.max(1, p - 1))}
+                  disabled={safeAlertPage <= 1}
+                  className="p-2 rounded-lg bg-slate-800 text-slate-300 disabled:opacity-30 hover:bg-slate-700 transition"
+                  aria-label={t.prevPage}
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                <span className="text-sm font-bold text-slate-400">
+                  {t.pageOf.replace('{n}', String(safeAlertPage)).replace('{total}', String(alertPageCount))}
+                </span>
+                <button
+                  onClick={() => setAlertPage((p) => Math.min(alertPageCount, p + 1))}
+                  disabled={safeAlertPage >= alertPageCount}
+                  className="p-2 rounded-lg bg-slate-800 text-slate-300 disabled:opacity-30 hover:bg-slate-700 transition"
+                  aria-label={t.nextPage}
+                >
+                  <ChevronRight size={18} />
+                </button>
+              </div>
+            )}
           </>
         )}
 
@@ -583,7 +618,7 @@ export default function AdminView() {
             {draftMsg && <p className="text-sm font-semibold text-brand-300">{draftMsg}</p>}
             {clusters === null && <Loader2 className="animate-spin text-brand-400 mx-auto mt-8" size={28} />}
             {clusters !== null && clusters.length === 0 && <p className="text-slate-400 font-semibold">{t.cmpEmpty}</p>}
-            {clusters !== null && clusters.map((c) => {
+            {clusters !== null && clusters.slice((safeCampaignPage - 1) * PAGE_SIZE, safeCampaignPage * PAGE_SIZE).map((c) => {
               const sLang = draftLang[c.hash] || 'fr';
               const key = `${c.hash}:${sLang}`;
               const clusterSummaries = summaries.filter((s) => s.artifact_hash === c.hash);
@@ -660,6 +695,30 @@ export default function AdminView() {
                 </div>
               );
             })}
+
+            {clusters !== null && clusters.length > PAGE_SIZE && (
+              <div className="flex items-center justify-center gap-4">
+                <button
+                  onClick={() => setCampaignPage((p) => Math.max(1, p - 1))}
+                  disabled={safeCampaignPage <= 1}
+                  className="p-2 rounded-lg bg-slate-800 text-slate-300 disabled:opacity-30 hover:bg-slate-700 transition"
+                  aria-label={t.prevPage}
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                <span className="text-sm font-bold text-slate-400">
+                  {t.pageOf.replace('{n}', String(safeCampaignPage)).replace('{total}', String(campaignPageCount))}
+                </span>
+                <button
+                  onClick={() => setCampaignPage((p) => Math.min(campaignPageCount, p + 1))}
+                  disabled={safeCampaignPage >= campaignPageCount}
+                  className="p-2 rounded-lg bg-slate-800 text-slate-300 disabled:opacity-30 hover:bg-slate-700 transition"
+                  aria-label={t.nextPage}
+                >
+                  <ChevronRight size={18} />
+                </button>
+              </div>
+            )}
           </div>
         )}
 
