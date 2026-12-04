@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
-  Camera, ImagePlus, ClipboardPaste, Send, Loader2, Sparkles, Mic, Megaphone, Square,
+  Camera, ImagePlus, ClipboardPaste, Send, Loader2, Sparkles, Mic, Megaphone, Square, WifiOff,
 } from 'lucide-react';
 import { dict, type Lang } from '../lib/i18n';
 import { decodePayload, decodeImageFile } from '../lib/decode';
@@ -16,6 +16,9 @@ import { runAiAnalysis, analyzeImage, transcribeAudio, speakWithCloud } from '..
 import type { AiAnalysis } from '../lib/ai';
 import { speak, stopSpeech } from '../lib/voice';
 import { demoPayload } from '../lib/demo';
+import { getActiveAlerts } from '../lib/threatSnapshot';
+import { sanitizeForAi } from '../lib/promptInjection';
+import { queueReport, flushOutbox, getQueuedCount, type OutboxReport } from '../lib/outbox';
 import CameraScanner from '../components/CameraScanner';
 import ResultCard from '../components/ResultCard';
 
@@ -68,6 +71,22 @@ export default function ScanView({ lang }: { lang: Lang }) {
 
   const offlineRef = useRef(!navigator.onLine);
   offlineRef.current = !navigator.onLine;
+  const [pendingReports, setPendingReports] = useState(0);
+
+  // FR-1: keep the queued-offline-report count fresh and sync on reconnect.
+  useEffect(() => {
+    void getQueuedCount().then(setPendingReports);
+    const on = () => {
+      void flushOutbox(async (r) => {
+        const { submitReport } = await import('../lib/radar');
+        const outcome = await submitReport({ kind: r.kind, iban: r.iban, creditorName: r.creditorName, rootDomain: r.rootDomain, region: r.region, risk: r.risk, synthetic: false });
+        return outcome.ok;
+      }).then((n) => { if (n > 0) setPendingReports(0); else void getQueuedCount().then(setPendingReports); });
+    };
+    window.addEventListener('online', on);
+    void getQueuedCount().then(setPendingReports);
+    return () => window.removeEventListener('online', on);
+  }, []);
 
   const runAnalysis = useCallback(async (payload: DecodedPayload, extractedText: string | null = null) => {
     setBusy('local');
@@ -99,7 +118,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
       gps,
     });
 
-    const alerts = await fetchActiveProviderAlerts();
+    const alerts = await getActiveAlerts();
     const matchedAlerts = matchProviderAlerts(alerts, {
       rootDomain: payload.url?.rootDomain,
       iid: payload.qrBill ? payload.qrBill.fields.iban.slice(4, 9) : null,
@@ -118,8 +137,15 @@ export default function ScanView({ lang }: { lang: Lang }) {
     let ai: AiAnalysis | null = null;
     if (!offlineRef.current && payload.kind !== 'qr_bill') {
       setBusy(extractedText ? 'image' : 'cloud');
-      const outcome = await runAiAnalysis(payload.raw, lang, stripPii(payload.raw));
+      // Prompt-injection hygiene: strip hidden chars / injected instructions
+      // BEFORE any LLM call and surface the flag locally.
+      const clean = sanitizeForAi(stripPii(payload.raw));
+      const outcome = await runAiAnalysis(payload.raw, lang, clean.text);
       if (outcome.analysis) ai = outcome.analysis;
+      if (clean.injectionFlagged) {
+        ai = ai || { flags: [], explanation: null };
+        ai.flags = [...ai.flags, 'prompt_injection'];
+      }
     }
     extractedRef.current = extractedText;
 
@@ -193,13 +219,29 @@ export default function ScanView({ lang }: { lang: Lang }) {
   const handleReport = async () => {
     if (!analysis) return;
     setReportState('sending');
-    const outcome = await submitReport({
+    const report: OutboxReport = {
       kind: analysis.payload.kind,
       iban: analysis.payload.qrBill?.fields.iban,
       creditorName: analysis.payload.qrBill?.fields.creditorName,
       rootDomain: analysis.payload.url?.rootDomain,
       region,
       risk: analysis.risk.tier,
+      createdAt: new Date().toISOString(),
+    };
+    if (offlineRef.current) {
+      // FR-1: queue in IndexedDB; synced automatically when back online.
+      await queueReport(report);
+      setPendingReports((n) => n + 1);
+      setReportState('done');
+      return;
+    }
+    const outcome = await submitReport({
+      kind: report.kind,
+      iban: report.iban,
+      creditorName: report.creditorName,
+      rootDomain: report.rootDomain,
+      region: report.region,
+      risk: report.risk,
     });
     setReportState(outcome.ok ? 'done' : 'error');
   };
@@ -356,6 +398,16 @@ export default function ScanView({ lang }: { lang: Lang }) {
 
   return (
     <div className="space-y-4 animate-slide-up">
+        {offlineRef.current && stage === 'input' && (
+          <div className="rounded-2xl bg-amber-100 border-2 border-amber-400 px-4 py-3 text-amber-900 font-bold text-sm flex items-center gap-2">
+            <WifiOff size={18} className="flex-shrink-0" /> {t.offlineChecksOnly}
+          </div>
+        )}
+        {pendingReports > 0 && stage === 'input' && (
+          <div className="rounded-2xl bg-sky-50 border border-sky-300 px-4 py-3 text-sky-900 font-semibold text-sm">
+            {t.pendingReports.replace('{n}', String(pendingReports))}
+          </div>
+        )}
         {stage === 'input' && (
           <div className="space-y-4">
             <div>

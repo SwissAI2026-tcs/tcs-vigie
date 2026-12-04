@@ -4,6 +4,8 @@ export interface Dict {
   offlineReady: string;
   online: string;
   offline: string;
+  offlineChecksOnly: string;
+  pendingReports: string;
   scanTab: string;
   radarTab: string;
   gymTab: string;

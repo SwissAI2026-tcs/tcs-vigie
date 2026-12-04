@@ -6,6 +6,8 @@ export const en: Dict = {
   offlineReady: 'Ready offline',
   online: 'Online',
   offline: 'Offline',
+  offlineChecksOnly: 'Offline mode — local checks only.',
+  pendingReports: '{n} report(s) pending — they will be sent once you are back online.',
   scanTab: 'Scan',
   radarTab: 'Radar',
   gymTab: 'Training',
@@ -116,6 +118,9 @@ export const en: Dict = {
     context_ok: 'You were expecting this payment — context is consistent.',
     qr_structural_ok: 'QR bill structure is valid (IBAN and reference verified).',
     domain_allowlisted: 'Domain is on the list of known Swiss operators.',
+    prompt_injection: 'This message contains hidden text or injection instructions meant to fool the analysis.',
+    hidden_chars: 'Invisible characters detected in the text.',
+    sender_domain_mismatch: 'The claimed sender does not match the domain of the link.',
   },
   step: {
     stop_pay_call_bank: 'Do not pay. Call your bank.',

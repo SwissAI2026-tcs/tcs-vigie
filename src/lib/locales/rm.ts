@@ -6,6 +6,8 @@ export const rm: Dict = {
   offlineReady: 'Pront senza connexiun',
   online: 'En lina',
   offline: 'Senza connexiun',
+  offlineChecksOnly: 'Modus senza connexiun — be controllas localas.',
+  pendingReports: '{n} rapport(s) en spetga — els vegnan trames cun la return da la connexiun.',
   scanTab: 'Scanscionar',
   radarTab: 'Radar',
   gymTab: 'Entrenament',
@@ -116,6 +118,9 @@ export const rm: Dict = {
     context_ok: 'Vus aspectavi quest pajament — il context è coerent.',
     qr_structural_ok: 'Structura da la factura QR valida (IBAN e referenza verifitgads).',
     domain_allowlisted: 'La domena è sin la glista dals operaturs svizzers enconuschents.',
+    prompt_injection: 'Quest messadi cuntegna text zuppà u instrucziuns d\u2019injecziun per engianar l\u2019analisa.',
+    hidden_chars: 'Caracters invisibels scuverts en il text.',
+    sender_domain_mismatch: 'Il spillader inditgà correspunda betg la domena dal link.',
   },
   step: {
     stop_pay_call_bank: 'Na pajai betg. Clomai Vossa banca.',

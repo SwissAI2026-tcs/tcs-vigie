@@ -6,6 +6,8 @@ export const es: Dict = {
   offlineReady: 'Listo sin conexión',
   online: 'En línea',
   offline: 'Sin conexión',
+  offlineChecksOnly: 'Modo sin conexión — solo comprobaciones locales.',
+  pendingReports: '{n} denuncia(s) pendiente(s) — se enviarán cuando vuelva la conexión.',
   scanTab: 'Escanear',
   radarTab: 'Radar',
   gymTab: 'Entrenamiento',
@@ -116,6 +118,9 @@ export const es: Dict = {
     context_ok: 'Esperaba este pago — el contexto es coherente.',
     qr_structural_ok: 'Estructura de la factura QR válida (IBAN y referencia verificados).',
     domain_allowlisted: 'El dominio figura en la lista de operadores suizos conocidos.',
+    prompt_injection: 'Este mensaje contiene texto oculto o instrucciones de inyección para engañar al análisis.',
+    hidden_chars: 'Caracteres invisibles detectados en el texto.',
+    sender_domain_mismatch: 'El remitente declarado no coincide con el dominio del enlace.',
   },
   step: {
     stop_pay_call_bank: 'No pague. Llame a su banco.',

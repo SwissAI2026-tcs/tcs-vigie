@@ -180,6 +180,28 @@ export function analyzeTextPersuasion(text: string): ForensicFlag[] {
   return flags;
 }
 
+// Sender-vs-link mismatch (PRD: "Claimed sender vs. link domain mismatch"):
+// an SMS/letter claiming to be Post/SBB/TWINT/bank but linking elsewhere.
+const CLAIMED_BRANDS: { pattern: RegExp; domains: string[] }[] = [
+  { pattern: /la\s?poste|poste\s?ch|swiss\s?post|die\s?post|posta\b/i, domains: ['post.ch'] },
+  { pattern: /\bsbb\b|cff\b|ffs\b/i, domains: ['sbb.ch'] },
+  { pattern: /\btwint\b/i, domains: ['twint.ch'] },
+  { pattern: /postfinance/i, domains: ['postfinance.ch'] },
+  { pattern: /\bubs\b/i, domains: ['ubs.com'] },
+  { pattern: /raiffeisen/i, domains: ['raiffeisen.ch'] },
+];
+
+export function analyzeSenderDomainMismatch(text: string, rootDomain: string | null): ForensicFlag | null {
+  if (!rootDomain) return null;
+  const domain = rootDomain.toLowerCase();
+  for (const brand of CLAIMED_BRANDS) {
+    if (brand.pattern.test(text) && !brand.domains.some((d) => domain === d || domain.endsWith(`.${d}`))) {
+      return { id: 'sender_domain_mismatch', severity: 'high' };
+    }
+  }
+  return null;
+}
+
 // ---- Combined forensic entry point --------------------------------------
 
 export interface ForensicInput {
@@ -204,6 +226,8 @@ export function runForensics(input: ForensicInput): ForensicResult {
     flags = analyzeUrlForensics({ url: input.url, gps: input.gps || null, isParkingish: !!input.isParkingish });
   } else if (input.raw) {
     flags = analyzeTextPersuasion(input.raw);
+    const mismatch = analyzeSenderDomainMismatch(input.raw, input.url?.rootDomain || null);
+    if (mismatch) flags.push(mismatch);
   }
 
   return { flags, matchedBiller, providerAlertMatches: 0 };
