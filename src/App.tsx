@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import {
   ShieldAlert, Wifi, WifiOff, ScanLine, Radar as RadarIcon, Dumbbell, Info,
 } from 'lucide-react';
-import { LANGS, detectLang, dict, type Lang } from './lib/i18n';
+import { LANGS, dict, type Lang } from './lib/i18n';
 import ScanView from './views/ScanView';
 import RadarView from './views/RadarView';
 import InfoView from './views/InfoView';
@@ -55,7 +55,7 @@ function EscalatePage() {
 type View = 'scan' | 'radar' | 'gym' | 'info';
 
 function viewFromPath(pathname: string, base: string): View {
-  const sub = pathname.slice(base.length);
+  const sub = pathname.startsWith(base) ? pathname.slice(base.length) : pathname;
   if (sub.startsWith('/radar')) return 'radar';
   if (sub.startsWith('/gym')) return 'gym';
   if (sub.startsWith('/info')) return 'info';

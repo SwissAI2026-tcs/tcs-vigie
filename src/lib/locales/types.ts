@@ -91,6 +91,7 @@ export interface Dict {
   aboutBody: string;
   footer: string;
   aiSection: string;
+  aiOfflineNote: string;
   gswNote: string;
   gswVoiceNote: string;
   aiExplanationFallback: string;

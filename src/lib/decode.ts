@@ -33,7 +33,8 @@ function isParkingish(text: string): boolean {
 
 export async function decodeImageFile(file: File): Promise<{ payload: DecodedPayload | null; error: string | null }> {
   try {
-    const bitmap = await createImageBitmap(file);    const canvas = document.createElement('canvas');
+    const bitmap = await createImageBitmap(file);
+    const canvas = document.createElement('canvas');
     canvas.width = bitmap.width;
     canvas.height = bitmap.height;
     const ctx = canvas.getContext('2d');

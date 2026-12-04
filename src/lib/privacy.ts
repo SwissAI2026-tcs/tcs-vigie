@@ -1,5 +1,3 @@
-import type { Lang } from './i18n';
-
 export type ArtifactKind = 'qr_bill' | 'parking_url' | 'url' | 'sms' | 'voice' | 'text';
 
 export interface RadarArtifact {
@@ -12,7 +10,7 @@ export interface RadarArtifact {
 function normalizeName(name: string): string {
   return name
     .toUpperCase()
-    .replace(/AG$|GMBH$|SA$|SARL$|SàRL$|LLC$|LTD$/g, '')
+    .replace(/AG$|GMBH$|SA$|SARL$|SÀRL$|LLC$|LTD$/g, '')
     .replace(/[^A-Z0-9]/g, '')
     .trim();
 }
@@ -59,7 +57,7 @@ export function normalizeTemplateKey(text: string): string {
   const skeleton = text
     .toLowerCase()
     .replace(/https?:\/\/\S+/g, ' ')
-    .replace(/\b[\+0][\d\s\.\-\(\)]{7,}\d\b/g, ' ')
+    .replace(/\b[+0][\d\s().-]{7,}\d\b/g, ' ')
     .replace(/\d+/g, '#')
     .replace(/[^a-z#\s]/g, ' ')
     .replace(/\s+/g, ' ')

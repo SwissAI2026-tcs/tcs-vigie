@@ -9,7 +9,7 @@ import type { DecodedPayload } from '../lib/decode';
 import { assessRisk } from '../lib/risk';
 import type { RiskResult } from '../lib/risk';
 import { buildRadarArtifact, REGIONS } from '../lib/privacy';
-import { lookupRadarHit, submitReport, fetchActiveProviderAlerts, matchProviderAlerts, recordScanEvent } from '../lib/radar';
+import { lookupRadarHit, submitReport, matchProviderAlerts, recordScanEvent } from '../lib/radar';
 import type { ProviderAlert } from '../lib/radar';
 import { runForensics } from '../engine/forensicAnalyzer';
 import { runAiAnalysis, analyzeImage, transcribeAudio, speakWithCloud, resolveShortLink } from '../lib/ai';
@@ -24,8 +24,6 @@ import ResultCard from '../components/ResultCard';
 import { extractPdf, warmPdfAssets } from '../lib/pdfExtract';
 
 type Stage = 'input' | 'context' | 'result';
-
-type Kind = 'qr_bill' | 'parking_url' | 'url' | 'sms' | 'voice' | 'text';
 
 interface Analysis {
   payload: DecodedPayload;
@@ -49,7 +47,7 @@ function stripPii(text: string): string {
     .join('\n')
     .replace(/\/[A-Z]{2}\d{19}/g, '/IBAN-REDACTED')
     .replace(/\b[0-9]{6,27}\b/g, '[REF]')
-    .replace(/(MDT|S1|S2|S3|S4|S5|S6|S7|S8|S9|S10|S11)[.\/][^\n\r]*/g, '[BILLING-INFO]');
+    .replace(/(MDT|S1|S2|S3|S4|S5|S6|S7|S8|S9|S10|S11)[./][^\n\r]*/g, '[BILLING-INFO]');
 }
 
 export default function ScanView({ lang }: { lang: Lang }) {
@@ -60,7 +58,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
   const [cameraOn, setCameraOn] = useState(false);
   const [pasteMode, setPasteMode] = useState(false);
   const [pasteText, setPasteText] = useState('');
-  const [busy, setBusy] = useState<null | 'local' | 'cloud' | 'image' | 'audio'>(null);
+  const [busy, setBusy] = useState<null | 'local' | 'cloud' | 'image' | 'audio' | 'pdf'>(null);
   const [error, setError] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [reportState, setReportState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
@@ -509,7 +507,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
 
   return (
     <div className="space-y-4 animate-slide-up">
-        {offlineRef.current && stage === 'input' && (
+        {isOffline && stage === 'input' && (
           <div className="rounded-2xl bg-amber-100 border-2 border-amber-400 px-4 py-3 text-amber-900 font-bold text-sm flex items-center gap-2">
             <WifiOff size={18} className="flex-shrink-0" /> {t.offlineChecksOnly}
           </div>

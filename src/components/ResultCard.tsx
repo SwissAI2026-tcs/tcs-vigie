@@ -1,5 +1,5 @@
 import { AlertTriangle, CheckCircle2, HelpCircle, ShieldCheck, Volume2, VolumeX } from 'lucide-react';
-import type { Lang, Dict } from '../lib/i18n';
+import type { Dict } from '../lib/i18n';
 import type { RiskResult } from '../lib/risk';
 import { nextSteps } from '../lib/risk';
 import type { DecodedPayload } from '../lib/decode';

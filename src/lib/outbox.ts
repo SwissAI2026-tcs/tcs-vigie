@@ -67,7 +67,6 @@ export async function getQueuedCount(): Promise<number> {
 export async function flushOutbox(submit: (r: OutboxReport) => Promise<boolean>): Promise<number> {
   const reports = await getQueuedReports();
   if (!reports.length) return 0;
-  const db = await openDb();
   let synced = 0;
   for (const r of reports) {
     const expired = Date.now() - new Date(r.createdAt).getTime() > RETENTION_MS;
@@ -80,6 +79,5 @@ export async function flushOutbox(submit: (r: OutboxReport) => Promise<boolean>)
       if (r.id !== undefined) await withStore('readwrite', (store) => store.delete(r.id!));
     }
   }
-  void db;
   return synced;
 }

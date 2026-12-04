@@ -41,10 +41,12 @@ export function assessRisk(input: AnalyzeInput): RiskResult {
 
   // Admin-issued temporary provider alerts (PRD FR-5.4): a high-severity alert
   // counts as strong, warning as medium, info as low.
+  let providerAlertHigh = false;
   for (const sev of input.providerAlertSeverities || []) {
-    flagIds.push('provider_alert');
-    if (sev === 'high') reasons.push({ id: 'provider_alert', severity: 'high' });
-    else if (sev === 'warning') reasons.push({ id: 'provider_alert', severity: 'medium' });
+    if (sev === 'high') {
+      providerAlertHigh = true;
+      reasons.push({ id: 'provider_alert', severity: 'high' });
+    } else if (sev === 'warning') reasons.push({ id: 'provider_alert', severity: 'medium' });
     else reasons.push({ id: 'provider_alert', severity: 'low' });
   }
 
@@ -75,7 +77,7 @@ export function assessRisk(input: AnalyzeInput): RiskResult {
   const medium = reasons.filter((r) => r.severity === 'medium').length;
 
   let tier: RiskTier;
-  if (high >= 2 || (high >= 1 && medium >= 1)) tier = 'high';
+  if (providerAlertHigh || high >= 2 || (high >= 1 && medium >= 1)) tier = 'high';
   else if (high === 1 || medium >= 1) tier = 'uncertain';
   else tier = 'low';
 

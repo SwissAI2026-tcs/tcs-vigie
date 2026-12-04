@@ -1,6 +1,6 @@
 // Forensic & risk analysis engine (PRD FR-1.2 — FR-1.4, FR-2.2).
 // Fully client-side and deterministic so it works offline in < 300 ms.
-import { SWISS_BILLERS, PARKING_ZONES, OFFICIAL_PAYMENT_DOMAINS, amountZScore, findBillerByIid, findBillerByNameFragment, findNearestZone } from '../data/syntheticSwissDatasets';
+import { PARKING_ZONES, OFFICIAL_PAYMENT_DOMAINS, amountZScore, findBillerByIid, findBillerByNameFragment, findNearestZone } from '../data/syntheticSwissDatasets';
 import type { QrBillResult } from '../lib/qrBill';
 import type { UrlCheckResult } from '../lib/urlCheck';
 
@@ -23,7 +23,7 @@ export interface ForensicResult {
 // SIX IID lookup + creditor/IBAN similarity + amount z-score (FR-1.2, FR-1.3).
 export function analyzeQrBillForensics(bill: QrBillResult): ForensicFlag[] {
   const flags: ForensicFlag[] = [];
-  const { iban, creditorName, amount, currency } = bill.fields;
+  const { iban, creditorName, amount } = bill.fields;
 
   // 5-digit IID = bank prefix portion (positions 4-8 of the IBAN body).
   const iid = iban.slice(4, 9);
