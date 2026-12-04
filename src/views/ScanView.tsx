@@ -393,32 +393,39 @@ export default function ScanView({ lang }: { lang: Lang }) {
                 <ClipboardPaste size={28} className="text-brand-700" /> {t.pasteText}
               </button>
 
-              <button
-                onClick={() => void toggleRecording()}
-                className={`flex items-center gap-4 rounded-2xl p-5 text-left font-bold text-lg transition active:scale-[0.99] ${
-                  recording
-                    ? 'bg-red-600 text-white animate-pulse shadow-lg shadow-red-300'
-                    : 'bg-white border-2 border-slate-200 text-slate-900 hover:border-brand-400'
-                }`}
-              >
-                {recording ? <Square size={28} className="flex-shrink-0" /> : <Mic size={28} className="text-brand-700 flex-shrink-0" />}
-                {recording ? t.stopRecording : t.recordButton}
-              </button>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <label className="flex-1 flex items-center gap-4 rounded-2xl bg-white border-2 border-slate-200 p-5 text-left font-bold text-lg text-slate-900 hover:border-brand-400 active:scale-[0.99] transition cursor-pointer">
+                  <Mic size={28} className="text-brand-700" />
+                  {t.uploadAudio}
+                  <input
+                    type="file"
+                    accept="audio/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) void onAudio(f);
+                      e.currentTarget.value = '';
+                    }}
+                  />
+                </label>
 
-              <label className="flex items-center gap-4 rounded-2xl bg-white border-2 border-slate-200 p-5 text-left font-bold text-lg text-slate-900 hover:border-brand-400 active:scale-[0.99] transition cursor-pointer">
-                <Mic size={28} className="text-brand-700" />
-                {t.uploadAudio}
-                <input
-                  type="file"
-                  accept="audio/*"
-                  className="hidden"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) void onAudio(f);
-                    e.currentTarget.value = '';
-                  }}
-                />
-              </label>
+                <button
+                  onClick={() => void toggleRecording()}
+                  className={`flex items-center justify-center gap-2.5 rounded-xl px-4 py-3 text-left text-sm font-bold transition active:scale-[0.99] sm:self-center ${
+                    recording
+                      ? 'bg-red-600 text-white animate-pulse shadow-md shadow-red-200'
+                      : 'bg-white border-2 border-slate-200 text-slate-900 hover:border-red-400'
+                  }`}
+                >
+                  {recording
+                    ? <Square size={18} className="flex-shrink-0" />
+                    : <span className="relative flex h-4 w-4 flex-shrink-0 items-center justify-center">
+                        <span className={`absolute inline-flex h-4 w-4 rounded-full bg-red-500 ${recording ? 'animate-ping opacity-75' : 'opacity-0'}`} />
+                        <span className="relative inline-flex h-3.5 w-3.5 rounded-full bg-red-600" />
+                      </span>}
+                  {recording ? t.stopRecording : t.recordButton}
+                </button>
+              </div>
             </div>
 
             {cameraOn && (
