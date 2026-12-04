@@ -133,6 +133,8 @@ export const it: Dict = {
     prompt_injection: 'Questo messaggio contiene testo nascosto o istruzioni di injection destinate a ingannare l\u2019analisi.',
     hidden_chars: 'Caratteri invisibili rilevati nel testo.',
     sender_domain_mismatch: 'Il mittente dichiarato non corrisponde al dominio del link.',
+    bank_registered: 'L\u2019istituto ricevente figura nell\u2019attuale registro bancario svizzero; ciò non verifica il beneficiario.',
+    iid_unknown: 'L\u2019identificativo della banca ricevente non figura nell\u2019attuale registro bancario svizzero.',
   },
   step: {
     stop_pay_call_bank: 'Non pagare. Chiamate la vostra banca.',

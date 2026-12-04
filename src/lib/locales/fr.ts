@@ -133,6 +133,8 @@ export const fr: Dict = {
     prompt_injection: 'Ce message contient du texte caché ou des instructions d\u2019injection destinées à tromper l\u2019analyse.',
     hidden_chars: 'Caractères invisibles détectés dans le texte.',
     sender_domain_mismatch: 'L\u2019expéditeur revendiqué ne correspond pas au domaine du lien.',
+    bank_registered: 'L\u2019établissement destinataire figure dans le registre bancaire suisse actuel ; cela ne vérifie pas le bénéficiaire.',
+    iid_unknown: 'L\u2019identifiant de la banque destinataire ne figure pas dans le registre bancaire suisse actuel.',
   },
   step: {
     stop_pay_call_bank: 'Ne payez pas. Appelez votre banque.',

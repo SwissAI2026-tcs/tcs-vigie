@@ -1,6 +1,7 @@
 // Forensic & risk analysis engine (PRD FR-1.2 — FR-1.4, FR-2.2).
 // Fully client-side and deterministic so it works offline in < 300 ms.
-import { PARKING_ZONES, OFFICIAL_PAYMENT_DOMAINS, amountZScore, findBillerByIid, findBillerByNameFragment, findNearestZone } from '../data/syntheticSwissDatasets';
+import { PARKING_ZONES, OFFICIAL_PAYMENT_DOMAINS, amountZScore, findBillerByNameFragment, findNearestZone } from '../data/syntheticSwissDatasets';
+import { findSwissBankByIid } from '../data/swissBanks';
 import type { QrBillResult } from '../lib/qrBill';
 import type { UrlCheckResult } from '../lib/urlCheck';
 
@@ -20,34 +21,26 @@ export interface ForensicResult {
 
 // ---- QR-bill forensics -------------------------------------------------
 
-// SIX IID lookup + creditor/IBAN similarity + amount z-score (FR-1.2, FR-1.3).
+// SIX IID lookup + biller amount baseline (FR-1.2, FR-1.3).
 export function analyzeQrBillForensics(bill: QrBillResult): ForensicFlag[] {
   const flags: ForensicFlag[] = [];
   const { iban, creditorName, amount } = bill.fields;
 
   // 5-digit IID = bank prefix portion (positions 4-8 of the IBAN body).
   const iid = iban.slice(4, 9);
-  const biller = findBillerByIid(iid);
-  if (!biller && bill.fields.ibanValid) {
-    // Unknown institution: fine for personal QR-IBANs, but suspicious on a
-    // high-value corporate-looking bill.
-    if (!bill.fields.isQrIban || (amount !== null && amount > 1000)) {
+  const byName = findBillerByNameFragment(creditorName);
+
+  if (bill.fields.ibanValid && iban.startsWith('CH')) {
+    const bank = findSwissBankByIid(iid);
+    if (bank) {
+      flags.push({ id: 'bank_registered', severity: 'good', detail: bank.name });
+    } else {
       flags.push({ id: 'iid_unknown', severity: 'medium', detail: iid });
     }
   }
 
-  // Creditor/IBAN similarity: biller known by name but IBAN prefix mismatch.
-  const byName = findBillerByNameFragment(creditorName);
-  if (byName && biller && byName.iid !== biller.iid) {
-    flags.push({ id: 'creditor_iban_mismatch', severity: 'high', detail: byName.name });
-  } else if (byName && !biller) {
-    flags.push({ id: 'creditor_iban_mismatch', severity: 'high', detail: byName.name });
-  }
-
-  // Amount outlier: z-score vs. the matched biller (or sector) baseline.
-  const baseline = biller || byName;
-  if (baseline && amount !== null && amount > 0) {
-    const z = amountZScore(baseline, amount);
+  if (byName && amount !== null && amount > 0) {
+    const z = amountZScore(byName, amount);
     if (z > 3.2) flags.push({ id: 'amount_outlier', severity: 'medium', detail: `${z.toFixed(1)}σ` });
   }
 
@@ -219,9 +212,7 @@ export function runForensics(input: ForensicInput): ForensicResult {
 
   if (input.kind === 'qr_bill' && input.qrBill) {
     flags = analyzeQrBillForensics(input.qrBill);
-    matchedBiller = findBillerByIid(input.qrBill.fields.iban.slice(4, 9))?.name
-      || findBillerByNameFragment(input.qrBill.fields.creditorName)?.name
-      || null;
+    matchedBiller = findBillerByNameFragment(input.qrBill.fields.creditorName)?.name || null;
   } else if ((input.kind === 'url' || input.kind === 'parking_url') && input.url) {
     flags = analyzeUrlForensics({ url: input.url, gps: input.gps || null, isParkingish: !!input.isParkingish });
   } else if (input.raw) {

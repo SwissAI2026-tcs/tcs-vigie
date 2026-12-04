@@ -133,6 +133,8 @@ export const de: Dict = {
     prompt_injection: 'Diese Nachricht enthält versteckten Text oder Einschleusungsanweisungen.',
     hidden_chars: 'Unsichtbare Zeichen im Text entdeckt.',
     sender_domain_mismatch: 'Der angegebene Absender passt nicht zur Domain des Links.',
+    bank_registered: 'Das empfangende Institut ist im aktuellen Schweizer Bankenverzeichnis aufgeführt; dies bestätigt nicht den Zahlungsempfänger.',
+    iid_unknown: 'Die Kennung der Empfängerbank ist im aktuellen Schweizer Bankenverzeichnis nicht aufgeführt.',
   },
   step: {
     stop_pay_call_bank: 'Nicht bezahlen. Rufen Sie Ihre Bank an.',

@@ -133,6 +133,8 @@ export const rm: Dict = {
     prompt_injection: 'Quest messadi cuntegna text zuppà u instrucziuns d\u2019injecziun per engianar l\u2019analisa.',
     hidden_chars: 'Caracters invisibels scuverts en il text.',
     sender_domain_mismatch: 'Il spillader inditgà correspunda betg la domena dal link.',
+    bank_registered: 'L\u2019institut retschavider è en il register bancar svizzer actual; quai na verifitgescha betg il beneficiari.',
+    iid_unknown: 'L\u2019identificatur da la banca retschavida n\u2019è betg en il register bancar svizzer actual.',
   },
   step: {
     stop_pay_call_bank: 'Na pajai betg. Clomai Vossa banca.',
