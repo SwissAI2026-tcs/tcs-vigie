@@ -95,6 +95,8 @@ export const es: Dict = {
   aiSection: 'Análisis con IA (en línea)',
   aiOfflineNote: 'IA sin conexión — solo análisis local.',
   aiExplanationFallback: 'Sin comentario de IA por ahora — los puntos anteriores resumen el análisis local.',
+  gswNote: 'Detectado dialecto suizo-alemán: la respuesta se da en alemán estándar.',
+  gswVoiceNote: 'Se lee en alemán estándar.',
   gpsNote: 'Ubicación usada solo para comparar la zona de aparcamiento — nunca se guarda.',
   spikeBadge: 'Pico de denuncias',
   tryDemo: 'Probar un ejemplo',

@@ -3,7 +3,11 @@
   "functions": {
     "vigie-ai": {
       "hasChanged": false,
-      "hash": "e624eefc077374637d5ec9b523fcb27fb265d59ebc56a3f996488fa09f7cd9bd"
+      "hash": "13d9db79df7defb3b4838f32b29e750c3a74e8009e5d17dffa932396b3259993"
+    },
+    "vigie-resolve": {
+      "hasChanged": false,
+      "hash": "5ad90598e9f81b7f5457752644d740ae67f25e90026b962c6a71ae7d6ae58e20"
     },
     "vigie-transcribe": {
       "hasChanged": false,
@@ -12,10 +16,6 @@
     "vigie-voice": {
       "hasChanged": false,
       "hash": "d4fd3416d123cd444833796e3f69d9cac0a3e61e07d81a117d0ec4bd002107e7"
-    },
-    "vigie-resolve": {
-      "hasChanged": false,
-      "hash": "5ad90598e9f81b7f5457752644d740ae67f25e90026b962c6a71ae7d6ae58e20"
     }
   }
 }

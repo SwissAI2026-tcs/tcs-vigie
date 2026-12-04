@@ -91,6 +91,8 @@ export interface Dict {
   aboutBody: string;
   footer: string;
   aiSection: string;
+  gswNote: string;
+  gswVoiceNote: string;
   aiExplanationFallback: string;
   gpsNote: string;
   spikeBadge: string;

@@ -95,6 +95,8 @@ export const fr: Dict = {
   aiSection: 'Analyse IA (en ligne)',
   aiOfflineNote: 'IA hors ligne — analyse locale uniquement.',
   aiExplanationFallback: 'Pas de commentaire IA pour le moment — les points ci-dessus résument l\u2019analyse locale.',
+  gswNote: 'Suisse allemand détecté — la réponse est donnée en allemand standard.',
+  gswVoiceNote: 'Lu en allemand standard.',
   gpsNote: 'Position utilisée uniquement pour comparer la zone de stationnement — jamais enregistrée.',
   spikeBadge: 'Pic de signalements',
   tryDemo: 'Essayer un exemple',

@@ -95,6 +95,8 @@ export const rm: Dict = {
   aiSection: 'Analisa cun IA (online)',
   aiOfflineNote: 'IA senza connexiun — be analisa locala.',
   aiExplanationFallback: 'Betg anc commentari d’IA — ils puncts survart resuman l’analisa locala.',
+  gswNote: 'Tudestg da la Svizra recognuschì — la resposta vegn dada en tudestg standard.',
+  gswVoiceNote: 'Legì en tudestg standard.',
   gpsNote: 'Posiziun duvrada mo per cumpareglier la zona da parkar — mai arcunada.',
   spikeBadge: 'Pic da rapportaziuns',
   tryDemo: 'Provar in exempel',

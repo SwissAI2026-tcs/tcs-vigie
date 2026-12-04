@@ -95,6 +95,8 @@ export const de: Dict = {
   aiSection: 'KI-Analyse (online)',
   aiOfflineNote: 'KI offline — nur lokale Analyse.',
   aiExplanationFallback: 'Momentan kein KI-Kommentar — die Punkte oben fassen die lokale Analyse zusammen.',
+  gswNote: 'Ihr Text wurde auf Schwizerdütsch erkannt — die Antwort erfolgt in hochdeutsch (Schriftdeutsch).',
+  gswVoiceNote: 'Wird auf Hochdeutsch vorgelesen.',
   gpsNote: 'Standort wird nur für den Vergleich der Parkierzone verwendet — nie gespeichert.',
   spikeBadge: 'Häufung von Meldungen',
   tryDemo: 'Beispiel testen',

@@ -93,6 +93,26 @@ export default function ScanView({ lang }: { lang: Lang }) {
     void warmPdfAssets();
   }, []);
 
+  // PWA share target: content shared from another app (SMS, mail, browser)
+  // lands here as ?url= or ?text= and prefills the paste box for one tap.
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const sharedUrl = params.get('url');
+      const sharedText = params.get('text');
+      const raw = sharedUrl || sharedText;
+      if (!raw) return;
+      setPasteMode(true);
+      setPasteText(raw);
+      params.delete('url');
+      params.delete('text');
+      const qs = params.toString();
+      window.history.replaceState(null, '', window.location.pathname + (qs ? `?${qs}` : ''));
+    } catch {
+      // Share intake must never break the normal scan flow.
+    }
+  }, []);
+
   // FR-1: keep the queued-offline-report count fresh and sync on reconnect.
   useEffect(() => {
     void getQueuedCount().then(setPendingReports);
@@ -238,11 +258,16 @@ export default function ScanView({ lang }: { lang: Lang }) {
       : analysis.payload.url
         ? ` ${t.domain}: ${analysis.payload.url.rootDomain || analysis.payload.url.url}.`
         : '';
-    const summaryText = `${t.riskTitle}: ${tierLabel}. ${analysis.risk.reasons.map((r) => t.reason_short[r.id] || r.id).join('. ')}${fields}`;
+    // Schwizerdütsch understood, answered in High German: when the server
+    // detected dialect, the spoken explanation is the German one in de-CH.
+      const gsw = analysis.ai?.detectedLang === 'gsw';
+      const summaryText = gsw
+        ? `Risiko: ${tierLabel}. ${analysis.risk.reasons.map((r) => t.reason_short[r.id] || r.id).join('. ')}${fields}`
+        : `${t.riskTitle}: ${tierLabel}. ${analysis.risk.reasons.map((r) => t.reason_short[r.id] || r.id).join('. ')}${fields}`;
     let cloud = null;
-    if (!navigator.onLine) cloud = null;
+    if (!navigator.onLine || gsw) cloud = null;
     else cloud = await speakWithCloud(summaryText, lang).catch(() => null);
-    await speak(summaryText, lang, cloud);
+    await speak(summaryText, gsw ? 'de' : lang, cloud);
     setSpeaking(false);
   };
 

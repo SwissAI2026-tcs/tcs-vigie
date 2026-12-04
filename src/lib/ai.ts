@@ -3,6 +3,7 @@ import type { Lang } from './i18n';
 export interface AiAnalysis {
   flags: string[];
   explanation: string | null;
+  detectedLang?: 'gsw' | null;
 }
 
 export interface AiOutcome {
@@ -30,6 +31,7 @@ export async function runAiAnalysis(rawText: string, lang: Lang, piiStripped: st
       analysis: {
         flags: data.flags.filter((f: unknown): f is string => typeof f === 'string'),
         explanation: typeof data.explanation === 'string' ? data.explanation : null,
+        detectedLang: data.detected_lang === 'gsw' ? 'gsw' : null,
       },
       error: null,
     };

@@ -51,6 +51,7 @@ export default function ResultCard({ t, payload, risk, ai, extractedText, speaki
           </div>
           <button
             onClick={speaking ? onStopSpeak : onSpeak}
+            title={ai?.detectedLang === 'gsw' ? t.gswVoiceNote : undefined}
             className="ml-auto rounded-full bg-brand-700 text-white p-4 hover:bg-brand-800 active:scale-95 transition"
             aria-label={speaking ? t.stopReading : t.readAloud}
           >
@@ -119,6 +120,12 @@ export default function ResultCard({ t, payload, risk, ai, extractedText, speaki
             <li className="flex items-start gap-2 text-base leading-snug border-t pt-3 mt-3 border-slate-100">
               <span className="mt-1 h-2.5 w-2.5 rounded-full flex-shrink-0 bg-slate-300" />
               <span className="text-slate-500 italic">{t.aiExplanationFallback}</span>
+            </li>
+          )}
+          {ai?.detectedLang === 'gsw' && (
+            <li className="flex items-start gap-2 text-base leading-snug border-t pt-3 mt-3 border-slate-100">
+              <span className="mt-1 h-2.5 w-2.5 rounded-full flex-shrink-0 bg-brand-500" />
+              <span className="text-slate-600 italic">{t.gswNote}</span>
             </li>
           )}
         </ul>

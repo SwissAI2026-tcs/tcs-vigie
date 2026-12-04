@@ -95,6 +95,8 @@ export const en: Dict = {
   aiSection: 'AI analysis (online)',
   aiOfflineNote: 'AI offline — local analysis only.',
   aiExplanationFallback: 'No AI comment yet — the points above summarize the local analysis.',
+  gswNote: 'Swiss German detected — the answer is given in Standard (High) German.',
+  gswVoiceNote: 'Read out in Standard German.',
   gpsNote: 'Location used only to compare the parking zone — never stored.',
   spikeBadge: 'Report spike',
   tryDemo: 'Try an example',
