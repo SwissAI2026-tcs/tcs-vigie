@@ -1,136 +1,205 @@
 
 ## Product Requirements Document (PRD): **TCS Vigie** (24-Hour Hackathon MVP)
 
-### 1. Document Control & Overview
+Your colleague's notes (`TCS_Vigie_Architecture_and_Signals.pdf`) sharpen the technical and legal rigor of **TCS Vigie** significantly—especially around **signal honesty** (syntactically valid QR codes don't prove legitimacy, while consistency, context, and crowd patterns do) and **privacy precision** (separating an *anonymized reporter* from a *pseudonymized scammer artifact* like a mule IBAN or phone number, while keeping non-PII domains in clear).
+
+### Key Suggestions to Improve the App Right Now
+
+* **Re-rank signals so real fraud cues lead over syntax checks:** Scammers generate valid QR codes easily. Surface **inconsistency and context signals first** (known biller vs. IBAN mismatch, IBAN/domain already flagged or in local sync list, *"Were you expecting this payment?"*, PDF modification/metadata anomalies, URL/domain mismatch or lookalike) rather than treating SIX syntax/check-digit passes as proof of safety.
+
+
+* **Make airplane mode genuinely work in the PWA:** Ensure a `manifest.json` and service worker cache `index.html`, JS/CSS, the bank master list, `jsQR` / `pdf.js` (including its worker), and the latest synced threat/allowlist snapshot—with an **IndexedDB outbox** queuing offline reports until connectivity returns and a clear *"Running offline checks only"* banner when offline.
+
+
+* **Separate reporter anonymization from scammer-artifact pseudonymization:** Drop account/device IDs, IP addresses, and debtor fields (e.g., `qrbill.js` debtor lines from line 160 onward) locally before sending anything; round timestamps to the day and keep canton only for the reporter, while keying/hashing scammer IBANs/phones on the server (with short retention) and keeping phishing domains in clear.
+
+
+* **Add prompt-injection & redirect-chain hygiene:** Strip/flag hidden text or prompt-injection attempts in pasted SMS/OCR inputs before LLM calls, and resolve link shorteners/redirects server-side rather than fetching untrusted URLs directly on the user's device.
+
+
+* **Scope the 24-hour build vs. slide-only items:** Keep the working demo focused on offline rules + local list sync, SMS paste/PDF metadata checks, `k >= 3` + canton spike + human-review/admin flow, and Apertus FR/DE/IT/*Schwizerdütsch* + ElevenLabs voice. Treat hash-prefix lookups, anonymous member credentials (`swiyu`/blind-signed tokens), vision sticker detection, and ML model training as roadmap/slide items.
+
+
+
+---
+
+## Product Requirements Document (PRD): **TCS Vigie** (v3 — Two-Line Defense, Signal Prioritization & Admin Console)
+
+### 1. Overview & Objectives
 
 * **Product Name:** TCS Vigie
-* **Context:** Swiss AI Weeks Hackathon (Lausanne / Prilly) — Touring Club Suisse (TCS) Challenge
-* **Objective:** Deliver a working Progressive Web App (PWA) and Admin Console that help TCS members (1.6M+ base) and the broader Swiss public assess suspicious QR codes (QR-bills and parking-lot stickers), SMS/postal notices, and voice scams in real time, combine deterministic/forensic checks with Swiss-hosted AI (`Apertus 1.5` + vision/audio models on Infomaniak) and `ElevenLabs Flash v2.5` voice guidance, and turn privacy-preserving reports into a collective early-warning radar managed through an Admin Console.
+* **Context:** Swiss {ai} Weeks Hackathon (4–5 December 2026, unlimitrust campus, Prilly/Lausanne) — TCS Challenge ("Building Switzerland's Collective Digital Defense")
 
 
-* **Target Users & Personas:**
-* **Older Adults (50+ / Presbyopia / Low Digital Confidence):** Large high-contrast UI, plain-language explanations, spoken readout of critical fields and alerts, and zero app-store friction.
-
-
-* **Drivers & Travelers (Switzerland & Abroad):** Offline-capable checks and GPS/zone verification for parking meters and travel payments.
-
-
-* **General Public & TCS Members:** Free scam checks as a public trust/acquisition entry point, paired with community alerts and **TCS Livret Cyber Protection / Assista** escalation.
-
-
-* **TCS / Security Administrators:** Reviewers who inspect incoming user alerts, curate/triage data, and publish temporary advisory alerts on specific payment providers or campaigns.
+* **Core Concept:** A two-line anti-fraud PWA and Admin Console for TCS's 1.6M+ members and the Swiss public. **Line 1** runs on the phone (offline in airplane mode using local rules + a cached threat/allowlist snapshot, plus Swiss-hosted AI/voice when online). **Line 2** is a Swiss-hosted central threat-intelligence service (Infomaniak) that aggregates reports across users, drafts multilingual summaries via **Apertus**, requires **human/admin review** before public publication, and pushes updated lists back to phones.
 
 
 
----
+### 2. Personas & Roles
 
-### 2. Scope: In-Scope vs. Out-of-Scope
-
-| In-Scope (Hackathon Build + New Specs) | Out-of-Scope (Post-Hackathon Roadmap) |
-| --- | --- |
-| Installable mobile PWA (camera scan, image/screenshot upload, text/URL paste) with offline airplane-mode support | Native iOS/Android app-store binaries |
-| **QR-Bill (`SPC 0200`) Forensic Engine:** Full 31-line parser, SIX IID lookup, QR-IBAN (`30000–31999`) & mod-10 QRR check, creditor/IBAN similarity, amount z-score vs. Swiss sector baselines | Bank-side Confirmation-of-Payee APIs or cryptographic QR signing |
-| **Parking & URL *Quishing* Forensic Engine:** Shannon entropy, homoglyph/Punycode (`xn--`) & Levenshtein similarity vs. Swiss payment/parking allowlist, coarse GPS/geohash zone check | Pixel-level sticker/tamper computer vision without reference hardware photos |
-| **Linguistic & Voicemail Analysis + Multi-Model AI:** Coercion/urgency feature extractor, `Qwen3.5-122B` / `Ministral-3-14B` vision OCR, `Whisper V3` audio transcription, and `Apertus-v1.5-70B` (with local `Apertus-v1.5-8B` fallback) explanations in FR/DE/IT/*Schwizerdütsch* | Full email-client plugins or dark-web scraping |
-| **ElevenLabs Voice & "Anti-Scam Gym":** Spoken alert readout via `Flash v2.5` (with server-side CHF/IBAN text normalization) + 3 interactive micro-drills | International banknote or passport counterfeit detection |
-| **Collective Threat Radar (`k >= 3`) + Admin Console:** Campaign clustering (`k >= 3` threshold), alert triage/data workbench, and temporary payment-provider advisory alerts | Automated payment blocking or permanent individual user profiling |
-
----
-
-### 3. Functional Requirements
-
-#### FR-1: Offline-First Capture & Forensic QR/URL Engine
-
-* **FR-1.1 Ephemeral Capture:** Support camera QR scanning, image/screenshot upload, and pasted text/URLs with in-memory processing and zero silent image persistence.
-* **FR-1.2 Swiss QR-Bill (`SPC 0200`) Forensics:** Parse `SPC 0200` payloads locally; validate ISO-7064 mod-97 IBAN check digits, look up 5-digit **SIX Institution IDs (IIDs)** against a bundled synthetic SIX Bank Master subset, verify QR-IBAN (`30000–31999`) + 27-digit QRR recursive mod-10 check digits (or `SCOR`/`NON` pairing), and compute string similarity between claimed creditor and IBAN holder.
-* **FR-1.3 Statistical Biller & Amount Outlier Check:** Compare scanned amounts against a synthetic **Swiss Sector Baseline Dataset** (telecom, utilities, municipal parking, general invoices) to flag statistical outliers (e.g., z-score anomalies) and IBAN/biller drift against a synthetic 30-entity Swiss biller reference list.
-* **FR-1.4 URL & Parking *Quishing* Forensics:** Compute URL/subdomain Shannon entropy, detect homoglyphs/Punycode (`xn--`) and string distance against official Swiss parking/payment domains (`paybyphone.ch`, `parkingpay.ch`, `easypark.ch`, `twint.ch`, `post.ch`, `sbb.ch`), and compare optional coarse GPS/geohash coordinates against synthetic Swiss parking zones (e.g., Vaud/Lausanne).
-
-#### FR-2: Context Prompt, Multi-Model AI & Explainable Risk Output
-
-* **FR-2.1 Single Context Question:** Ask *"Were you expecting this payment or charge?"* prior to finalizing risk evaluation to capture semantic context with minimal friction.
+* **Older Adults (50+ / Low Vision / Low Digital Confidence):** High-contrast large typography, one-tap *"Were you expecting this payment?"* prompt, plain-language explanations, and spoken readouts via **ElevenLabs Flash v2.5** (FR/DE/IT, with server-side CHF/IBAN normalization and standard-German fallback for *Schwizerdütsch*).
 
 
-* **FR-2.2 Decomposed & Graduated Risk Assessment:** Combine deterministic rules, forensic features, and AI output into a three-tier advisory (`LOW` / `UNCERTAIN` / `HIGH`) with transparent contributing factors (never an opaque raw percentage or automated payment block).
+* **Drivers, Travelers & General Public:** Offline-capable checks (airplane mode / spotty coverage) for parking QR codes and bills, plus public scam checks with community alerts and **TCS / Assista** escalation reserved for members/eligible users.
 
 
-* **FR-2.3 Multi-Model Swiss AI Routing:** Route vision OCR/JSON extraction to `Qwen/Qwen3.5-122B-A10B-FP8` or `mistralai/Ministral-3-14B-Instruct-2512` on Infomaniak, transcribe audio via `Whisper V3` on Infomaniak, and generate calm, senior-friendly explanations via `swiss-ai/Apertus-v1.5-70B` (or local `Apertus-v1.5-8B` fallback) across FR, DE, IT, and *Schwizerdütsch*—disabling thinking mode when structured JSON/tool calling is used.
+* **TCS / Security Analysts & Admins:** Triage incoming user alerts and template-grouped clusters, manage synthetic/test datasets, publish/expire temporary payment-provider advisories, and approve campaigns before public distribution.
 
 
 
-#### FR-3: Voice Accessibility & "Anti-Scam Gym"
+### 3. Signal Prioritization & Architecture (Line 1 vs. Line 2)
 
-* **FR-3.1 Spoken Alert Readout:** Normalize CHF amounts, IBANs, and domains server-side and synthesize speech via **ElevenLabs Flash v2.5** (FR/DE/IT; falling back to standard German where Swiss German is selected).
+#### High-Signal Fraud & Consistency Checks (Primary Focus)
 
-
-* **FR-3.2 Anti-Scam Gym:** Provide 30-second interactive drills (manipulated QR-bill, fake parking QR, and ElevenLabs-voiced *vishing* call) with immediate red-flag feedback.
-
+* **Payment & Biller Consistency:** Known biller vs. mismatched IBAN (local/synced list), IBAN differing from prior payment to that payee (local history), *"Were you expecting this payment?"* answered no, foreign IBAN (`CH`/`LI` check), and unusually high/anomalous amount.
 
 
-#### FR-4: Collective Threat Radar (`k >= 3`) & Escalation
-
-* **FR-4.1 Privacy-Preserving Submission:** Strip debtor fields, personal invoice references, user phone numbers, and free-text PII on-device before hashing attacker artifacts (creditor IBAN + normalized name, domain root, or coarse parking zone/geohash).
+* **PDF & QR-Bill Integrity:** PDF modified after creation (dates/incremental updates) or produced/edited via unexpected/online generator tools (`pdf.js` metadata), plus QR vs. printed bill mismatches.
 
 
-* **FR-4.2 `k >= 3` Campaign Clustering & Simulation:** Group reports into campaign clusters (backed by ~150 synthetic Swiss fraud events across cantons/zones), surface public warnings only once `k >= 3` distinct reports are reached, and include a demo simulation control to demonstrate crossing the `k >= 3` threshold live.
-* **FR-4.3 TCS / Assista Escalation:** Provide one-tap export of a timestamped technical evidence summary for **TCS Livret Cyber Protection / Assista** or cantonal police filing.
+* **Parking & Link *Quishing*:** URL encoded where a payment slip/official app is expected, domain outside allowlist, lookalike/typosquatting of Swiss brands (e.g., Swiss Post, SBB, TWINT, banks), link shorteners/redirects, and optional GPS/zone mismatch.
+
+
+* **SMS, Letter & Voicemail Social Engineering:** Claimed sender vs. link domain mismatch, pressure/urgency language (DE/FR/IT/EN), payment requests (IBAN, TWINT, gift cards, crypto, "small fee"), known scam scripts (fake police, grandchild, marketplace/post/border lures), hidden prompt-injection text, vision OCR on screenshots/letters, and speech-to-text (`Whisper V3`) on voicemails.
+
+
+* **Collective & Admin Signals:** Same artifact reported by `k >= 3` independent reporters in a window, regional/cantonal spikes, message-template variant clustering, admin-issued temporary payment-provider alerts, and human-analyst campaign confirmation.
 
 
 
-#### FR-5: Administrator Console (Alert Review, Data Workbench & Temporary Provider Alerts)
+#### Secondary / Non-Fraud Quality Checks & Roadmap Items
 
-* **FR-5.1 Incoming Alert Queue & Triage:** Display submitted user alerts and campaign clusters with filters by channel (`qr_bill`, `parking_qr`, `sms`, `voice`), canton/zone, risk tier, and `k >= 3` status, allowing admins to inspect non-PII artifact hashes, forensic signals, and triage status (`New`, `Under Review`, `Confirmed Scam`, `False Positive / Dismissed`).
-* **FR-5.2 Data Workbench (Synthetic & Operational Dataset Tools):** Allow administrators to filter, search, inspect, and export/reset synthetic or test fraud records, adjust demo/simulation parameters (such as seeding/testing wave thresholds), and verify that no raw personal/debtor PII is exposed in admin views.
-* **FR-5.3 Temporary Payment-Provider Alerts:** Provide a workflow for administrators to create, edit, set expiration/TTL timestamps on, and activate/deactivate **temporary advisory alerts** targeting specific payment providers or payment rails (e.g., a temporary warning on a compromised QR/payment provider or specific parking operator domain in a given region).
-* **FR-5.4 Live Propagation to User Scans & Radar:** Automatically surface active temporary payment-provider alerts both in the Collective Radar feed and as an explicit warning/factor inside `POST /api/v1/analyze` when a scanned QR code, IBAN/IID, or payment URL matches an active provider alert—clearly labeled as an admin-issued temporary advisory with its validity window.
-
----
-
-### 4. Updated API & Data Contracts (Adding Admin & Provider Alerts)
-
-* **`GET /api/v1/admin/alerts`** — Returns incoming alert items and campaign clusters with status (`new`, `reviewing`, `confirmed`, `dismissed`), `distinct_reports_count`, `k_threshold_met`, and redacted/hashed artifact metadata.
-* **`PATCH /api/v1/admin/alerts/{alert_id}`** — Updates alert triage status and admin notes (`status`, `notes`).
-* **`POST /api/v1/admin/data/seed` & `DELETE /api/v1/admin/data/reset**` — Admin data-workbench actions for loading/resetting synthetic test datasets and simulating report waves cleanly during demos.
-* **`GET /api/v1/provider-alerts` & `POST /api/v1/provider-alerts` (plus `PATCH /api/v1/provider-alerts/{id}`)** — Manages temporary alerts on payment providers:
-```json
-{
-  "provider_alert_id": "prov_alert_014",
-  "provider_name": "Example Pay / Parking Rail",
-  "match_type": "domain_or_iid",
-  "match_value": "pay-zone-example.ch",
-  "region": "VD",
-  "severity": "HIGH",
-  "reason": "Temporarily elevated abuse reports; verify official terminal signage before paying.",
-  "expires_at": "2026-12-06T23:59:59Z",
-  "active": true
-}
-
-```
+* **Syntax & Structure (Secondary):** Full SIX 2.4 QR-bill syntax, IBAN check digits, QR-IBAN (`30000–31999`) + 27-digit QRR mod-10 check, and SIX Bank Master lookup remain useful for catching broken/invalid slips, but must not be presented as fraud proof since regenerated scam QRs can pass syntax checks.
 
 
-* **`POST /api/v1/analyze` (Extended Response):** Adds an optional `active_provider_alerts` array when a scanned QR, payment provider, domain, or IID matches an active, non-expired temporary provider alert, incorporating it into `risk_level`, `explanation.reasons`, and `tts_normalized_text`.
-
----
-
-### 5. Privacy, Security & Governance Requirements (Swiss FADP)
-
-* **Client-Side PII Minimization & No Whole-Document Hashing:** Strip personal/debtor data locally prior to network calls; avoid whole-bill hashing (pseudonymization) and avoid profiling individual end users.
+* **Roadmap / Slide-Only Items:** Hash-prefix privacy lookups (HIP-style), anonymous member credentials (`swiyu` or blind-signed TCS tokens), full multi-artifact graph linking, vision sticker/overlay detection, and trained ML scoring models (`Luna` notes).
 
 
-* **Art. 19 & Art. 21 FADP Alignment:** Provide a concise in-app privacy notice at collection/reporting and keep all user and admin risk outputs strictly assistive (never auto-blocking payments).
+
+### 4. Functional Requirements
+
+#### FR-1: Offline-First PWA & Airplane Mode Readiness
+
+* Ship a `manifest.json` (`standalone`) and service worker caching `index.html`, JS/CSS, the SIX bank master dataset, `jsQR`, `pdf.js` (and worker), and the latest downloaded threat/allowlist feed so the app loads and runs Line 1 checks offline.
 
 
-* **Admin Access & Auditability:** Gate admin routes/actions behind an admin view/role check in the app, log admin alert/provider-rule changes with timestamps and reason/expiry dates, and automatically expire temporary payment-provider alerts at `expires_at` so stale warnings do not linger.
-* **Cross-Border Discipline:** Keep live user payloads on Swiss-hosted Infomaniak endpoints; send zero PII to ElevenLabs or any fallback/dev models.
+* Display an explicit offline status indicator when disconnected and queue offline reports in **IndexedDB** for sync when connectivity returns.
 
 
+* Support camera scan, image/screenshot upload, PDF inspection (`pdf.js`), SMS paste (plus PWA share target where supported), and 1-tap context confirmation (*"Were you expecting this payment?"*).
+
+
+
+#### FR-2: Multi-Model Swiss AI & ElevenLabs Voice Layer (Online)
+
+* Route vision OCR/extraction to `Qwen/Qwen3.5-122B-A10B-FP8` or `mistralai/Ministral-3-14B-Instruct-2512` on Infomaniak, transcribe audio via `Whisper V3` on Infomaniak, and generate calm, explainable FR/DE/IT/*Schwizerdütsch* explanations via `swiss-ai/Apertus-v1.5-70B` (with local `Apertus-v1.5-8B` fallback; no thinking mode when tool calling/JSON is used).
+
+
+* Sanitize/flag prompt injections and resolve URL redirects server-side rather than exposing the client to untrusted targets.
+
+
+* Read risk summaries aloud via **ElevenLabs Flash v2.5** (pre-normalizing CHF amounts, IBANs, and domains) and run a 30-second **Anti-Scam Gym** drill.
+
+
+
+#### FR-3: Collective Radar (`k >= 3`) & Admin Console
+
+* Aggregate anonymized/pseudonymized reports per canton and time window, opening campaigns once `k >= 3` independent reports match and supporting template-variant grouping.
+
+
+* Provide an **Admin Console** to inspect incoming alerts/clusters, update triage status (`new`, `reviewing`, `confirmed`, `dismissed`) with notes, manage/seed/reset synthetic demo datasets, and publish/expire **temporary payment-provider alerts** that propagate to live scans and radar views.
+
+
+
+### 5. Privacy & FADP Governance Requirements
+
+* **Reporter Anonymization:** Strip user accounts, device IDs, IP addresses (disable access logging on ingest), and debtor/personal fields (including `qrbill.js` debtor fields from line 160) on-device; retain only canton and day-rounded timestamp.
+
+
+* **Scammer Artifact Handling:** Pseudonymize scammer IBANs/phone numbers via server-side keyed hash (HMAC) with short retention (e.g., 90 days for raw reports, keeping aggregate totals), store non-PII phishing domains in clear, and honor Art. 19 / Art. 21 FADP transparency and assistive-only framing.
+
+
+
+### 6. Demo Verification Checklist
+
+1. Load over HTTPS once, switch to **airplane mode**, run offline QR-bill/PDF/parking checks, and verify the offline banner and IndexedDB outbox.
+
+
+2. Inspect a report request in browser DevTools to prove zero reporter/debtor PII is sent.
+
+
+3. Trigger `k >= 3` in Vaud, triage and publish a temporary payment-provider alert in the Admin Console, and show live radar + Apertus/ElevenLabs explanation on a matching check.
+
+
+Here is a clean, ready-to-paste specification for the **`/admin` interface** that you can drop directly into your `PRD.md` for **TCS Vigie**. It builds directly on your two-line defense architecture, `k >= 3` collective radar, Swiss FADP boundaries, and your lawyer's and colleague's notes—while addressing the risk of false alerts on legitimate payment providers or parking locations.
 
 ---
 
-### 6. Demo Acceptance Criteria (Updated End-to-End Flow)
+## Specification to Add to `PRD.md`: `/admin` Operations & Threat-Intelligence Console
 
-1. **Offline & Forensic Scan:** Scan a tampered QR-bill or parking QR (in airplane mode for offline checks, then online for full analysis) and show decomposed forensic signals (IID/IBAN/QRR check, amount z-score, URL entropy/domain check, GPS zone check) + 1-question context prompt + `Apertus 1.5` explanation + `ElevenLabs Flash v2.5` voice readout.
+### 1. Route, Access & Governance at `/admin`
+
+* **Route:** Accessible at `/admin` within the PWA/web app, separated from the end-user scan/gym workflow so end users are not exposed to operational queues.
+* **Hackathon vs. Production Access:** For the hackathon demo, include a quick role switcher or passcode/demo gate at `/admin` (clearly labeled as a prototype gate) while specifying role-based authentication (`TCS Fraud Analyst`, `TCS Security/CISO Reviewer`, `Read-Only Auditor`) and an immutable audit log (`who`, `when`, `what changed`, `reason`, `expiry`) for production.
+* **Privacy & FADP Guardrails in `/admin`:**
+* **No Reporter PII:** Never display reporter names, member accounts, device IDs, or IP addresses; show only anonymized context (`canton`, `day`, report count).
 
 
-2. **Admin Triage & Temporary Provider Alert:** Open the Admin page, review incoming alerts in the data workbench, and publish a temporary alert on a payment provider (with an expiration time).
-3. **Live Enforcement & `k >= 3` Radar:** Scan a QR code tied to that payment provider and trigger `k >= 3` reports to show the temporary provider alert and Collective Radar warning appearing live in the user app.
+* **Pseudonymized Scammer Artifacts & Clear Domains:** Display HMAC-keyed/hashed IBANs or phone tokens (with retention/TTL status) and clear domains/URLs/parking zones needed for fraud triage.
+
+
+* **Human-in-the-Loop Accountability:** Treat automated clustering and LLM drafts as analyst aids; require explicit human approval before publishing or escalating campaigns, keeping end-user outputs advisory rather than automated blocks under Art. 21 FADP.
+
+
+
+
+
+### 2. Core `/admin` Capabilities
+
+#### A. Incoming User Alerts & Triage Queue
+
+* **Filter & Search:** Filter incoming reports and grouped items by channel (`qr_bill`, `parking_qr`, `sms`, `voice`, `pdf`), canton (e.g., `VD`, `GE`, `ZH`, `BE`, `VS`), risk tier (`LOW`, `UNCERTAIN`, `HIGH`), `k >= 3` threshold status, and triage state (`NEW`, `IN_REVIEW`, `CONFIRMED_SCAM`, `DISMISSED_FALSE_POSITIVE`, `ESCALATED_ASSISTA`).
+
+
+* **Alert Inspection Drawer:** Inspect non-PII artifact identifiers (hashed IBAN/phone token, domain, parking zone/geohash), triggered offline/online signals (e.g., known biller vs. IBAN mismatch, PDF post-creation modification, pressure phrasing), and the 1-question context response (*"Were you expecting this payment?"*).
+
+
+* **Triage Actions:** Approve/confirm a scam signal, mark as false positive (to prevent harming legitimate billers or parking operators), add analyst notes, or flag for **TCS Livret Cyber Protection / Assista** coordination.
+
+
+
+#### B. Ongoing Fraud Case & Campaign Identification
+
+* **Cluster & Spike View:** Group reports sharing an artifact token, domain, or message-template similarity (using Apertus/clustering on scrubbed templates).
+
+
+* **Threshold & Anomaly Indicators:** Highlight clusters crossing `k >= 3` distinct reports, sudden reporting spikes within a canton/time window, or multi-artifact links (e.g., one IBAN tied to multiple domains or phone numbers).
+
+
+* **Apertus Multilingual Campaign Drafts:** Generate/edit concise campaign summaries in **FR, DE, IT** (and *Schwizerdütsch* notes where applicable) via **Apertus** on Infomaniak for analyst review prior to pushing to the signed feed / local phone sync list.
+
+
+
+#### C. Live Feed Injection: Temporary Alerts on Payment Recipients & Unsafe Parking Locations
+
+* **Targeted Bank Recipient / IBAN Alerts:** Create temporary alerts on a specific beneficiary IBAN (or hashed IBAN/IID), payment rail/provider, or claimed biller impersonation—specifying match type, scope (global or canton-scoped), severity (`CAUTION` / `HIGH_RISK`), plain-language warning copy, and mandatory `expires_at` timestamp (plus one-click `Extend` or `Revoke / Expire Now`).
+
+
+* **Unsafe Parking Location / QR Zone Alerts:** Flag a specific parking area, street/lot name, coarse GPS/geohash zone, or spoofed payment URL/domain as temporarily unsafe (e.g., fake QR stickers placed on parking meters/payment terminals), with a mandatory `expires_at` timestamp and guidance to use official signage/apps.
+
+
+* **Live Propagation to User App & Offline Sync:** Publishing, updating, or expiring an admin alert immediately updates the active radar/scan evaluation when online and includes it in the downloadable threat/allowlist snapshot for offline checks, while displaying an explicit *"Temporary Admin Advisory — expires [timestamp]"* badge so temporary warnings do not become permanent false positives.
+
+
+
+#### D. Data Workbench & Demo Controls
+
+* **Dataset Inspection & Filtering:** Search and inspect synthetic/operational report records, active clusters, and temporary recipient/parking advisories (verifying zero raw debtor/reporter PII).
+* **Simulation & Reset Controls:** Seed synthetic Swiss fraud datasets, simulate incoming report waves in a target canton/parking zone to cross `k >= 3` live during demos, and reset test state cleanly.
+
+### 3. Minimal Data & API Contract for `/admin`
+
+* `GET /api/v1/admin/overview` — Queue counts (`new`, `in_review`, `confirmed`, `dismissed`), active `k >= 3` campaigns, and active temporary recipient/parking alerts.
+* `GET /api/v1/admin/alerts` & `PATCH /api/v1/admin/alerts/{id}` — List/filter alerts & clusters and update `status`, `analyst_notes`, or `campaign_approved`.
+* `GET /api/v1/admin/live-advisories`, `POST /api/v1/admin/live-advisories`, `PATCH /api/v1/admin/live-advisories/{id}` — Create, update, expire, or list temporary alerts for `payment_recipient` (`iban_hash` / `provider` / `biller`) or `parking_location` (`geohash` / `zone_id` / `domain`) with `expires_at` and `active`.
+* `POST /api/v1/admin/data/seed` & `POST /api/v1/admin/data/reset` — Seed or reset synthetic demo records and simulate waves.
