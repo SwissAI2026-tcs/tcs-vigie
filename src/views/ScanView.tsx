@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
-  Camera, ImagePlus, ClipboardPaste, Send, Loader2, Sparkles, Mic, Megaphone,
+  Camera, ImagePlus, ClipboardPaste, Send, Loader2, Sparkles, Mic, Megaphone, Square,
 } from 'lucide-react';
 import { dict, type Lang } from '../lib/i18n';
 import { decodePayload, decodeImageFile } from '../lib/decode';
@@ -60,8 +60,11 @@ export default function ScanView({ lang }: { lang: Lang }) {
   const [reportState, setReportState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
   const [region, setRegion] = useState<string>(REGIONS[0].id);
   const [speaking, setSpeaking] = useState(false);
+  const [recording, setRecording] = useState(false);
   const expectingRef = useRef<boolean | null>(null);
   const extractedRef = useRef<string | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
 
   const offlineRef = useRef(!navigator.onLine);
   offlineRef.current = !navigator.onLine;
@@ -265,6 +268,49 @@ export default function ScanView({ lang }: { lang: Lang }) {
     await runAnalysis(payload, text);
   };
 
+  const stopRecording = () => {
+    if (recorderRef.current && recorderRef.current.state !== 'inactive') {
+      recorderRef.current.stop();
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+  };
+
+  const toggleRecording = async () => {
+    if (recording) {
+      stopRecording();
+      setRecording(false);
+      return;
+    }
+    setError(null);
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      setError(t.recordUnsupported);
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      const mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '';
+      const recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+      const chunks: Blob[] = [];
+      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        setRecording(false);
+        const type = recorder.mimeType || mime || 'audio/webm';
+        const ext = type.includes('mp4') ? 'm4a' : 'webm';
+        const file = new File(chunks, `recording.${ext}`, { type });
+        void onAudio(file);
+      };
+      recorderRef.current = recorder;
+      recorder.start();
+      setRecording(true);
+    } catch {
+      setError(t.recordDenied);
+    }
+  };
+
   const onPaste = () => {
     const payload = decodePayload(pasteText);
     if (!payload) {
@@ -278,6 +324,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
   const reset = () => {
     stopSpeech();
     setSpeaking(false);
+    stopRecording();
     setStage('input');
     setAnalysis(null);
     setPasteText('');
@@ -329,6 +376,18 @@ export default function ScanView({ lang }: { lang: Lang }) {
                 className="flex items-center gap-4 rounded-2xl bg-white border-2 border-slate-200 p-5 text-left font-bold text-lg text-slate-900 hover:border-brand-400 active:scale-[0.99] transition"
               >
                 <ClipboardPaste size={28} className="text-brand-700" /> {t.pasteText}
+              </button>
+
+              <button
+                onClick={() => void toggleRecording()}
+                className={`flex items-center gap-4 rounded-2xl p-5 text-left font-bold text-lg transition active:scale-[0.99] ${
+                  recording
+                    ? 'bg-red-600 text-white animate-pulse shadow-lg shadow-red-300'
+                    : 'bg-white border-2 border-slate-200 text-slate-900 hover:border-brand-400'
+                }`}
+              >
+                {recording ? <Square size={28} className="flex-shrink-0" /> : <Mic size={28} className="text-brand-700 flex-shrink-0" />}
+                {recording ? t.stopRecording : t.recordButton}
               </button>
 
               <label className="flex items-center gap-4 rounded-2xl bg-white border-2 border-slate-200 p-5 text-left font-bold text-lg text-slate-900 hover:border-brand-400 active:scale-[0.99] transition cursor-pointer">

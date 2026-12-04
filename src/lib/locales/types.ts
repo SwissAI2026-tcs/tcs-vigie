@@ -160,4 +160,8 @@ export interface Dict {
   paExpired: string;
   paDeactivate: string;
   paActivate: string;
+  recordButton: string;
+  stopRecording: string;
+  recordDenied: string;
+  recordUnsupported: string;
 }
