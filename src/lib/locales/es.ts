@@ -94,6 +94,7 @@ export const es: Dict = {
   footer: 'Prototipo de hackatón — valoración indicativa, la decisión es siempre suya.',
   aiSection: 'Análisis con IA (en línea)',
   aiOfflineNote: 'IA sin conexión — solo análisis local.',
+  aiExplanationFallback: 'Sin comentario de IA por ahora — los puntos anteriores resumen el análisis local.',
   tryDemo: 'Probar un ejemplo',
   demoBill: 'Factura QR manipulada',
   demoParking: 'QR de aparcamiento sospechoso',

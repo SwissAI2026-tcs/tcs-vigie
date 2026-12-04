@@ -21,7 +21,7 @@ import { sanitizeForAi } from '../lib/promptInjection';
 import { queueReport, flushOutbox, getQueuedCount, type OutboxReport } from '../lib/outbox';
 import CameraScanner from '../components/CameraScanner';
 import ResultCard from '../components/ResultCard';
-import { extractPdf } from '../lib/pdfExtract';
+import { extractPdf, warmPdfAssets } from '../lib/pdfExtract';
 
 type Stage = 'input' | 'context' | 'result';
 
@@ -84,6 +84,12 @@ export default function ScanView({ lang }: { lang: Lang }) {
       window.removeEventListener('online', on);
       window.removeEventListener('offline', off);
     };
+  }, []);
+
+  // FR-1: warm the PDF reader assets while online so airplane-mode PDF checks
+  // work without a prior PDF upload.
+  useEffect(() => {
+    void warmPdfAssets();
   }, []);
 
   // FR-1: keep the queued-offline-report count fresh and sync on reconnect.

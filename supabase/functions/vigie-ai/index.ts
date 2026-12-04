@@ -61,17 +61,28 @@ async function callChat(model: string, messages: unknown[], maxTokens: number): 
   return data?.choices?.[0]?.message?.content ?? null;
 }
 
+// Apertus emits a hidden <think>…</think> block before the JSON answer. Braces
+// inside that block break naive JSON extraction, and a large block can consume
+// the whole token budget — so strip it and take the last balanced {...} only.
+function extractJson(content: string): string | null {
+  const stripped = content.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*$/i, '');
+  const matches = stripped.match(/\{[^{}]*\}/g);
+  if (!matches || matches.length === 0) return null;
+  const candidates = matches.filter((m) => m.includes('"explanation"') || m.includes('"flags"') || m.includes('"text"'));
+  return (candidates[candidates.length - 1] || matches[matches.length - 1]) ?? null;
+}
+
 async function explainText(text: string, lang: string): Promise<{ flags: string[]; explanation: string | null }> {
   const allowed = new Set(['ai_urgency', 'ai_payment_request', 'ai_generic']);
   const content = await callChat(EXPLAIN_MODEL, [
     { role: 'system', content: systemPrompt(lang) },
     { role: 'user', content: sanitizeIndicators(text) },
-  ], 400);
+  ], 800);
   if (content === null) return { flags: ['ai_generic'], explanation: null };
-  const jsonMatch = content.match(/\{[\s\S]*\}/);
+  const jsonMatch = extractJson(content);
   if (!jsonMatch) return { flags: ['ai_generic'], explanation: null };
   try {
-    const parsed = JSON.parse(jsonMatch[0]);
+    const parsed = JSON.parse(jsonMatch);
     const flags = Array.isArray(parsed.flags) ? parsed.flags.map(String).filter((f: string) => allowed.has(f)) : [];
     return {
       flags: flags.length ? flags : ['ai_generic'],
@@ -90,10 +101,10 @@ async function extractImageText(imageBase64: string, imageMime: string, lang: st
     ] },
   ], 800);
   if (content === null) return null;
-  const jsonMatch = content.match(/\{[\s\S]*\}/);
+  const jsonMatch = extractJson(content);
   if (!jsonMatch) return null;
   try {
-    const parsed = JSON.parse(jsonMatch[0]);
+    const parsed = JSON.parse(jsonMatch);
     return typeof parsed.text === 'string' ? parsed.text : null;
   } catch {
     return null;

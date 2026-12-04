@@ -94,6 +94,7 @@ export const rm: Dict = {
   footer: 'Prototip da hackathon — indicaziun indicativa, la decisiun resta adina Vossa.',
   aiSection: 'Analisa cun IA (online)',
   aiOfflineNote: 'IA senza connexiun — be analisa locala.',
+  aiExplanationFallback: 'Betg anc commentari d’IA — ils puncts survart resuman l’analisa locala.',
   tryDemo: 'Provar in exempel',
   demoBill: 'Factura QR manipulada',
   demoParking: 'QR da parkar suspect',

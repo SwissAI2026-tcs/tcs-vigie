@@ -53,6 +53,23 @@ export function rebuildSpcPayload(text: string): string | null {
   return lines.join('\n') + '\n';
 }
 
+// Warm the heavy on-device assets (anydoc WASM + pdf.js worker) while online so
+// the service worker has them cached before the user goes into airplane mode.
+let warmed = false;
+export async function warmPdfAssets(): Promise<void> {
+  if (warmed || !navigator.onLine) return;
+  warmed = true;
+  try {
+    const init = (await import('@firecrawl/anydoc-wasm')).default;
+    await init();
+  } catch { /* cache warming is best-effort */ }
+  try {
+    const pdfjs = await import('pdfjs-dist');
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
+    await pdfjs.getDocument({ data: new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]) }).promise.catch(() => {});
+  } catch { /* cache warming is best-effort */ }
+}
+
 // Rasterize page 1 to a JPEG data URL via pdf.js for the vision-model fallback.
 async function renderFirstPage(file: File): Promise<string | null> {
   try {

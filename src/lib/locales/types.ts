@@ -91,7 +91,7 @@ export interface Dict {
   aboutBody: string;
   footer: string;
   aiSection: string;
-  aiOfflineNote: string;
+  aiExplanationFallback: string;
   tryDemo: string;
   demoBill: string;
   demoParking: string;

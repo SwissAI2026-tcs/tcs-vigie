@@ -94,6 +94,7 @@ export const de: Dict = {
   footer: 'Hackathon-Prototyp — indikative Einschätzung, die Entscheidung bleibt immer Ihre.',
   aiSection: 'KI-Analyse (online)',
   aiOfflineNote: 'KI offline — nur lokale Analyse.',
+  aiExplanationFallback: 'Momentan kein KI-Kommentar — die Punkte oben fassen die lokale Analyse zusammen.',
   tryDemo: 'Beispiel testen',
   demoBill: 'Manipulierte QR-Rechnung',
   demoParking: 'Verdächtiger Park-QR',

@@ -94,6 +94,7 @@ export const en: Dict = {
   footer: 'Hackathon prototype — indicative assessment, the decision is always yours.',
   aiSection: 'AI analysis (online)',
   aiOfflineNote: 'AI offline — local analysis only.',
+  aiExplanationFallback: 'No AI comment yet — the points above summarize the local analysis.',
   tryDemo: 'Try an example',
   demoBill: 'Tampered QR bill',
   demoParking: 'Suspicious parking QR',

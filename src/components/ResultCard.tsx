@@ -115,6 +115,12 @@ export default function ResultCard({ t, payload, risk, ai, extractedText, speaki
               <span className="text-slate-800 italic">{ai.explanation}</span>
             </li>
           )}
+          {!ai?.explanation && ai !== null && (
+            <li className="flex items-start gap-2 text-base leading-snug border-t pt-3 mt-3 border-slate-100">
+              <span className="mt-1 h-2.5 w-2.5 rounded-full flex-shrink-0 bg-slate-300" />
+              <span className="text-slate-500 italic">{t.aiExplanationFallback}</span>
+            </li>
+          )}
         </ul>
       </div>
 
