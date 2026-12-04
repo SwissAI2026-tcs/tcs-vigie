@@ -1,0 +1,357 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "TCS Vigie \u2014 Data Flow & Privacy Map",
+    "subtitle": "As implemented in tcs-vigie/src + Supabase edge functions \u2014 for GDPR / FADP review (v2)",
+    "output": "tcs-vigie-dataflow.html",
+    "viewBox": [
+      1080,
+      500
+    ],
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "pii-boundary",
+        "label": "PII boundary",
+        "focus": [
+          "device",
+          "edgeai",
+          "edgetrans",
+          "edgevoice",
+          "eleven"
+        ],
+        "note": "What leaves the device, and in what form."
+      },
+      {
+        "id": "offline",
+        "label": "Offline mode",
+        "focus": [
+          "device",
+          "db",
+          "admin"
+        ],
+        "note": "Service worker, IndexedDB outbox, localStorage alert snapshot."
+      },
+      {
+        "id": "ai-pipeline",
+        "label": "AI pipeline",
+        "focus": [
+          "edgeai",
+          "edgetrans",
+          "edgevoice",
+          "infomaniak",
+          "eleven",
+          "admin"
+        ],
+        "note": "All model calls are proxied through Supabase edge functions."
+      },
+      {
+        "id": "radar-admin",
+        "label": "Radar & admin",
+        "focus": [
+          "device",
+          "db",
+          "admin",
+          "escalate"
+        ],
+        "note": "Anonymized reporting, k>=3 aggregation, allowlist-gated triage & provider alerts."
+      }
+    ]
+  },
+  "stages": [
+    {
+      "label": "Member device"
+    },
+    {
+      "label": "Supabase edge"
+    },
+    {
+      "label": "AI providers"
+    },
+    {
+      "label": "Supabase DB"
+    },
+    {
+      "label": "Admin & escalation"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "device",
+      "type": "security",
+      "label": "TCS Vigie PWA",
+      "sublabel": "forensics \u00b7 offline stores",
+      "stage": 0,
+      "row": 1,
+      "width": 150,
+      "tag": "offline-capable"
+    },
+    {
+      "id": "edgeai",
+      "type": "backend",
+      "label": "vigie-ai",
+      "sublabel": "vision OCR \u00b7 chat \u00b7 Apertus drafts",
+      "stage": 1,
+      "row": 0,
+      "width": 175
+    },
+    {
+      "id": "edgetrans",
+      "type": "backend",
+      "label": "vigie-transcribe",
+      "sublabel": "audio \u2192 Whisper batch",
+      "stage": 1,
+      "row": 1,
+      "width": 175
+    },
+    {
+      "id": "edgevoice",
+      "type": "backend",
+      "label": "vigie-voice",
+      "sublabel": "normalize text \u2192 TTS",
+      "stage": 1,
+      "row": 2,
+      "width": 175
+    },
+    {
+      "id": "infomaniak",
+      "type": "cloud",
+      "label": "Infomaniak AI",
+      "sublabel": "Qwen \u00b7 Apertus-70B \u00b7 Whisper",
+      "stage": 2,
+      "row": 1,
+      "width": 175,
+      "tag": "Swiss"
+    },
+    {
+      "id": "eleven",
+      "type": "external",
+      "label": "ElevenLabs Flash v2.5",
+      "sublabel": "text-to-speech",
+      "stage": 2,
+      "row": 2,
+      "width": 175,
+      "tag": "no PII"
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Supabase Postgres",
+      "sublabel": "reports \u00b7 alerts \u00b7 summaries \u00b7 radar",
+      "stage": 3,
+      "row": 1,
+      "width": 170,
+      "tag": "RLS"
+    },
+    {
+      "id": "admin",
+      "type": "frontend",
+      "label": "Admin Console",
+      "sublabel": "triage \u00b7 alerts \u00b7 campaigns",
+      "stage": 4,
+      "row": 0,
+      "width": 170
+    },
+    {
+      "id": "escalate",
+      "type": "external",
+      "label": "TCS Assista / police",
+      "sublabel": "manual evidence export",
+      "stage": 4,
+      "row": 2,
+      "width": 175,
+      "tag": "user export"
+    }
+  ],
+  "flows": [
+    {
+      "id": "f_dev_edgeai",
+      "from": "device",
+      "to": "edgeai",
+      "label": "sanitized text / image",
+      "classification": "PII + injection stripped on-device",
+      "variant": "emphasis",
+      "labelAt": [
+        230,
+        205
+      ]
+    },
+    {
+      "id": "f_dev_trans",
+      "from": "device",
+      "to": "edgetrans",
+      "label": "audio \u226424 MB",
+      "classification": "no transcript stored",
+      "variant": "default",
+      "labelAt": [
+        330,
+        320
+      ]
+    },
+    {
+      "id": "f_dev_voice",
+      "from": "device",
+      "to": "edgevoice",
+      "label": "speak summary (incl. IBAN)",
+      "classification": "normalized server-side",
+      "variant": "security",
+      "labelAt": [
+        190,
+        330
+      ]
+    },
+    {
+      "id": "f_dev_db",
+      "from": "device",
+      "to": "db",
+      "label": "hash INSERT \u00b7 reads \u00b7 outbox sync",
+      "classification": "anon \u00b7 pseudonymized \u00b7 RLS",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "bottom",
+      "via": [
+        [
+          100,
+          432
+        ],
+        [
+          745,
+          432
+        ]
+      ],
+      "labelAt": [
+        140,
+        432
+      ]
+    },
+    {
+      "id": "f_edgeai_inf",
+      "from": "edgeai",
+      "to": "infomaniak",
+      "label": "chat request",
+      "classification": "key in edge secret \u00b7 re-redacts emails/refs",
+      "variant": "emphasis",
+      "labelAt": [
+        450,
+        205
+      ]
+    },
+    {
+      "id": "f_trans_inf",
+      "from": "edgetrans",
+      "to": "infomaniak",
+      "label": "audio \u2192 Whisper",
+      "classification": "async batch",
+      "variant": "default",
+      "labelAt": [
+        505,
+        325
+      ]
+    },
+    {
+      "id": "f_voice_el",
+      "from": "edgevoice",
+      "to": "eleven",
+      "label": "normalized text",
+      "classification": "no PII",
+      "variant": "security",
+      "labelAt": [
+        600,
+        326
+      ]
+    },
+    {
+      "id": "f_admin_db",
+      "from": "admin",
+      "to": "db",
+      "label": "triage \u00b7 alerts CRUD \u00b7 summaries",
+      "classification": "allowlist RLS \u00b7 column-scoped",
+      "variant": "security",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "via": [
+        [
+          960,
+          214
+        ],
+        [
+          745,
+          214
+        ]
+      ],
+      "labelAt": [
+        850,
+        214
+      ]
+    },
+    {
+      "id": "f_dev_esc",
+      "from": "device",
+      "to": "escalate",
+      "label": "evidence export",
+      "classification": "manual copy",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "right",
+      "via": [
+        [
+          100,
+          75
+        ],
+        [
+          1070,
+          75
+        ],
+        [
+          1070,
+          385
+        ]
+      ],
+      "labelAt": [
+        600,
+        75
+      ]
+    },
+    {
+      "id": "f_admin_edgeai",
+      "from": "admin",
+      "to": "edgeai",
+      "label": "anonymized cluster facts",
+      "classification": "Apertus draft \u2192 human approve",
+      "variant": "dashed",
+      "fromSide": "left",
+      "toSide": "right",
+      "labelAt": [
+        620,
+        140
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "PII minimization (as built)",
+      "items": [
+        "PII stripped on-device before any call; injection patterns + hidden chars sanitized pre-LLM; edge re-redacts emails/digit runs",
+        "Radar stores only salted SHA-256 hash + region + risk (RLS); offline outbox keeps pseudonymized fields \u226430d, local only; GPS never leaves device"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Cross-border & access",
+      "items": [
+        "Models on Swiss-hosted Infomaniak; keys in edge secrets; ElevenLabs (US) gets spoken text only \u2014 may include scanned IBAN",
+        "provider_alerts publicly readable (no PII), admin-written; campaign summaries: Apertus drafts from anonymized facts, approved-only public"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "PRD vs. implementation",
+      "items": [
+        "No /api/v1/analyze router \u2014 PWA calls edge functions + Postgres directly",
+        "Now built: provider alerts, triage incl. escalated, workbench, Apertus drafts, offline outbox + alert snapshot, GPS check \u2014 still absent: role auth, automated provider notification"
+      ]
+    }
+  ]
+}
