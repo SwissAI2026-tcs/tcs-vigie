@@ -83,9 +83,47 @@ function Shell() {
   }, []);
 
   useEffect(() => {
-    if ('serviceWorker' in navigator && import.meta.env.PROD) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
-    }
+    if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return;
+
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+
+    let reloading = false;
+    const checkForUpdate = async () => {
+      if (reloading) return;
+      try {
+        const res = await fetch('/version.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const { buildId } = await res.json();
+        if (!buildId || buildId === __APP_BUILD_ID__) return;
+
+        reloading = true;
+        const reg = await navigator.serviceWorker.getRegistration();
+        await reg?.update().catch(() => {});
+        // Wait for the new worker to take control before reloading.
+        if (navigator.serviceWorker.controller) {
+          await new Promise<void>((resolve) => {
+            navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), { once: true });
+            setTimeout(resolve, 3000);
+          });
+        }
+        window.location.reload();
+      } catch {
+        // Offline or transient error — try again on next check.
+      }
+    };
+
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') checkForUpdate();
+    };
+
+    const interval = setInterval(checkForUpdate, 60_000);
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', checkForUpdate);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', checkForUpdate);
+    };
   }, []);
 
   if (location.pathname.endsWith('/dataflow')) return <DataflowView />;
