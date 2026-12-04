@@ -209,6 +209,7 @@ export const en: Dict = {
   adminLogin: 'Sign in',
   adminLogout: 'Sign out',
   adminNotAuthorized: 'Access denied: this address is not authorized.',
+  adminBadCredentials: 'Incorrect e-mail or password.',
   adminReports: 'Recent reports',
   adminTotal: 'Total reports',
   adminScanTotal: 'QR codes / messages scanned',

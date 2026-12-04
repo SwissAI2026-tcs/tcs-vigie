@@ -209,6 +209,7 @@ export const de: Dict = {
   adminLogin: 'Anmelden',
   adminLogout: 'Abmelden',
   adminNotAuthorized: 'Zugang verweigert: Diese Adresse ist nicht berechtigt.',
+  adminBadCredentials: 'E-Mail oder Passwort falsch.',
   adminReports: 'Aktuelle Meldungen',
   adminTotal: 'Meldungen total',
   adminScanTotal: 'Analysierte QR-Codes / Nachrichten',

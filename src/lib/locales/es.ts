@@ -209,6 +209,7 @@ export const es: Dict = {
   adminLogin: 'Iniciar sesión',
   adminLogout: 'Cerrar sesión',
   adminNotAuthorized: 'Acceso denegado: esta dirección no está autorizada.',
+  adminBadCredentials: 'Correo o contraseña incorrectos.',
   adminReports: 'Denuncias recientes',
   adminTotal: 'Total de denuncias',
   adminScanTotal: 'Códigos QR / mensajes analizados',

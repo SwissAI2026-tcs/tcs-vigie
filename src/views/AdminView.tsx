@@ -192,7 +192,7 @@ export default function AdminView() {
     }
     const { error: err2 } = await supabase.auth.signInWithPassword({ email: normalized, password });
     if (err2) {
-      setError(err2.status === 400 ? t.adminNotAuthorized : err2.message);
+      setError(err2.status === 400 ? t.adminBadCredentials : err2.message);
       setBusy(false);
       return;
     }

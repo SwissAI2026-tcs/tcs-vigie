@@ -209,6 +209,7 @@ export const fr: Dict = {
   adminLogin: 'Se connecter',
   adminLogout: 'Déconnexion',
   adminNotAuthorized: 'Accès refusé : cette adresse n\u2019est pas autorisée.',
+  adminBadCredentials: 'E-mail ou mot de passe incorrect.',
   adminReports: 'Signalements récents',
   adminTotal: 'Total des signalements',
   adminScanTotal: 'QR-codes / messages analysés',

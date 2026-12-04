@@ -209,6 +209,7 @@ export const rm: Dict = {
   adminLogin: 'S’annunziar',
   adminLogout: 'Sortida',
   adminNotAuthorized: 'Access refusà: questa adressa n’è betg autorisada.',
+  adminBadCredentials: 'E-mail u pled-clav fauss.',
   adminReports: 'Rapports actuals',
   adminTotal: 'Rapports en total',
   adminScanTotal: 'Codes QR / messadis analisads',
