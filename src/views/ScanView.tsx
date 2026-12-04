@@ -72,7 +72,19 @@ export default function ScanView({ lang }: { lang: Lang }) {
 
   const offlineRef = useRef(!navigator.onLine);
   offlineRef.current = !navigator.onLine;
+  const [isOffline, setIsOffline] = useState(!navigator.onLine);
   const [pendingReports, setPendingReports] = useState(0);
+
+  useEffect(() => {
+    const on = () => { offlineRef.current = false; setIsOffline(false); };
+    const off = () => { offlineRef.current = true; setIsOffline(true); };
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => {
+      window.removeEventListener('online', on);
+      window.removeEventListener('offline', off);
+    };
+  }, []);
 
   // FR-1: keep the queued-offline-report count fresh and sync on reconnect.
   useEffect(() => {
@@ -505,6 +517,8 @@ export default function ScanView({ lang }: { lang: Lang }) {
                   />
                 </label>
 
+{!isOffline && (
+                <>
                 <label className="flex-1 flex items-center gap-4 rounded-2xl bg-white border-2 border-slate-200 p-5 text-left font-bold text-lg text-slate-900 hover:border-brand-400 active:scale-[0.99] transition cursor-pointer">
                   <Mic size={28} className="text-brand-700" />
                   {t.uploadAudio}
@@ -537,6 +551,8 @@ export default function ScanView({ lang }: { lang: Lang }) {
                         <span className="relative inline-flex h-5 w-5 rounded-full bg-red-600" />
                       </span>}
                 </button>
+                </>
+)}
               </div>
             </div>
 

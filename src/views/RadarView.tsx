@@ -11,6 +11,7 @@ import SwitzerlandMap from '../components/SwitzerlandMap';
 const K_THRESHOLD = 3;
 
 export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
+  const [isOffline, setIsOffline] = useState(!navigator.onLine);
   const [hits, setHits] = useState<RadarHit[] | null>(null);
   const [providerAlerts, setProviderAlerts] = useState<ProviderAlert[]>([]);
   const [simulating, setSimulating] = useState<string | null>(null);
@@ -39,6 +40,17 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
       setHits([]);
     }
   };
+
+  useEffect(() => {
+    const on = () => setIsOffline(false);
+    const off = () => setIsOffline(true);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => {
+      window.removeEventListener('online', on);
+      window.removeEventListener('offline', off);
+    };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -161,6 +173,7 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
       })}
 
       {/* Demo control: simulate incoming reports crossing k >= 3 (PRD FR-4.2) */}
+      {!isOffline && (
       <div className="rounded-2xl bg-brand-950 text-white p-5">
         <h3 className="flex items-center gap-2 font-extrabold"><Zap size={18} className="text-amber-400" /> {t.simulateTitle}</h3>
         <p className="mt-1.5 text-sm leading-snug text-brand-100">{t.simulateHelp}</p>
@@ -174,6 +187,7 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
         </button>
         {simDone && <p className="mt-2 text-sm font-bold text-amber-300">{t.simulateDone}</p>}
       </div>
+      )}
     </div>
   );
 }
