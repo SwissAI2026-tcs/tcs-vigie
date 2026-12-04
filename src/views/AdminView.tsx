@@ -1,10 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ShieldAlert, LogOut, Trash2, Loader2, Mail, Lock, RefreshCw, BarChart3 } from 'lucide-react';
+import {
+  ShieldAlert, LogOut, Trash2, Loader2, Mail, Lock, RefreshCw, BarChart3,
+  Inbox, Database, Megaphone, CheckCircle2, Eye, XCircle, Sparkles, Waves, Search, Plus,
+} from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { dict, type Lang } from '../lib/i18n';
 import { REGIONS } from '../lib/privacy';
 import { langFromPath } from '../lib/langFromPath';
+import { submitReport, type ProviderAlert } from '../lib/radar';
+
+type Tab = 'alerts' | 'workbench' | 'provider';
+type TriageStatus = 'new' | 'reviewing' | 'confirmed' | 'dismissed';
 
 interface ReportRow {
   id: string;
@@ -13,8 +20,18 @@ interface ReportRow {
   root_domain: string | null;
   region: string | null;
   risk: string | null;
+  status: TriageStatus;
+  notes: string | null;
+  synthetic: boolean;
   created_at: string;
 }
+
+const STATUS_STYLE: Record<TriageStatus, string> = {
+  new: 'bg-brand-500/20 text-brand-300',
+  reviewing: 'bg-amber-500/20 text-amber-300',
+  confirmed: 'bg-red-500/20 text-red-300',
+  dismissed: 'bg-slate-500/20 text-slate-300',
+};
 
 export default function AdminView() {
   const navigate = useNavigate();
@@ -28,10 +45,27 @@ export default function AdminView() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>('alerts');
+
+  // Alerts tab
   const [rows, setRows] = useState<ReportRow[] | null>(null);
   const [total, setTotal] = useState<number | null>(null);
   const [last24h, setLast24h] = useState<number | null>(null);
+  const [filterKind, setFilterKind] = useState<string>('all');
+  const [filterStatus, setFilterStatus] = useState<string>('all');
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [notesFor, setNotesFor] = useState<string | null>(null);
+  const [notesDraft, setNotesDraft] = useState('');
+
+  // Workbench tab
+  const [workBusy, setWorkBusy] = useState<string | null>(null);
+  const [workMsg, setWorkMsg] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+
+  // Provider alerts tab
+  const [alerts, setAlerts] = useState<ProviderAlert[] | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState({ provider_name: '', match_type: 'domain', match_value: '', region: '', severity: 'warning', reason: '', days: '7' });
 
   useEffect(() => {
     void (async () => {
@@ -45,7 +79,7 @@ export default function AdminView() {
     setRows(null);
     const dayAgo = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
     const [recent, all, day] = await Promise.all([
-      supabase.from('scam_reports').select('*').order('created_at', { ascending: false }).limit(50),
+      supabase.from('scam_reports').select('*').order('created_at', { ascending: false }).limit(100),
       supabase.from('scam_reports').select('id', { count: 'exact', head: true }),
       supabase.from('scam_reports').select('id', { count: 'exact', head: true }).gte('created_at', dayAgo),
     ]);
@@ -54,8 +88,17 @@ export default function AdminView() {
     if (!day.error) setLast24h(day.count ?? 0);
   };
 
+  const loadProviderAlerts = async () => {
+    setAlerts(null);
+    const { data } = await supabase.from('provider_alerts').select('*').order('created_at', { ascending: false }).limit(50);
+    setAlerts((data || []) as ProviderAlert[]);
+  };
+
   useEffect(() => {
-    if (session) void loadRows();
+    if (session) {
+      void loadRows();
+      void loadProviderAlerts();
+    }
   }, [session]);
 
   const signIn = async (createAccount: boolean) => {
@@ -95,6 +138,89 @@ export default function AdminView() {
       setRows((r) => (r ? r.filter((x) => x.id !== id) : r));
       void loadRows();
     }
+  };
+
+  const setTriage = async (id: string, status: TriageStatus, notes?: string) => {
+    const update: { status: TriageStatus; notes?: string } = { status };
+    if (notes !== undefined) update.notes = notes;
+    const { error: err } = await supabase.from('scam_reports').update(update).eq('id', id);
+    if (!err) {
+      setRows((r) => (r ? r.map((x) => (x.id === id ? { ...x, status, notes: notes !== undefined ? notes : x.notes } : x)) : r));
+    }
+  };
+
+  // Workbench: seed synthetic demo data (a full campaign burst).
+  const seedWave = async () => {
+    setWorkBusy('seed');
+    setWorkMsg(null);
+    const campaigns = [
+      { rootDomain: 'pay-lausanne-zonesecure.ch', kind: 'parking_url' as const, region: 'vaud', risk: 'high' },
+      { rootDomain: 'postfacture-paiementexpress.ch', kind: 'url' as const, region: 'geneve', risk: 'high' },
+    ];
+    for (const c of campaigns) {
+      for (let i = 0; i < 4; i++) {
+        await submitReport({ kind: c.kind, rootDomain: c.rootDomain, region: c.region, risk: c.risk, synthetic: true });
+      }
+    }
+    await Promise.all([loadRows(), loadProviderAlerts()]);
+    setWorkBusy(null);
+    setWorkMsg(t.wbSeeded);
+  };
+
+  const resetSynthetic = async () => {
+    setWorkBusy('reset');
+    setWorkMsg(null);
+    const { error: err } = await supabase.from('scam_reports').delete().eq('synthetic', true);
+    setWorkBusy(null);
+    if (!err) {
+      await loadRows();
+      setWorkMsg(t.wbReset);
+    } else {
+      setWorkMsg(err.message);
+    }
+  };
+
+  const piiCheck = (): { ok: boolean; offending: number } => {
+    // Verify no raw PII in admin views: artifact hashes must be 64-hex, no
+    // names/IBANs/emails/phones in any row field we display.
+    const list = rows || [];
+    const bad = list.filter((r) =>
+      !/^[0-9a-f]{64}$/.test(r.artifact_hash) ||
+      /@|\+41|CH\d{2}[0-9]{6,}/i.test(`${r.root_domain || ''}${r.notes || ''}`),
+    ).length;
+    return { ok: bad === 0, offending: bad };
+  };
+
+  const createProviderAlert = async () => {
+    if (!form.provider_name.trim() || !form.match_value.trim() || !form.reason.trim()) return;
+    setWorkBusy('provider');
+    const expires = new Date(Date.now() + Number(form.days || 7) * 24 * 3600 * 1000).toISOString();
+    const { error: err } = await supabase.from('provider_alerts').insert({
+      provider_name: form.provider_name.trim(),
+      match_type: form.match_type,
+      match_value: form.match_value.trim().toLowerCase(),
+      region: form.region || null,
+      severity: form.severity,
+      reason: form.reason.trim(),
+      expires_at: expires,
+      active: true,
+    });
+    setWorkBusy(null);
+    if (!err) {
+      setShowForm(false);
+      setForm({ provider_name: '', match_type: 'domain', match_value: '', region: '', severity: 'warning', reason: '', days: '7' });
+      await loadProviderAlerts();
+    }
+  };
+
+  const toggleProviderAlert = async (a: ProviderAlert) => {
+    await supabase.from('provider_alerts').update({ active: !a.active }).eq('id', a.id);
+    await loadProviderAlerts();
+  };
+
+  const deleteProviderAlert = async (id: string) => {
+    await supabase.from('provider_alerts').delete().eq('id', id);
+    await loadProviderAlerts();
   };
 
   if (checking) {
@@ -156,10 +282,17 @@ export default function AdminView() {
     );
   }
 
+  const filtered = (rows || []).filter((r) =>
+    (filterKind === 'all' || r.artifact_kind === filterKind) &&
+    (filterStatus === 'all' || r.status === filterStatus) &&
+    (!search.trim() || r.artifact_hash.includes(search.trim().toLowerCase()) || (r.root_domain || '').includes(search.trim().toLowerCase())),
+  );
+  const pii = piiCheck();
+
   return (
     <div className="min-h-screen bg-slate-950 text-white">
       <header className="bg-slate-900 border-b border-slate-800 sticky top-0 z-10">
-        <div className="max-w-2xl mx-auto px-4 py-3 flex items-center gap-3">
+        <div className="max-w-3xl mx-auto px-4 py-3 flex items-center gap-3">
           <ShieldAlert size={22} className="text-brand-400" />
           <h1 className="font-extrabold">{t.adminTitle}</h1>
           <button
@@ -169,67 +302,292 @@ export default function AdminView() {
             <LogOut size={15} /> {t.adminLogout}
           </button>
         </div>
+        <div className="max-w-3xl mx-auto px-4 pb-3 flex gap-2">
+          {([
+            ['alerts', <Inbox key="i" size={15} />, t.tabAlerts],
+            ['workbench', <Database key="d" size={15} />, t.tabWorkbench],
+            ['provider', <Megaphone key="m" size={15} />, t.tabProvider],
+          ] as [Tab, React.ReactNode, string][]).map(([id, icon, label]) => (
+            <button
+              key={id}
+              onClick={() => setTab(id)}
+              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-bold transition ${tab === id ? 'bg-brand-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
+            >
+              {icon} {label}
+            </button>
+          ))}
+        </div>
       </header>
 
-      <main className="max-w-2xl mx-auto px-4 py-6 space-y-5">
-        <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-2xl bg-slate-900 border border-slate-800 p-5">
-            <p className="text-xs font-bold uppercase tracking-wide text-slate-400 flex items-center gap-1.5"><BarChart3 size={13} /> {t.adminTotal}</p>
-            <p className="mt-1 text-4xl font-extrabold text-brand-400">{total ?? '—'}</p>
-          </div>
-          <div className="rounded-2xl bg-slate-900 border border-slate-800 p-5">
-            <p className="text-xs font-bold uppercase tracking-wide text-slate-400 flex items-center gap-1.5"><RefreshCw size={13} /> {t.adminLast24h}</p>
-            <p className="mt-1 text-4xl font-extrabold text-amber-400">{last24h ?? '—'}</p>
-          </div>
-        </div>
+      <main className="max-w-3xl mx-auto px-4 py-6 space-y-5">
+        {/* ===== Alerts tab ===== */}
+        {tab === 'alerts' && (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                <p className="text-xs font-bold uppercase tracking-wide text-slate-400 flex items-center gap-1.5"><BarChart3 size={13} /> {t.adminTotal}</p>
+                <p className="mt-1 text-4xl font-extrabold text-brand-400">{total ?? '—'}</p>
+              </div>
+              <div className="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                <p className="text-xs font-bold uppercase tracking-wide text-slate-400 flex items-center gap-1.5"><RefreshCw size={13} /> {t.adminLast24h}</p>
+                <p className="mt-1 text-4xl font-extrabold text-amber-400">{last24h ?? '—'}</p>
+              </div>
+            </div>
 
-        <div className="flex items-center justify-between">
-          <h2 className="font-extrabold text-lg">{t.adminReports}</h2>
-          <button onClick={() => void loadRows()} className="p-2 rounded-lg hover:bg-slate-800 transition" aria-label="refresh">
-            <RefreshCw size={18} />
-          </button>
-        </div>
+            <div className="flex flex-wrap gap-2">
+              <select value={filterKind} onChange={(e) => setFilterKind(e.target.value)} className="rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm font-semibold">
+                <option value="all">{t.filterAllKinds}</option>
+                <option value="qr_bill">qr_bill</option>
+                <option value="parking_url">parking_url</option>
+                <option value="url">url</option>
+                <option value="sms">sms</option>
+                <option value="voice">voice</option>
+              </select>
+              <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm font-semibold">
+                <option value="all">{t.filterAllStatus}</option>
+                <option value="new">{t.statusNew}</option>
+                <option value="reviewing">{t.statusReviewing}</option>
+                <option value="confirmed">{t.statusConfirmed}</option>
+                <option value="dismissed">{t.statusDismissed}</option>
+              </select>
+              <button onClick={() => void loadRows()} className="ml-auto p-2 rounded-lg hover:bg-slate-800 transition" aria-label="refresh">
+                <RefreshCw size={18} />
+              </button>
+            </div>
 
-        {rows === null && <Loader2 className="animate-spin text-brand-400 mx-auto mt-8" size={28} />}
+            {rows === null && <Loader2 className="animate-spin text-brand-400 mx-auto mt-8" size={28} />}
+            {rows !== null && filtered.length === 0 && <p className="text-slate-400 font-semibold">{t.adminEmpty}</p>}
 
-        {rows !== null && rows.length === 0 && (
-          <p className="text-slate-400 font-semibold">{t.adminEmpty}</p>
+            <div className="space-y-2 pb-16">
+              {filtered.map((r) => {
+                const region = REGIONS.find((x) => x.id === r.region);
+                return (
+                  <div key={r.id} className="rounded-xl bg-slate-900 border border-slate-800 p-4 space-y-2">
+                    <div className="flex items-start gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-mono text-xs text-slate-400 truncate">{r.artifact_hash.slice(0, 20)}…</p>
+                        <p className="mt-1 text-sm font-bold">
+                          {r.artifact_kind}
+                          {r.root_domain && <span className="text-brand-400"> · {r.root_domain}</span>}
+                          {r.risk && (
+                            <span className={`ml-2 rounded-full px-2 py-0.5 text-xs ${
+                              r.risk === 'high' ? 'bg-red-500/20 text-red-300' : r.risk === 'uncertain' ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'
+                            }`}>
+                              {r.risk}
+                            </span>
+                          )}
+                          {r.synthetic && <span className="ml-2 rounded-full px-2 py-0.5 text-xs bg-violet-500/20 text-violet-300">{t.syntheticTag}</span>}
+                        </p>
+                        <p className="mt-0.5 text-xs text-slate-500">
+                          {region ? region.labels[lang] : '—'} · {new Date(r.created_at).toLocaleString()}
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => void removeRow(r.id)}
+                        disabled={deletingId === r.id}
+                        className="p-2 rounded-lg text-red-400 hover:bg-red-500/10 transition flex-shrink-0"
+                        aria-label={t.adminDelete}
+                      >
+                        {deletingId === r.id ? <Loader2 size={17} className="animate-spin" /> : <Trash2 size={17} />}
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {(['new', 'reviewing', 'confirmed', 'dismissed'] as TriageStatus[]).map((s) => (
+                        <button
+                          key={s}
+                          onClick={() => void setTriage(r.id, s)}
+                          className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                            r.status === s ? STATUS_STYLE[s] : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+                          }`}
+                        >
+                          {s === 'new' ? t.statusNew : s === 'reviewing' ? t.statusReviewing : s === 'confirmed' ? t.statusConfirmed : t.statusDismissed}
+                        </button>
+                      ))}
+                      <button
+                        onClick={() => { setNotesFor(notesFor === r.id ? null : r.id); setNotesDraft(r.notes || ''); }}
+                        className="ml-auto flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition"
+                      >
+                        <Eye size={12} /> {t.notesButton}
+                      </button>
+                    </div>
+                    {notesFor === r.id && (
+                      <div>
+                        <textarea
+                          value={notesDraft}
+                          onChange={(e) => setNotesDraft(e.target.value)}
+                          rows={2}
+                          placeholder={t.notesPlaceholder}
+                          className="w-full rounded-lg bg-slate-800 border border-slate-700 p-2 text-sm"
+                        />
+                        <button
+                          onClick={() => { void setTriage(r.id, r.status, notesDraft); setNotesFor(null); }}
+                          className="mt-1 flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-bold hover:bg-brand-500 transition"
+                        >
+                          <CheckCircle2 size={13} /> {t.notesSave}
+                        </button>
+                      </div>
+                    )}
+                    {r.notes && notesFor !== r.id && (
+                      <p className="text-xs text-slate-400 italic"><XCircle size={11} className="inline mr-1 -mt-0.5" />{r.notes}</p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </>
         )}
 
-        <div className="space-y-2 pb-16">
-          {(rows || []).map((r) => {
-            const region = REGIONS.find((x) => x.id === r.region);
-            return (
-              <div key={r.id} className="rounded-xl bg-slate-900 border border-slate-800 p-4 flex items-start gap-3">
-                <div className="min-w-0 flex-1">
-                  <p className="font-mono text-xs text-slate-400 truncate">{r.artifact_hash}</p>
-                  <p className="mt-1 text-sm font-bold">
-                    {r.artifact_kind}
-                    {r.root_domain && <span className="text-brand-400"> · {r.root_domain}</span>}
-                    {r.risk && (
-                      <span className={`ml-2 rounded-full px-2 py-0.5 text-xs ${
-                        r.risk === 'high' ? 'bg-red-500/20 text-red-300' : r.risk === 'uncertain' ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'
-                      }`}>
-                        {r.risk}
-                      </span>
-                    )}
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    {region ? region.labels[lang] : '—'} · {new Date(r.created_at).toLocaleString()}
-                  </p>
-                </div>
+        {/* ===== Data Workbench tab ===== */}
+        {tab === 'workbench' && (
+          <div className="space-y-4">
+            <div className="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-3">
+              <h3 className="font-extrabold flex items-center gap-2"><Sparkles size={18} className="text-amber-400" /> {t.wbDemoTools}</h3>
+              <div className="grid grid-cols-2 gap-2">
                 <button
-                  onClick={() => void removeRow(r.id)}
-                  disabled={deletingId === r.id}
-                  className="p-2 rounded-lg text-red-400 hover:bg-red-500/10 transition flex-shrink-0"
-                  aria-label={t.adminDelete}
+                  onClick={() => void seedWave()}
+                  disabled={workBusy !== null}
+                  className="flex items-center justify-center gap-2 rounded-xl bg-brand-600 text-white font-bold py-3 disabled:opacity-40 hover:bg-brand-500 transition text-sm"
                 >
-                  {deletingId === r.id ? <Loader2 size={17} className="animate-spin" /> : <Trash2 size={17} />}
+                  {workBusy === 'seed' ? <Loader2 size={16} className="animate-spin" /> : <Waves size={16} />} {t.wbSeed}
+                </button>
+                <button
+                  onClick={() => void resetSynthetic()}
+                  disabled={workBusy !== null}
+                  className="flex items-center justify-center gap-2 rounded-xl border border-red-500/50 text-red-300 font-bold py-3 disabled:opacity-40 hover:bg-red-500/10 transition text-sm"
+                >
+                  {workBusy === 'reset' ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />} {t.wbResetButton}
                 </button>
               </div>
-            );
-          })}
-        </div>
+              {workMsg && <p className="text-sm font-semibold text-brand-300">{workMsg}</p>}
+            </div>
+
+            <div className={`rounded-2xl border-2 p-5 ${pii.ok ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-red-500/60 bg-red-500/10'}`}>
+              <h3 className="font-extrabold flex items-center gap-2">
+                {pii.ok ? <CheckCircle2 size={18} className="text-emerald-400" /> : <XCircle size={18} className="text-red-400" />} {t.wbPiiCheck}
+              </h3>
+              <p className="mt-1.5 text-sm text-slate-300 leading-snug">
+                {pii.ok ? t.wbPiiOk : t.wbPiiBad.replace('{n}', String(pii.offending))}
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-3">
+              <div className="relative">
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+                <input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder={t.wbSearch}
+                  className="w-full rounded-xl bg-slate-800 border border-slate-700 pl-10 pr-4 py-3 text-sm"
+                />
+              </div>
+              <p className="text-xs text-slate-500">{t.wbSearchHint}</p>
+            </div>
+          </div>
+        )}
+
+        {/* ===== Provider alerts tab ===== */}
+        {tab === 'provider' && (
+          <div className="space-y-4">
+            <button
+              onClick={() => setShowForm((v) => !v)}
+              className="flex items-center gap-2 rounded-xl bg-brand-600 text-white font-bold px-4 py-3 hover:bg-brand-500 transition text-sm"
+            >
+              <Plus size={16} /> {t.paCreate}
+            </button>
+
+            {showForm && (
+              <div className="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-3 animate-pop">
+                <input
+                  value={form.provider_name}
+                  onChange={(e) => setForm({ ...form, provider_name: e.target.value })}
+                  placeholder={t.paName}
+                  className="w-full rounded-xl bg-slate-800 border border-slate-700 px-4 py-2.5 text-sm"
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <select value={form.match_type} onChange={(e) => setForm({ ...form, match_type: e.target.value })} className="rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-sm">
+                    <option value="domain">{t.paMatchDomain}</option>
+                    <option value="iid">{t.paMatchIid}</option>
+                  </select>
+                  <input
+                    value={form.match_value}
+                    onChange={(e) => setForm({ ...form, match_value: e.target.value })}
+                    placeholder={form.match_type === 'domain' ? 'pay-example.ch' : '09000'}
+                    className="rounded-xl bg-slate-800 border border-slate-700 px-4 py-2.5 text-sm"
+                  />
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  <select value={form.region} onChange={(e) => setForm({ ...form, region: e.target.value })} className="rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-sm">
+                    <option value="">{t.paAllRegions}</option>
+                    {REGIONS.map((r) => <option key={r.id} value={r.id}>{r.labels[lang]}</option>)}
+                  </select>
+                  <select value={form.severity} onChange={(e) => setForm({ ...form, severity: e.target.value })} className="rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-sm">
+                    <option value="info">{t.paSeverityInfo}</option>
+                    <option value="warning">{t.paSeverityWarning}</option>
+                    <option value="high">{t.paSeverityHigh}</option>
+                  </select>
+                  <input
+                    type="number"
+                    min="1"
+                    value={form.days}
+                    onChange={(e) => setForm({ ...form, days: e.target.value })}
+                    className="rounded-xl bg-slate-800 border border-slate-700 px-4 py-2.5 text-sm"
+                    aria-label={t.paDays}
+                  />
+                </div>
+                <textarea
+                  value={form.reason}
+                  onChange={(e) => setForm({ ...form, reason: e.target.value })}
+                  rows={2}
+                  placeholder={t.paReason}
+                  className="w-full rounded-xl bg-slate-800 border border-slate-700 px-4 py-2.5 text-sm"
+                />
+                <button
+                  onClick={() => void createProviderAlert()}
+                  disabled={workBusy !== null || !form.provider_name.trim() || !form.match_value.trim() || !form.reason.trim()}
+                  className="w-full rounded-xl bg-brand-600 text-white font-bold py-3 disabled:opacity-40 hover:bg-brand-500 transition text-sm"
+                >
+                  {workBusy === 'provider' ? <Loader2 size={16} className="animate-spin mx-auto" /> : t.paPublish}
+                </button>
+              </div>
+            )}
+
+            {alerts === null && <Loader2 className="animate-spin text-brand-400 mx-auto mt-8" size={28} />}
+            {alerts !== null && alerts.length === 0 && <p className="text-slate-400 font-semibold">{t.paEmpty}</p>}
+
+            {alerts !== null && alerts.map((a) => {
+              const expired = a.expires_at <= new Date().toISOString();
+              return (
+                <div key={a.id} className={`rounded-xl border p-4 space-y-2 ${a.active && !expired ? 'bg-slate-900 border-amber-500/40' : 'bg-slate-900/50 border-slate-800 opacity-60'}`}>
+                  <div className="flex items-start gap-3">
+                    <div className="flex-1 min-w-0">
+                      <p className="font-bold text-sm">{a.provider_name}</p>
+                      <p className="text-xs text-slate-400 font-mono truncate">{a.match_type}: {a.match_value}</p>
+                    </div>
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                      a.severity === 'high' ? 'bg-red-500/20 text-red-300' : a.severity === 'warning' ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-500/20 text-slate-300'
+                    }`}>{a.severity}</span>
+                  </div>
+                  <p className="text-sm text-slate-300 leading-snug">{a.reason}</p>
+                  <p className="text-xs text-slate-500">{t.providerAlertExpiry}: {new Date(a.expires_at).toLocaleString()}{expired && ` · ${t.paExpired}`}</p>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => void toggleProviderAlert(a)}
+                      className="flex-1 rounded-lg bg-slate-800 px-3 py-2 text-xs font-bold hover:bg-slate-700 transition"
+                    >
+                      {a.active ? t.paDeactivate : t.paActivate}
+                    </button>
+                    <button
+                      onClick={() => void deleteProviderAlert(a.id)}
+                      className="rounded-lg px-3 py-2 text-xs font-bold text-red-400 hover:bg-red-500/10 transition"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </main>
 
       <button

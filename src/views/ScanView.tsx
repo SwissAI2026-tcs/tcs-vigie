@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
-  Camera, ImagePlus, ClipboardPaste, Send, Loader2, Sparkles, Mic,
+  Camera, ImagePlus, ClipboardPaste, Send, Loader2, Sparkles, Mic, Megaphone,
 } from 'lucide-react';
 import { dict, type Lang } from '../lib/i18n';
 import { decodePayload, decodeImageFile } from '../lib/decode';
@@ -9,7 +9,9 @@ import type { DecodedPayload } from '../lib/decode';
 import { assessRisk } from '../lib/risk';
 import type { RiskResult } from '../lib/risk';
 import { buildRadarArtifact, hashArtifact, REGIONS } from '../lib/privacy';
-import { fetchRadarHits, submitReport } from '../lib/radar';
+import { fetchRadarHits, submitReport, fetchActiveProviderAlerts, matchProviderAlerts } from '../lib/radar';
+import type { ProviderAlert } from '../lib/radar';
+import { runForensics } from '../engine/forensicAnalyzer';
 import { runAiAnalysis, analyzeImage, transcribeAudio, speakWithCloud } from '../lib/ai';
 import type { AiAnalysis } from '../lib/ai';
 import { speak, stopSpeech } from '../lib/voice';
@@ -29,6 +31,8 @@ interface Analysis {
   radarHits: number;
   artifactHash: string | null;
   expecting: boolean | null;
+  providerAlerts: ProviderAlert[];
+  forensicDetails: string[];
 }
 
 // Removes debtor / personal references / named entities before any cloud call (FADP Art. 5/6).
@@ -69,7 +73,20 @@ export default function ScanView({ lang }: { lang: Lang }) {
     setSpeaking(false);
     await new Promise((r) => setTimeout(r, 150));
 
-    const base = assessRisk({ kind: payload.kind, qrBill: payload.qrBill, url: payload.url, expectingPayment: null });
+    const forensics = runForensics({
+      kind: payload.kind,
+      qrBill: payload.qrBill,
+      url: payload.url,
+      raw: extractedText || payload.raw,
+      isParkingish: payload.kind === 'parking_url',
+    });
+
+    const alerts = await fetchActiveProviderAlerts();
+    const matchedAlerts = matchProviderAlerts(alerts, {
+      rootDomain: payload.url?.rootDomain,
+      iid: payload.qrBill ? payload.qrBill.fields.iban.slice(4, 9) : null,
+    });
+
     const artifact = buildRadarArtifact({
       kind: payload.kind,
       iban: payload.qrBill?.fields.iban,
@@ -88,16 +105,29 @@ export default function ScanView({ lang }: { lang: Lang }) {
     }
     extractedRef.current = extractedText;
 
+    const riskInput = {
+      kind: payload.kind,
+      qrBill: payload.qrBill,
+      url: payload.url,
+      aiFlags: ai?.flags || [],
+      forensicFlags: forensics.flags.map((f) => f.id),
+      providerAlertSeverities: matchedAlerts.map((a) => a.severity),
+      expectingPayment: null,
+      radarHits: hits.find((h) => h.artifact_hash === hash)?.report_count || 0,
+    };
+
     setBusy(null);
     expectingRef.current = null;
     setAnalysis({
       payload,
-      risk: assessRisk({ kind: payload.kind, qrBill: payload.qrBill, url: payload.url, aiFlags: ai?.flags || [], expectingPayment: null, radarHits: hits.find((h) => h.artifact_hash === hash)?.report_count || 0 }),
+      risk: assessRisk(riskInput),
       ai,
       extractedText,
-      radarHits: hits.find((h) => h.artifact_hash === hash)?.report_count || 0,
+      radarHits: riskInput.radarHits,
       artifactHash: hash,
       expecting: null,
+      providerAlerts: matchedAlerts,
+      forensicDetails: forensics.flags.map((f) => (f.detail ? `${f.id}:${f.detail}` : f.id)),
     });
     setStage('context');
     setReportState('idle');
@@ -111,6 +141,8 @@ export default function ScanView({ lang }: { lang: Lang }) {
       qrBill: analysis.payload.qrBill,
       url: analysis.payload.url,
       aiFlags: analysis.ai?.flags || [],
+      forensicFlags: analysis.forensicDetails.map((d) => d.split(':')[0]),
+      providerAlertSeverities: analysis.providerAlerts.map((a) => a.severity),
       expectingPayment: answer,
       radarHits: analysis.radarHits,
     });
@@ -383,6 +415,21 @@ export default function ScanView({ lang }: { lang: Lang }) {
 
         {stage === 'result' && analysis && (
           <div className="space-y-4">
+            {analysis.providerAlerts.length > 0 && (
+              <div className="rounded-2xl border-2 border-amber-400 bg-amber-50 p-5 animate-pop">
+                <h3 className="flex items-center gap-2 font-extrabold text-amber-900">
+                  <Megaphone size={20} /> {t.providerAlertBanner}
+                </h3>
+                {analysis.providerAlerts.map((a) => (
+                  <div key={a.id} className="mt-2">
+                    <p className="font-bold text-slate-900 text-lg">{a.provider_name}</p>
+                    <p className="text-sm font-medium text-slate-700 leading-snug">{a.reason}</p>
+                    <p className="mt-1 text-xs font-semibold text-slate-500">{t.providerAlertExpiry}: {new Date(a.expires_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+
             <ResultCard
               t={t}
               payload={analysis.payload}

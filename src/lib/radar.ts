@@ -8,6 +8,49 @@ export interface RadarHit {
   last_reported_at: string;
 }
 
+export interface ProviderAlert {
+  id: string;
+  provider_name: string;
+  match_type: 'domain' | 'iid';
+  match_value: string;
+  region: string | null;
+  severity: 'info' | 'warning' | 'high';
+  reason: string;
+  expires_at: string;
+  active: boolean;
+}
+
+// Active, non-expired temporary provider alerts (PRD FR-5.4). Expired or
+// deactivated alerts are filtered server-side and defensively here.
+export async function fetchActiveProviderAlerts(): Promise<ProviderAlert[]> {
+  try {
+    const { supabase } = await import('./supabase');
+    const now = new Date().toISOString();
+    const { data, error } = await supabase
+      .from('provider_alerts')
+      .select('*')
+      .eq('active', true)
+      .gt('expires_at', now);
+    if (error) return [];
+    return (data || []).filter((a: ProviderAlert) => a.active && a.expires_at > now);
+  } catch {
+    return [];
+  }
+}
+
+export function matchProviderAlerts(
+  alerts: ProviderAlert[],
+  input: { rootDomain?: string | null; iid?: string | null; region?: string | null },
+): ProviderAlert[] {
+  const domain = (input.rootDomain || '').toLowerCase();
+  const iid = input.iid || null;
+  return alerts.filter((a) => {
+    if (a.match_type === 'domain' && domain && domain === a.match_value.toLowerCase()) return true;
+    if (a.match_type === 'iid' && iid && iid === a.match_value) return true;
+    return false;
+  });
+}
+
 export interface ReportOutcome {
   ok: boolean;
   hash?: string;
@@ -36,6 +79,7 @@ export async function submitReport(input: {
   rootDomain?: string | null;
   region?: string | null;
   risk?: string | null;
+  synthetic?: boolean;
 }): Promise<ReportOutcome> {
   try {
     const artifact = buildRadarArtifact({
@@ -52,6 +96,7 @@ export async function submitReport(input: {
       root_domain: input.rootDomain,
       region: input.region,
       risk: input.risk,
+      synthetic: input.synthetic || false,
     });
     if (error) return { ok: false, error: error.message };
     return { ok: true, hash };
