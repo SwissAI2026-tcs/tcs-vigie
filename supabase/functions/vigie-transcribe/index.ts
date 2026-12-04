@@ -15,7 +15,8 @@ interface SubmitResponse {
 
 interface ResultResponse {
   status?: string;
-  data?: { text?: string } | { text?: string }[];
+  text?: string;
+  data?: string | { text?: string } | { text?: string }[];
   error?: unknown;
 }
 
@@ -52,6 +53,33 @@ async function resolveProductId(): Promise<string | null> {
   }
 }
 
+// Transcription is asynchronous: POST the audio, then poll the result
+// endpoint until the batch completes. The download body is the transcript
+// itself: {"text": "..."} — the poll response may embed it as a `data`
+// string, so both shapes are handled.
+function extractTranscript(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = JSON.parse(trimmed) as ResultResponse;
+    const candidates: unknown[] = [parsed.text, parsed.data];
+    for (const c of candidates) {
+      if (typeof c === 'string' && c.trim()) return c.trim();
+    }
+    if (Array.isArray(parsed.data)) {
+      const joined = parsed.data.map((p) => p.text || '').join(' ').trim();
+      if (joined) return joined;
+    }
+    if (parsed.data && typeof parsed.data === 'object' && !Array.isArray(parsed.data)) {
+      const inner = (parsed.data as { text?: string }).text;
+      if (inner?.trim()) return inner.trim();
+    }
+    return null;
+  } catch {
+    return trimmed;
+  }
+}
+
 async function pollBatch(productIdVal: string, batchId: string): Promise<string | null> {
   const deadline = Date.now() + MAX_POLL_MS;
   while (Date.now() < deadline) {
@@ -63,19 +91,14 @@ async function pollBatch(productIdVal: string, batchId: string): Promise<string 
     const body: ResultResponse = await res.json();
     const status = (body.status || '').toLowerCase();
     if (status === 'done' || status === 'completed' || status === 'success') {
+      // The transcript is also inlined in the poll response's `data` field.
+      const inline = typeof body.data === 'string' ? extractTranscript(body.data) : null;
+      if (inline) return inline;
       const out = await fetch(`${INFOMANIAK_BASE}/1/ai/${productIdVal}/results/${batchId}/download`, {
         headers: { Authorization: `Bearer ${Deno.env.get('INFOMANIAK_API_KEY')}` },
       });
       if (!out.ok) return null;
-      const raw = await out.text();
-      try {
-        const parsed = JSON.parse(raw) as ResultResponse;
-        const payload = parsed.data;
-        if (Array.isArray(payload)) return payload.map((p) => p.text || '').join(' ').trim() || null;
-        return payload?.text?.trim() || null;
-      } catch {
-        return raw.trim() || null;
-      }
+      return extractTranscript(await out.text());
     }
     if (status === 'failed' || status === 'error') return null;
   }
@@ -144,7 +167,7 @@ Deno.serve(async (req: Request) => {
 
     const transcript = await pollBatch(pid, batchId);
     if (transcript === null) {
-      return new Response(JSON.stringify({ error: 'transcription_timeout' }), {
+      return new Response(JSON.stringify({ error: 'transcription_failed' }), {
         status: 504,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
