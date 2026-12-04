@@ -1,4 +1,4 @@
-import { buildRadarArtifact, hashArtifact, type ArtifactKind } from './privacy';
+import { buildRadarArtifact, normalizeTemplateKey, type ArtifactKind, type RadarArtifact } from './privacy';
 
 export interface RadarHit {
   artifact_hash: string;
@@ -57,21 +57,29 @@ export interface ReportOutcome {
   error?: string;
 }
 
-export async function fetchRadarHits(hashes: string[]): Promise<RadarHit[]> {
-  if (!hashes.length) return [];
+// Radar hit lookup for one artifact. The keyed hash is computed server-side
+// (HMAC with a secret pepper); the client sends only the artifact key.
+export async function lookupRadarHit(artifact: RadarArtifact): Promise<RadarHit | null> {
   try {
     const { supabase } = await import('./supabase');
-    const { data, error } = await supabase
-      .from('radar_summary')
-      .select('*')
-      .in('artifact_hash', hashes);
-    if (error) return [];
-    return (data || []) as RadarHit[];
+    const { data, error } = await supabase.rpc('radar_lookup', { p_artifact_key: artifact.artifactKey });
+    if (error || !data || !data.length) return null;
+    const row = data[0];
+    return {
+      artifact_hash: '',
+      artifact_kind: row.artifact_kind,
+      region: row.region,
+      report_count: Number(row.report_count),
+      last_reported_at: row.last_reported_at || '',
+    };
   } catch {
-    return [];
+    return null;
   }
 }
 
+// Community report submission. The raw artifact key / message template are
+// sent to the submit_scam_report RPC, which hashes them server-side; the
+// client never stores or transmits a reusable hash of raw identifiers.
 export async function submitReport(input: {
   kind: ArtifactKind;
   iban?: string;
@@ -80,6 +88,7 @@ export async function submitReport(input: {
   region?: string | null;
   risk?: string | null;
   synthetic?: boolean;
+  extractedText?: string | null;
 }): Promise<ReportOutcome> {
   try {
     const artifact = buildRadarArtifact({
@@ -88,18 +97,22 @@ export async function submitReport(input: {
       creditorName: input.creditorName,
       rootDomain: input.rootDomain,
     });
-    const hash = await hashArtifact(artifact);
+    const templateKey =
+      input.kind === 'sms' || input.kind === 'voice' || input.kind === 'text'
+        ? normalizeTemplateKey(input.extractedText || '')
+        : null;
     const { supabase } = await import('./supabase');
-    const { error } = await supabase.from('scam_reports').insert({
-      artifact_hash: hash,
-      artifact_kind: input.kind,
-      root_domain: input.rootDomain,
-      region: input.region,
-      risk: input.risk,
-      synthetic: input.synthetic || false,
+    const { data, error } = await supabase.rpc('submit_scam_report', {
+      p_kind: input.kind,
+      p_artifact_key: artifact.artifactKey,
+      p_template_key: templateKey,
+      p_root_domain: input.rootDomain,
+      p_region: input.region,
+      p_risk: input.risk,
+      p_synthetic: input.synthetic || false,
     });
     if (error) return { ok: false, error: error.message };
-    return { ok: true, hash };
+    return { ok: true, hash: (data as string) || undefined };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : 'unknown' };
   }

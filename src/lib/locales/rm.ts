@@ -232,6 +232,7 @@ export const rm: Dict = {
   filterAllRisks: 'Tuot ils nivels da rischi',
   tabCampaigns: 'Campagnas',
   cmpClusterReports: 'rapports',
+  cmpVariants: 'variantas',
   cmpThresholdReached: 'k ≥ 3 cuntansch\u00ec',
   cmpThresholdPending: 'sutta k ≥ 3',
   cmpDraftButton: 'Elavurar il resum\u00e8',
