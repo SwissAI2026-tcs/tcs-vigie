@@ -65,7 +65,7 @@ function qrrExpectedCheckDigit(reference26: string): number {
 
 export function parseQrBill(raw: string): QrBillResult | null {
   if (!raw.startsWith('SPC')) return null;
-  const lines = raw.split(/[\r\n]+/);
+  const lines = raw.split(/\r?\n/);
   if (lines.length < 31) return null;
   if (lines[0] !== 'SPC' || !/^02/.test(lines[1])) return null;
 

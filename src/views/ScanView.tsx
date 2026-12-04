@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
-  Camera, ImagePlus, ClipboardPaste, Send, Loader2, Sparkles, Mic, Megaphone, Square, WifiOff,
+  Camera, ImagePlus, ClipboardPaste, FileText, Send, Loader2, Sparkles, Mic, Megaphone, Square, WifiOff,
 } from 'lucide-react';
 import { dict, type Lang } from '../lib/i18n';
 import { decodePayload, decodeImageFile } from '../lib/decode';
@@ -21,6 +21,7 @@ import { sanitizeForAi } from '../lib/promptInjection';
 import { queueReport, flushOutbox, getQueuedCount, type OutboxReport } from '../lib/outbox';
 import CameraScanner from '../components/CameraScanner';
 import ResultCard from '../components/ResultCard';
+import { extractPdf } from '../lib/pdfExtract';
 
 type Stage = 'input' | 'context' | 'result';
 
@@ -302,6 +303,27 @@ export default function ScanView({ lang }: { lang: Lang }) {
     await runAnalysis(payload2, text);
   };
 
+  const onPdf = async (file: File) => {
+    setBusy('pdf');
+    const outcome = await extractPdf(file);
+    setBusy(null);
+    if (outcome.error === 'needs_ocr') {
+      setError(t.pdfScanned);
+      return;
+    }
+    if (!outcome.payload && !outcome.text) {
+      setError(t.pdfError);
+      return;
+    }
+    if (outcome.payload) {
+      void runAnalysis(outcome.payload, outcome.text);
+      return;
+    }
+    // Text extracted but no QR payload: treat the notice text as an SMS.
+    const text = (outcome.text || '').trim();
+    await runAnalysis({ raw: text, qrBill: null, url: null, kind: 'sms' as const }, text);
+  };
+
   const onAudio = async (file: File) => {
     if (!navigator.onLine) {
       setError(t.aiOfflineNote);
@@ -447,6 +469,21 @@ export default function ScanView({ lang }: { lang: Lang }) {
 
               <div className="flex gap-3">
                 <label className="flex-1 flex items-center gap-4 rounded-2xl bg-white border-2 border-slate-200 p-5 text-left font-bold text-lg text-slate-900 hover:border-brand-400 active:scale-[0.99] transition cursor-pointer">
+                  <FileText size={28} className="text-brand-700" />
+                  {t.uploadPdf}
+                  <input
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) void onPdf(f);
+                      e.currentTarget.value = '';
+                    }}
+                  />
+                </label>
+
+                <label className="flex-1 flex items-center gap-4 rounded-2xl bg-white border-2 border-slate-200 p-5 text-left font-bold text-lg text-slate-900 hover:border-brand-400 active:scale-[0.99] transition cursor-pointer">
                   <Mic size={28} className="text-brand-700" />
                   {t.uploadAudio}
                   <input
@@ -507,7 +544,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
             {busy && (
               <div className="flex items-center justify-center gap-3 rounded-2xl bg-brand-50 border border-brand-200 p-4 text-brand-900 font-semibold">
                 <Loader2 className="animate-spin" size={20} />
-                {busy === 'cloud' ? t.analyzingCloud : busy === 'image' ? t.analyzingImage : busy === 'audio' ? t.transcribing : t.analyzing}
+                {busy === 'cloud' ? t.analyzingCloud : busy === 'image' ? t.analyzingImage : busy === 'pdf' ? t.analyzingPdf : busy === 'audio' ? t.transcribing : t.analyzing}
               </div>
             )}
 

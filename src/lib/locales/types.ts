@@ -15,6 +15,10 @@ export interface Dict {
   startCamera: string;
   stopCamera: string;
   uploadImage: string;
+  uploadPdf: string;
+  analyzingPdf: string;
+  pdfError: string;
+  pdfScanned: string;
   pasteText: string;
   pastePlaceholder: string;
   analyze: string;

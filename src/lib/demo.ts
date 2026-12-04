@@ -12,6 +12,7 @@ export const DEMO_TAMPERED_BILL = [
   'Muster Garage AG',
   'Hauptstrasse 1',
   '',
+  '',
   '8000',
   'Zuerich',
   'CH',
