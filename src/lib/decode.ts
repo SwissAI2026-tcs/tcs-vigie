@@ -8,7 +8,7 @@ export interface DecodedPayload {
   raw: string;
   qrBill: QrBillResult | null;
   url: UrlCheckResult | null;
-  kind: 'qr_bill' | 'parking_url' | 'url' | 'text';
+  kind: 'qr_bill' | 'parking_url' | 'url' | 'sms' | 'voice' | 'text';
 }
 
 export function decodePayload(raw: string): DecodedPayload | null {

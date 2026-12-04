@@ -105,4 +105,12 @@ export interface Dict {
   adminEmpty: string;
   adminCreateAccount: string;
   adminLast24h: string;
+  uploadAudio: string;
+  analyzingImage: string;
+  transcribing: string;
+  aiImageNote: string;
+  aiTextExtracted: string;
+  audioTooLarge: string;
+  audioError: string;
+  aiUnavailable: string;
 }

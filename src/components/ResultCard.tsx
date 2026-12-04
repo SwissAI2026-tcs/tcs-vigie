@@ -10,6 +10,7 @@ interface Props {
   payload: DecodedPayload;
   risk: RiskResult;
   ai: AiAnalysis | null;
+  extractedText?: string | null;
   speaking: boolean;
   onSpeak: () => void;
   onStopSpeak: () => void;
@@ -30,7 +31,7 @@ function BigField({ label, value, danger, ok }: { label: string; value: string; 
   );
 }
 
-export default function ResultCard({ t, payload, risk, ai, speaking, onSpeak, onStopSpeak }: Props) {
+export default function ResultCard({ t, payload, risk, ai, extractedText, speaking, onSpeak, onStopSpeak }: Props) {
   const tier = TIER_STYLE[risk.tier];
   const TierIcon = tier.icon;
   const steps = nextSteps(risk.tier, payload.kind);
@@ -88,6 +89,14 @@ export default function ResultCard({ t, payload, risk, ai, speaking, onSpeak, on
           </>
         )}
       </div>
+
+      {extractedText && (
+        <div className="rounded-2xl bg-white border border-slate-200 p-5">
+          <p className="text-sm font-semibold text-slate-500 uppercase tracking-wide">{t.aiImageNote}</p>
+          <p className="mt-2 text-sm font-semibold text-slate-700">{t.aiTextExtracted}</p>
+          <p className="mt-1 text-base leading-snug text-slate-800 whitespace-pre-wrap break-words">{extractedText.length > 600 ? `${extractedText.slice(0, 600)}…` : extractedText}</p>
+        </div>
+      )}
 
       <div className="rounded-2xl bg-white border border-slate-200 p-5">
         <h3 className="font-bold text-lg flex items-center gap-2 text-slate-900">

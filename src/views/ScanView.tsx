@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
-  Camera, ImagePlus, ClipboardPaste, Send, Loader2, Sparkles,
+  Camera, ImagePlus, ClipboardPaste, Send, Loader2, Sparkles, Mic,
 } from 'lucide-react';
 import { dict, type Lang } from '../lib/i18n';
 import { decodePayload, decodeImageFile } from '../lib/decode';
@@ -10,7 +10,7 @@ import { assessRisk } from '../lib/risk';
 import type { RiskResult } from '../lib/risk';
 import { buildRadarArtifact, hashArtifact, REGIONS } from '../lib/privacy';
 import { fetchRadarHits, submitReport } from '../lib/radar';
-import { runAiAnalysis, speakWithCloud } from '../lib/ai';
+import { runAiAnalysis, analyzeImage, transcribeAudio, speakWithCloud } from '../lib/ai';
 import type { AiAnalysis } from '../lib/ai';
 import { speak, stopSpeech } from '../lib/voice';
 import { demoPayload } from '../lib/demo';
@@ -19,10 +19,13 @@ import ResultCard from '../components/ResultCard';
 
 type Stage = 'input' | 'context' | 'result';
 
+type Kind = 'qr_bill' | 'parking_url' | 'url' | 'sms' | 'voice' | 'text';
+
 interface Analysis {
   payload: DecodedPayload;
   risk: RiskResult;
   ai: AiAnalysis | null;
+  extractedText: string | null;
   radarHits: number;
   artifactHash: string | null;
   expecting: boolean | null;
@@ -47,18 +50,19 @@ export default function ScanView({ lang }: { lang: Lang }) {
   const [cameraOn, setCameraOn] = useState(false);
   const [pasteMode, setPasteMode] = useState(false);
   const [pasteText, setPasteText] = useState('');
-  const [busy, setBusy] = useState<null | 'local' | 'cloud'>(null);
+  const [busy, setBusy] = useState<null | 'local' | 'cloud' | 'image' | 'audio'>(null);
   const [error, setError] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [reportState, setReportState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
   const [region, setRegion] = useState<string>(REGIONS[0].id);
   const [speaking, setSpeaking] = useState(false);
   const expectingRef = useRef<boolean | null>(null);
+  const extractedRef = useRef<string | null>(null);
 
   const offlineRef = useRef(!navigator.onLine);
   offlineRef.current = !navigator.onLine;
 
-  const runAnalysis = useCallback(async (payload: DecodedPayload) => {
+  const runAnalysis = useCallback(async (payload: DecodedPayload, extractedText: string | null = null) => {
     setBusy('local');
     setError(null);
     stopSpeech();
@@ -78,10 +82,11 @@ export default function ScanView({ lang }: { lang: Lang }) {
 
     let ai: AiAnalysis | null = null;
     if (!offlineRef.current && payload.kind !== 'qr_bill') {
-      setBusy('cloud');
+      setBusy(extractedText ? 'image' : 'cloud');
       const outcome = await runAiAnalysis(payload.raw, lang, stripPii(payload.raw));
       if (outcome.analysis) ai = outcome.analysis;
     }
+    extractedRef.current = extractedText;
 
     setBusy(null);
     expectingRef.current = null;
@@ -89,6 +94,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
       payload,
       risk: assessRisk({ kind: payload.kind, qrBill: payload.qrBill, url: payload.url, aiFlags: ai?.flags || [], expectingPayment: null, radarHits: hits.find((h) => h.artifact_hash === hash)?.report_count || 0 }),
       ai,
+      extractedText,
       radarHits: hits.find((h) => h.artifact_hash === hash)?.report_count || 0,
       artifactHash: hash,
       expecting: null,
@@ -175,12 +181,56 @@ export default function ScanView({ lang }: { lang: Lang }) {
   const onImage = async (file: File) => {
     setBusy('local');
     const { payload, error: err } = await decodeImageFile(file);
-    setBusy(null);
-    if (err || !payload) {
+    if (payload) {
+      void runAnalysis(payload);
+      return;
+    }
+    // No QR in the image: FR-3.1 — let the Swiss vision model read the notice.
+    if (offlineRef.current) {
+      setBusy(null);
       setError(err === 'no_qr' ? t.decodeError : t.cameraError);
       return;
     }
-    void runAnalysis(payload);
+    setBusy('image');
+    const outcome = await analyzeImage(file, lang);
+    setBusy(null);
+    if (!outcome.analysis) {
+      setError(outcome.error === 'offline' ? t.aiOfflineNote : t.aiUnavailable);
+      return;
+    }
+    const text = outcome.analysis.text.trim();
+    if (!text) {
+      setError(t.decodeError);
+      return;
+    }
+    const inner = decodePayload(text);
+    const payload2: DecodedPayload = inner
+      ? { ...inner }
+      : { raw: text, qrBill: null, url: null, kind: 'sms' as const };
+    await runAnalysis(payload2, text);
+  };
+
+  const onAudio = async (file: File) => {
+    if (!navigator.onLine) {
+      setError(t.aiOfflineNote);
+      return;
+    }
+    setBusy('audio');
+    const { text, error: err } = await transcribeAudio(file, lang);
+    setBusy(null);
+    if (err === 'too_large') {
+      setError(t.audioTooLarge);
+      return;
+    }
+    if (!text) {
+      setError(err === 'offline' ? t.aiOfflineNote : t.audioError);
+      return;
+    }
+    const inner = decodePayload(text);
+    const payload: DecodedPayload = inner
+      ? { ...inner }
+      : { raw: text, qrBill: null, url: null, kind: 'voice' as const };
+    await runAnalysis(payload, text);
   };
 
   const onPaste = () => {
@@ -248,6 +298,21 @@ export default function ScanView({ lang }: { lang: Lang }) {
               >
                 <ClipboardPaste size={28} className="text-brand-700" /> {t.pasteText}
               </button>
+
+              <label className="flex items-center gap-4 rounded-2xl bg-white border-2 border-slate-200 p-5 text-left font-bold text-lg text-slate-900 hover:border-brand-400 active:scale-[0.99] transition cursor-pointer">
+                <Mic size={28} className="text-brand-700" />
+                {t.uploadAudio}
+                <input
+                  type="file"
+                  accept="audio/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void onAudio(f);
+                    e.currentTarget.value = '';
+                  }}
+                />
+              </label>
             </div>
 
             {cameraOn && (
@@ -276,7 +341,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
             {busy && (
               <div className="flex items-center justify-center gap-3 rounded-2xl bg-brand-50 border border-brand-200 p-4 text-brand-900 font-semibold">
                 <Loader2 className="animate-spin" size={20} />
-                {busy === 'cloud' ? t.analyzingCloud : t.analyzing}
+                {busy === 'cloud' ? t.analyzingCloud : busy === 'image' ? t.analyzingImage : busy === 'audio' ? t.transcribing : t.analyzing}
               </div>
             )}
 
@@ -323,6 +388,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
               payload={analysis.payload}
               risk={analysis.risk}
               ai={analysis.ai}
+              extractedText={analysis.extractedText}
               speaking={speaking}
               onSpeak={() => void handleSpeak()}
               onStopSpeak={handleStopSpeak}

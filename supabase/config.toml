@@ -7,3 +7,7 @@ entrypoint = "./functions/vigie-ai/index.ts"
 [functions.vigie-voice]
 verify_jwt = false
 entrypoint = "./functions/vigie-voice/index.ts"
+
+[functions.vigie-transcribe]
+verify_jwt = false
+entrypoint = "./functions/vigie-transcribe/index.ts"
