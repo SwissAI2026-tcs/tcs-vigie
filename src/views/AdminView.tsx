@@ -5,7 +5,7 @@ import {
   Inbox, Database, Megaphone, CheckCircle2, Eye, XCircle, Sparkles, Waves, Search, Plus,
   Layers, Send, ThumbsUp, ScanLine, ChevronLeft, ChevronRight, MapPin,
 } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { supabase, supabaseConfigured } from '../lib/supabase';
 import { dict, type Lang } from '../lib/i18n';
 import { REGIONS } from '../lib/privacy';
 import { langFromPath } from '../lib/langFromPath';
@@ -122,6 +122,11 @@ export default function AdminView() {
   const [form, setForm] = useState({ provider_name: '', match_type: 'domain', match_value: '', region: '', severity: 'warning', reason: '', days: '7' });
 
   useEffect(() => {
+    if (!supabaseConfigured) {
+      setChecking(false);
+      setSession(false);
+      return;
+    }
     void (async () => {
       const { data } = await supabase.auth.getSession();
       setSession(!!data.session);
@@ -208,6 +213,10 @@ export default function AdminView() {
   }, [session]);
 
   const signIn = async (createAccount: boolean) => {
+    if (!supabaseConfigured) {
+      setError(t.adminNotConfigured);
+      return;
+    }
     setBusy(true);
     setError(null);
     const normalized = email.trim().toLowerCase();
@@ -381,6 +390,16 @@ export default function AdminView() {
   }
 
   if (!session) {
+    if (!supabaseConfigured) {
+      return (
+        <div className="min-h-screen bg-slate-950 flex items-center justify-center px-4">
+          <div className="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-800 p-6 text-center">
+            <ShieldAlert size={28} className="mx-auto text-brand-400 mb-3" />
+            <p className="text-sm font-semibold text-slate-300 leading-snug">{t.adminNotConfigured}</p>
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center px-4">
         <div className="w-full max-w-sm animate-pop">

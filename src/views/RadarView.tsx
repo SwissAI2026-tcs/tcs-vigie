@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Radar as RadarIcon, Info, ShieldAlert, Megaphone, Zap, TrendingUp, Loader2, Filter, RefreshCw } from 'lucide-react';
 import type { Lang, Dict } from '../lib/i18n';
 import { REGIONS } from '../lib/privacy';
-import { supabase } from '../lib/supabase';
+import { supabase, supabaseConfigured } from '../lib/supabase';
 import { fetchActiveProviderAlerts, submitReport } from '../lib/radar';
 import type { RadarHit, ProviderAlert } from '../lib/radar';
 import { SYNTHETIC_FRAUD_EVENTS } from '../data/syntheticSwissDatasets';
@@ -25,6 +25,12 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
 
   const load = async () => {
     setRefreshing(true);
+    if (!supabaseConfigured) {
+      setHits([]);
+      setProviderAlerts([]);
+      setRefreshing(false);
+      return;
+    }
     try {
       const [radarRes, alertsRes] = await Promise.all([
         supabase.from('radar_summary').select('*').gte('report_count', K_THRESHOLD).order('last_reported_at', { ascending: false }).limit(50),

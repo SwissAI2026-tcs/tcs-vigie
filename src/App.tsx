@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import {
   ShieldAlert, Wifi, WifiOff, ScanLine, Radar as RadarIcon, Dumbbell, Info,
 } from 'lucide-react';
-import { LANGS, dict, type Lang } from './lib/i18n';
+import { LANGS, LANG_IDS, dict, type Lang } from './lib/i18n';
 import ScanView from './views/ScanView';
 import RadarView from './views/RadarView';
 import InfoView from './views/InfoView';
@@ -21,6 +21,18 @@ interface EvidenceState {
   artifactHash: string;
   iban?: string;
   rootDomain?: string | null;
+  lang?: Lang;
+}
+
+const EVIDENCE_KEY = 'vigie:evidence';
+
+function readStoredEvidence(): EvidenceState | null {
+  try {
+    const raw = sessionStorage.getItem(EVIDENCE_KEY);
+    return raw ? (JSON.parse(raw) as EvidenceState) : null;
+  } catch {
+    return null;
+  }
 }
 
 function DataflowView() {
@@ -37,9 +49,20 @@ function DataflowView() {
 
 function EscalatePage() {
   const location = useLocation();
-  const state = location.state as EvidenceState | null;
-  const lang = langFromPath(location.pathname);
+  // Refresh/back loses location.state — fall back to the sessionStorage copy
+  // ScanView writes before navigating, and honour the evidence's own language.
+  const state = (location.state as EvidenceState | null) ?? readStoredEvidence();
+  const lang = state?.lang && (LANG_IDS as string[]).includes(state.lang) ? state.lang : langFromPath(location.pathname);
   const t = dict[lang];
+
+  // One-shot fallback: don't let a stale copy resurface on a later visit.
+  useEffect(() => {
+    try {
+      sessionStorage.removeItem(EVIDENCE_KEY);
+    } catch {
+      // Storage blocked — nothing to clean up.
+    }
+  }, []);
 
   if (!state) return <Navigate to="/" replace />;
 

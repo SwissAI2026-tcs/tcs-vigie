@@ -10,14 +10,24 @@ const VOICE_IDS: Record<string, string> = {
   rm: 'pNInz6obpgDQGcFmaJgB',
 };
 
+const CHF_LABEL: Record<string, string> = {
+  fr: 'francs suisses',
+  de: 'Schweizer Franken',
+  rm: 'francs svizzers',
+  en: 'Swiss francs',
+  it: 'franchi svizzeri',
+  es: 'francos suizos',
+};
+
 function normalizeForSpeech(text: string, lang: string): string {
   // Text normalization before TTS so amounts, IBANs and domains read cleanly.
+  const dotSpoken = lang === 'de' || lang === 'rm' ? ' Punkt ' : ' point ';
   return text
-    .replace(/CHF\s?(\d+)/g, lang === 'fr' ? '$1 francs suisses' : '$1 Schweizer Franken')
+    .replace(/CHF\s?(\d+)/g, `$1 ${CHF_LABEL[lang] || CHF_LABEL.fr}`)
     .replace(/(\d{4,})(?=\d{4}\b)/g, '$1 ') // IBAN spacing handled client-side; keep digits grouped
-    .replace(/\bIBAN\b/g, lang === 'fr' ? 'I-B-A-N' : 'I-B-A-N')
+    .replace(/\bIBAN\b/g, 'I-B-A-N')
     .replace(/https?:\/\//g, '')
-    .replace(/\./g, lang === 'fr' ? ' point ' : ' Punkt ');
+    .replace(/\./g, dotSpoken);
 }
 
 Deno.serve(async (req: Request) => {

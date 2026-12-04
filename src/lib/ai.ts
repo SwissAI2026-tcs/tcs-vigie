@@ -1,4 +1,5 @@
 import type { Lang } from './i18n';
+import { supabaseConfigured } from './supabase';
 
 export interface AiAnalysis {
   flags: string[];
@@ -11,12 +12,13 @@ export interface AiOutcome {
   error: 'offline' | 'server' | null;
 }
 
-export async function runAiAnalysis(rawText: string, lang: Lang, piiStripped: string): Promise<AiOutcome> {
-  if (!navigator.onLine) return { analysis: null, error: 'offline' };
+export async function runAiAnalysis(rawText: string, lang: Lang, piiStripped: string, signal?: AbortSignal): Promise<AiOutcome> {
+  if (!supabaseConfigured || !navigator.onLine) return { analysis: null, error: 'offline' };
   try {
     const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/vigie-ai`;
     const res = await fetch(url, {
       method: 'POST',
+      signal,
       headers: {
         Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
         'Content-Type': 'application/json',
@@ -48,8 +50,8 @@ export interface ImageAnalysis {
 
 // FR-3.1: send a screenshot/photo to the vision model; only the extracted text
 // is analyzed server-side, the raw image never leaves this call path.
-export async function analyzeImage(file: File, lang: Lang): Promise<{ analysis: ImageAnalysis | null; error: 'offline' | 'server' | null }> {
-  if (!navigator.onLine) return { analysis: null, error: 'offline' };
+export async function analyzeImage(file: File, lang: Lang, signal?: AbortSignal): Promise<{ analysis: ImageAnalysis | null; error: 'offline' | 'server' | null }> {
+  if (!supabaseConfigured || !navigator.onLine) return { analysis: null, error: 'offline' };
   try {
     const base64 = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
@@ -62,6 +64,7 @@ export async function analyzeImage(file: File, lang: Lang): Promise<{ analysis: 
     });
     const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/vigie-ai`, {
       method: 'POST',
+      signal,
       headers: {
         Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
         'Content-Type': 'application/json',
@@ -86,12 +89,13 @@ export async function analyzeImage(file: File, lang: Lang): Promise<{ analysis: 
 
 // FR-3.2: transcribe a voicemail clip via Whisper; the audio is analyzed and
 // discarded, only the text transcript is returned.
-export async function transcribeAudio(file: File, lang: Lang): Promise<{ text: string | null; error: 'offline' | 'server' | 'too_large' | null }> {
-  if (!navigator.onLine) return { text: null, error: 'offline' };
+export async function transcribeAudio(file: File, lang: Lang, signal?: AbortSignal): Promise<{ text: string | null; error: 'offline' | 'server' | 'too_large' | null }> {
+  if (!supabaseConfigured || !navigator.onLine) return { text: null, error: 'offline' };
   if (file.size > 24 * 1024 * 1024) return { text: null, error: 'too_large' };
   try {
     const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/vigie-transcribe?lang=${lang}`, {
       method: 'POST',
+      signal,
       headers: { Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}` },
       body: file,
     });
@@ -104,7 +108,7 @@ export async function transcribeAudio(file: File, lang: Lang): Promise<{ text: s
 }
 
 export async function speakWithCloud(text: string, lang: Lang): Promise<Blob | null> {
-  if (!navigator.onLine) return null;
+  if (!supabaseConfigured || !navigator.onLine) return null;
   try {
     const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/vigie-voice`;
     const res = await fetch(url, {
@@ -126,7 +130,7 @@ export async function speakWithCloud(text: string, lang: Lang): Promise<Blob | n
 // Admin console: draft a multilingual campaign summary via Apertus. The cluster
 // facts are already anonymized (artifact hash, counts, regions, domains).
 export async function draftCampaignSummary(facts: string, lang: Lang): Promise<string | null> {
-  if (!navigator.onLine) return null;
+  if (!supabaseConfigured || !navigator.onLine) return null;
   try {
     const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/vigie-ai`, {
       method: 'POST',
@@ -147,11 +151,12 @@ export async function draftCampaignSummary(facts: string, lang: Lang): Promise<s
 
 // FR-2: resolve a shortened link server-side (the device never fetches the
 // destination). Returns the final domain, or null when unavailable/offline.
-export async function resolveShortLink(url: string): Promise<{ finalDomain: string; finalUrl: string } | null> {
-  if (!navigator.onLine) return null;
+export async function resolveShortLink(url: string, signal?: AbortSignal): Promise<{ finalDomain: string; finalUrl: string } | null> {
+  if (!supabaseConfigured || !navigator.onLine) return null;
   try {
     const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/vigie-resolve`, {
       method: 'POST',
+      signal,
       headers: {
         Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
         'Content-Type': 'application/json',

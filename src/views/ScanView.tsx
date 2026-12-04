@@ -24,6 +24,11 @@ import ResultCard from '../components/ResultCard';
 import { extractPdf, warmPdfAssets } from '../lib/pdfExtract';
 
 type Stage = 'input' | 'context' | 'result';
+type BusyKind = 'local' | 'cloud' | 'image' | 'audio' | 'pdf' | null;
+type ReportState = 'idle' | 'sending' | 'done' | 'error';
+
+const STORE_KEY = 'vigie:scan-state';
+const EVIDENCE_KEY = 'vigie:evidence';
 
 interface Analysis {
   payload: DecodedPayload;
@@ -54,21 +59,73 @@ export default function ScanView({ lang }: { lang: Lang }) {
   const navigate = useNavigate();
   const location = useLocation();
   const t = dict[lang];
-  const [stage, setStage] = useState<Stage>('input');
+  const [stored] = useState(() => {
+    try {
+      const raw = sessionStorage.getItem(STORE_KEY);
+      return raw
+        ? (JSON.parse(raw) as { stage?: Stage; analysis?: Analysis | null; reportState?: ReportState })
+        : null;
+    } catch {
+      return null;
+    }
+  });
+  const [stage, setStage] = useState<Stage>(
+    stored?.analysis && (stored.stage === 'context' || stored.stage === 'result') ? stored.stage : 'input',
+  );
   const [cameraOn, setCameraOn] = useState(false);
   const [pasteMode, setPasteMode] = useState(false);
   const [pasteText, setPasteText] = useState('');
-  const [busy, setBusy] = useState<null | 'local' | 'cloud' | 'image' | 'audio' | 'pdf'>(null);
+  const [busy, setBusy] = useState<BusyKind>(null);
+  const [busyElapsed, setBusyElapsed] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const [analysis, setAnalysis] = useState<Analysis | null>(null);
-  const [reportState, setReportState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
+  const [notice, setNotice] = useState<string | null>(null);
+  const [analysis, setAnalysis] = useState<Analysis | null>(stored?.analysis ?? null);
+  const [reportState, setReportState] = useState<ReportState>(stored?.reportState ?? 'idle');
+  const [contextBusy, setContextBusy] = useState(false);
   const [region, setRegion] = useState<string>(REGIONS[0].id);
   const [speaking, setSpeaking] = useState(false);
   const [recording, setRecording] = useState(false);
-  const expectingRef = useRef<boolean | null>(null);
-  const extractedRef = useRef<string | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  const startAbort = () => {
+    abortRef.current?.abort();
+    abortRef.current = new AbortController();
+  };
+  const cancelAnalysis = () => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    stopSpeech();
+    setSpeaking(false);
+    setBusy(null);
+    setNotice(t.cancelled);
+  };
+
+  // Elapsed seconds on long waits so a slow cloud call doesn't read as frozen.
+  useEffect(() => {
+    if (!busy) {
+      setBusyElapsed(0);
+      return;
+    }
+    const id = window.setInterval(() => setBusyElapsed((e) => e + 1), 1000);
+    return () => window.clearInterval(id);
+  }, [busy]);
+
+  // Keep the in-flight check across tab switches and refreshes.
+  useEffect(() => {
+    try {
+      if (analysis) {
+        sessionStorage.setItem(STORE_KEY, JSON.stringify({ stage, analysis, reportState }));
+      } else {
+        sessionStorage.removeItem(STORE_KEY);
+      }
+    } catch {
+      // Storage blocked/full — persistence is best-effort only.
+    }
+  }, [stage, analysis, reportState]);
+
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   const offlineRef = useRef(!navigator.onLine);
   offlineRef.current = !navigator.onLine;
@@ -128,30 +185,20 @@ export default function ScanView({ lang }: { lang: Lang }) {
   }, []);
 
   const runAnalysis = useCallback(async (payload: DecodedPayload, extractedText: string | null = null, pdfTamper: Analysis['pdfTamper'] = null) => {
+    startAbort();
+    const signal = abortRef.current?.signal;
     setBusy('local');
     setError(null);
+    setNotice(null);
     stopSpeech();
     setSpeaking(false);
     await new Promise((r) => setTimeout(r, 150));
-
-    // FR-1.4: coarse GPS check — optional, for parking-zone comparison and
-    // canton hotspot statistics; silently skipped if the user denies location
-    // or it takes too long.
-    let gps: { lat: number; lon: number } | null = null;
-    if ('geolocation' in navigator && navigator.geolocation) {
-      gps = await new Promise((resolve) => {
-        const timer = setTimeout(() => resolve(null), 5000);
-        navigator.geolocation.getCurrentPosition(
-          (pos) => { clearTimeout(timer); resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }); },
-          () => { clearTimeout(timer); resolve(null); },
-          { timeout: 4500, maximumAge: 300000 },
-        );
-      });
-    }
+    if (signal?.aborted) return;
 
     // FR-2: resolve shorteners server-side and judge the destination domain.
     if (!offlineRef.current && payload.url?.isShortener) {
-      const resolved = await resolveShortLink(payload.url.url.startsWith('http') ? payload.url.url : `http://${payload.url.url}`);
+      const resolved = await resolveShortLink(payload.url.url.startsWith('http') ? payload.url.url : `http://${payload.url.url}`, signal);
+      if (signal?.aborted) return;
       if (resolved) {
         payload.url = { ...payload.url, rootDomain: resolved.finalDomain };
         payload.raw = `${payload.raw} -> ${resolved.finalUrl}`;
@@ -164,10 +211,11 @@ export default function ScanView({ lang }: { lang: Lang }) {
       url: payload.url,
       raw: extractedText || payload.raw,
       isParkingish: payload.kind === 'parking_url',
-      gps,
+      gps: null,
     });
 
     const alerts = await getActiveAlerts();
+    if (signal?.aborted) return;
     const matchedAlerts = matchProviderAlerts(alerts, {
       rootDomain: payload.url?.rootDomain,
       iid: payload.qrBill ? payload.qrBill.fields.iban.slice(4, 9) : null,
@@ -183,6 +231,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
     // Server-side keyed hash (PRD privacy hardening): the client sends only
     // the artifact key; the HMAC is computed in the database.
     const hit = offlineRef.current ? null : await lookupRadarHit(artifact);
+    if (signal?.aborted) return;
     const radarCount = hit?.report_count || 0;
 
     let ai: AiAnalysis | null = null;
@@ -191,15 +240,14 @@ export default function ScanView({ lang }: { lang: Lang }) {
       // Prompt-injection hygiene: strip hidden chars / injected instructions
       // BEFORE any LLM call and surface the flag locally.
       const clean = sanitizeForAi(stripPii(payload.raw));
-      const outcome = await runAiAnalysis(payload.raw, lang, clean.text);
+      const outcome = await runAiAnalysis(payload.raw, lang, clean.text, signal);
+      if (signal?.aborted) return;
       if (outcome.analysis) ai = outcome.analysis;
       if (clean.injectionFlagged) {
         ai = ai || { flags: [], explanation: null };
         ai.flags = [...ai.flags, 'prompt_injection'];
       }
     }
-    extractedRef.current = extractedText;
-
     if (pdfTamper) forensics.flags.push({ id: pdfTamper, severity: 'medium' });
 
     const riskInput = {
@@ -214,7 +262,6 @@ export default function ScanView({ lang }: { lang: Lang }) {
     };
 
     setBusy(null);
-    expectingRef.current = null;
     setAnalysis({
       payload,
       risk: assessRisk(riskInput),
@@ -226,27 +273,64 @@ export default function ScanView({ lang }: { lang: Lang }) {
       providerAlerts: matchedAlerts,
       forensicDetails: forensics.flags.map((f) => (f.detail ? `${f.id}:${f.detail}` : f.id)),
       pdfTamper,
-      gps,
+      gps: null,
     });
     setStage('context');
     setReportState('idle');
     if (!offlineRef.current) void recordScanEvent(payload.kind, assessRisk(riskInput).tier);
   }, [lang]);
 
-  const handleContext = (answer: boolean | null) => {
-    if (!analysis) return;
-    expectingRef.current = answer;
+  const handleContext = async (answer: boolean | null) => {
+    if (!analysis || contextBusy) return;
+
+    // FR-1.4: coarse GPS feeds only the parking/url zone check. It is asked
+    // for here — on the context screen where gpsNote already explains the
+    // use — instead of mid-analysis with no explanation.
+    const wantsGps =
+      analysis.gps === null &&
+      (analysis.payload.kind === 'parking_url' || analysis.payload.kind === 'url') &&
+      'geolocation' in navigator &&
+      !!navigator.geolocation;
+    let gps = analysis.gps;
+    if (wantsGps) {
+      setContextBusy(true);
+      gps = await new Promise<{ lat: number; lon: number } | null>((resolve) => {
+        const timer = setTimeout(() => resolve(null), 5000);
+        navigator.geolocation.getCurrentPosition(
+          (pos) => { clearTimeout(timer); resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }); },
+          () => { clearTimeout(timer); resolve(null); },
+          { timeout: 4500, maximumAge: 300000 },
+        );
+      });
+      setContextBusy(false);
+    }
+
+    // Re-run forensics with the position so zone-mismatch flags join the verdict.
+    let forensicDetails = analysis.forensicDetails;
+    if (wantsGps) {
+      const forensics = runForensics({
+        kind: analysis.payload.kind,
+        qrBill: analysis.payload.qrBill,
+        url: analysis.payload.url,
+        raw: analysis.extractedText || analysis.payload.raw,
+        isParkingish: analysis.payload.kind === 'parking_url',
+        gps,
+      });
+      if (analysis.pdfTamper) forensics.flags.push({ id: analysis.pdfTamper, severity: 'medium' });
+      forensicDetails = forensics.flags.map((f) => (f.detail ? `${f.id}:${f.detail}` : f.id));
+    }
+
     const updated = assessRisk({
       kind: analysis.payload.kind,
       qrBill: analysis.payload.qrBill,
       url: analysis.payload.url,
       aiFlags: analysis.ai?.flags || [],
-      forensicFlags: analysis.forensicDetails.map((d) => d.split(':')[0]),
+      forensicFlags: forensicDetails.map((d) => d.split(':')[0]),
       providerAlertSeverities: analysis.providerAlerts.map((a) => a.severity),
       expectingPayment: answer,
       radarHits: analysis.radarHits,
     });
-    setAnalysis({ ...analysis, risk: updated, expecting: answer });
+    setAnalysis({ ...analysis, risk: updated, expecting: answer, gps, forensicDetails });
     setStage('result');
   };
 
@@ -324,7 +408,21 @@ export default function ScanView({ lang }: { lang: Lang }) {
       artifactHash: analysis.artifactHash || '',
       iban: analysis.payload.qrBill?.fields.iban,
       rootDomain: analysis.payload.url?.rootDomain,
+      lang,
     };
+  };
+
+  // The evidence sheet must survive refresh/back: keep a sessionStorage copy
+  // and carry the user's language so /escalate never falls back to French.
+  const goEvidence = () => {
+    const ev = buildEvidence();
+    if (!ev) return;
+    try {
+      sessionStorage.setItem(EVIDENCE_KEY, JSON.stringify(ev));
+    } catch {
+      // Storage blocked — navigation still works via location.state.
+    }
+    navigate(`/${lang}/escalate`, { state: ev });
   };
 
   const onDecode = useCallback((raw: string) => {
@@ -338,8 +436,18 @@ export default function ScanView({ lang }: { lang: Lang }) {
   }, [runAnalysis, t]);
 
   const onImage = async (file: File) => {
+    // Some platforms let a PDF through accept="image/*" — route it correctly.
+    if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
+      void onPdf(file);
+      return;
+    }
+    startAbort();
+    const signal = abortRef.current?.signal;
     setBusy('local');
+    setError(null);
+    setNotice(null);
     const { payload, error: err } = await decodeImageFile(file);
+    if (signal?.aborted) return;
     if (payload) {
       void runAnalysis(payload);
       return;
@@ -351,7 +459,8 @@ export default function ScanView({ lang }: { lang: Lang }) {
       return;
     }
     setBusy('image');
-    const outcome = await analyzeImage(file, lang);
+    const outcome = await analyzeImage(file, lang, signal);
+    if (signal?.aborted) return;
     setBusy(null);
     if (!outcome.analysis) {
       setError(outcome.error === 'offline' ? t.aiOfflineNote : t.aiUnavailable);
@@ -370,8 +479,11 @@ export default function ScanView({ lang }: { lang: Lang }) {
   };
 
   const onPdf = async (file: File) => {
+    startAbort();
+    const signal = abortRef.current?.signal;
     setBusy('pdf');
     const outcome = await extractPdf(file);
+    if (signal?.aborted) return;
     setBusy(null);
     if (outcome.error) {
       setError(t.pdfError);
@@ -392,7 +504,9 @@ export default function ScanView({ lang }: { lang: Lang }) {
       const vision = await analyzeImage(
         new File([await (await fetch(`data:image/jpeg;base64,${outcome.pageImageBase64}`)).blob()], 'page.jpg', { type: 'image/jpeg' }),
         lang,
+        signal,
       );
+      if (signal?.aborted) return;
       setBusy(null);
       if (!vision.analysis || !vision.analysis.text.trim()) {
         setError(t.pdfScanned);
@@ -416,8 +530,10 @@ export default function ScanView({ lang }: { lang: Lang }) {
       setError(t.aiOfflineNote);
       return;
     }
+    startAbort();
     setBusy('audio');
-    const { text, error: err } = await transcribeAudio(file, lang);
+    const { text, error: err } = await transcribeAudio(file, lang, abortRef.current?.signal);
+    if (abortRef.current?.signal.aborted) return;
     setBusy(null);
     if (err === 'too_large') {
       setError(t.audioTooLarge);
@@ -633,9 +749,24 @@ export default function ScanView({ lang }: { lang: Lang }) {
             )}
 
             {busy && (
-              <div className="flex items-center justify-center gap-3 rounded-2xl bg-brand-50 border border-brand-200 p-4 text-brand-900 font-semibold">
-                <Loader2 className="animate-spin" size={20} />
-                {busy === 'cloud' ? t.analyzingCloud : busy === 'image' ? t.analyzingImage : busy === 'pdf' ? t.analyzingPdf : busy === 'audio' ? t.transcribing : t.analyzing}
+              <div className="flex items-center gap-3 rounded-2xl bg-brand-50 border border-brand-200 p-4 text-brand-900 font-semibold">
+                <Loader2 className="animate-spin flex-shrink-0" size={20} />
+                <span className="flex-1">
+                  {busy === 'cloud' ? t.analyzingCloud : busy === 'image' ? t.analyzingImage : busy === 'pdf' ? t.analyzingPdf : busy === 'audio' ? t.transcribing : t.analyzing}
+                  {busyElapsed >= 5 ? ` · ${busyElapsed} s` : ''}
+                </span>
+                <button
+                  onClick={cancelAnalysis}
+                  className="flex-shrink-0 rounded-lg border border-brand-300 px-3 py-1.5 text-sm font-bold text-brand-800 hover:bg-brand-100 transition"
+                >
+                  {t.cancel}
+                </button>
+              </div>
+            )}
+
+            {notice && (
+              <div className="rounded-2xl bg-sky-50 border border-sky-300 p-4 text-sky-900 font-semibold">
+                {notice}
               </div>
             )}
 
@@ -664,16 +795,25 @@ export default function ScanView({ lang }: { lang: Lang }) {
 
         {stage === 'context' && analysis && (
           <div className="animate-slide-up space-y-6">
+            <button
+              onClick={() => setStage('input')}
+              className="flex items-center gap-1.5 text-brand-700 font-bold text-sm hover:text-brand-900 transition"
+            >
+              ← {t.back}
+            </button>
             <div className="rounded-3xl bg-white border-2 border-slate-200 p-6 text-center">
               <h2 className="text-2xl font-extrabold leading-snug text-slate-900">{t.contextQuestion}</h2>
               <p className="mt-3 text-xs font-semibold text-slate-500 flex items-center justify-center gap-1.5">
                 <Navigation size={12} /> {t.gpsNote}
               </p>
               <div className="mt-6 grid gap-3">
-                <button onClick={() => handleContext(true)} className="rounded-2xl bg-emerald-600 text-white font-bold text-xl py-5 hover:bg-emerald-700 active:scale-[0.98] transition">{t.yes}</button>
-                <button onClick={() => handleContext(false)} className="rounded-2xl bg-red-600 text-white font-bold text-xl py-5 hover:bg-red-700 active:scale-[0.98] transition">{t.no}</button>
-                <button onClick={() => handleContext(null)} className="rounded-2xl bg-slate-100 text-slate-700 font-bold text-lg py-4 hover:bg-slate-200 active:scale-[0.98] transition">{t.notSure}</button>
+                <button onClick={() => void handleContext(true)} disabled={contextBusy} className="rounded-2xl bg-emerald-600 text-white font-bold text-xl py-5 hover:bg-emerald-700 active:scale-[0.98] transition disabled:opacity-50">{t.yes}</button>
+                <button onClick={() => void handleContext(false)} disabled={contextBusy} className="rounded-2xl bg-red-600 text-white font-bold text-xl py-5 hover:bg-red-700 active:scale-[0.98] transition disabled:opacity-50">{t.no}</button>
+                <button onClick={() => void handleContext(null)} disabled={contextBusy} className="rounded-2xl bg-slate-100 text-slate-700 font-bold text-lg py-4 hover:bg-slate-200 active:scale-[0.98] transition disabled:opacity-50">{t.notSure}</button>
               </div>
+              {contextBusy && (
+                <Loader2 className="animate-spin mx-auto mt-4 text-brand-700" size={22} />
+              )}
             </div>
           </div>
         )}
@@ -733,7 +873,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
                 )}
                 {reportState === 'done' && (
                   <button
-                    onClick={() => navigate('/escalate', { state: buildEvidence() })}
+                    onClick={goEvidence}
                     className="w-full rounded-2xl border-2 border-brand-700 text-brand-800 font-bold py-3 hover:bg-brand-50 transition"
                   >
                     {t.evidenceButton}
@@ -744,7 +884,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
 
             {reportState === 'done' && analysis.risk.tier === 'low' && (
               <button
-                onClick={() => navigate('/escalate', { state: buildEvidence() })}
+                onClick={goEvidence}
                 className="w-full rounded-2xl border-2 border-brand-700 text-brand-800 font-bold py-3 hover:bg-brand-50 transition"
               >
                 {t.evidenceButton}
