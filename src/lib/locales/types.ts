@@ -130,6 +130,17 @@ export interface Dict {
   audioError: string;
   aiUnavailable: string;
   radarTrend: string;
+  radarRefresh: string;
+  radarStatClusters: string;
+  radarStatReports: string;
+  radarStatCantons: string;
+  radarFilters: string;
+  radarFilterAll: string;
+  radarFilterEmpty: string;
+  kindQrBill: string;
+  kindParking: string;
+  kindUrl: string;
+  kindVoice: string;
   providerAlertsTitle: string;
   providerAlertExpiry: string;
   providerAlertBanner: string;
@@ -177,6 +188,8 @@ export interface Dict {
   wbPiiCheck: string;
   wbPiiOk: string;
   wbPiiBad: string;
+  wbHotspots: string;
+  wbHotspotsHint: string;
   wbSearch: string;
   wbSearchHint: string;
   paCreate: string;

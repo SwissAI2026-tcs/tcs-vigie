@@ -38,6 +38,7 @@ interface Analysis {
   providerAlerts: ProviderAlert[];
   forensicDetails: string[];
   pdfTamper: 'modified_after_creation' | 'suspicious_producer' | null;
+  gps: { lat: number; lon: number } | null;
 }
 
 // Removes debtor / personal references / named entities before any cloud call (FADP Art. 5/6).
@@ -119,7 +120,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
     const on = () => {
       void flushOutbox(async (r) => {
         const { submitReport } = await import('../lib/radar');
-        const outcome = await submitReport({ kind: r.kind, iban: r.iban, creditorName: r.creditorName, rootDomain: r.rootDomain, region: r.region, risk: r.risk, synthetic: false, extractedText: r.extractedText });
+        const outcome = await submitReport({ kind: r.kind, iban: r.iban, creditorName: r.creditorName, rootDomain: r.rootDomain, region: r.region, risk: r.risk, synthetic: false, extractedText: r.extractedText, lat: r.lat, lon: r.lon });
         return outcome.ok;
       }).then((n) => { if (n > 0) setPendingReports(0); else void getQueuedCount().then(setPendingReports); });
     };
@@ -135,10 +136,11 @@ export default function ScanView({ lang }: { lang: Lang }) {
     setSpeaking(false);
     await new Promise((r) => setTimeout(r, 150));
 
-    // FR-1.4: coarse GPS check for parking QRs — optional, silently skipped
-    // if the user denies location or it takes too long.
+    // FR-1.4: coarse GPS check — optional, for parking-zone comparison and
+    // canton hotspot statistics; silently skipped if the user denies location
+    // or it takes too long.
     let gps: { lat: number; lon: number } | null = null;
-    if (payload.kind === 'parking_url' && 'geolocation' in navigator && navigator.geolocation) {
+    if ('geolocation' in navigator && navigator.geolocation) {
       gps = await new Promise((resolve) => {
         const timer = setTimeout(() => resolve(null), 5000);
         navigator.geolocation.getCurrentPosition(
@@ -226,6 +228,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
       providerAlerts: matchedAlerts,
       forensicDetails: forensics.flags.map((f) => (f.detail ? `${f.id}:${f.detail}` : f.id)),
       pdfTamper,
+      gps,
     });
     setStage('context');
     setReportState('idle');
@@ -287,6 +290,8 @@ export default function ScanView({ lang }: { lang: Lang }) {
       region,
       risk: analysis.risk.tier,
       extractedText: analysis.extractedText,
+      lat: analysis.gps?.lat,
+      lon: analysis.gps?.lon,
       createdAt: new Date().toISOString(),
     };
     if (offlineRef.current) {
@@ -304,6 +309,8 @@ export default function ScanView({ lang }: { lang: Lang }) {
       region: report.region,
       risk: report.risk,
       extractedText: report.extractedText,
+      lat: report.lat,
+      lon: report.lon,
     });
     setReportState(outcome.ok ? 'done' : 'error');
   };
@@ -661,11 +668,9 @@ export default function ScanView({ lang }: { lang: Lang }) {
           <div className="animate-slide-up space-y-6">
             <div className="rounded-3xl bg-white border-2 border-slate-200 p-6 text-center">
               <h2 className="text-2xl font-extrabold leading-snug text-slate-900">{t.contextQuestion}</h2>
-              {analysis.payload.kind === 'parking_url' && (
-                <p className="mt-3 text-xs font-semibold text-slate-500 flex items-center justify-center gap-1.5">
-                  <Navigation size={12} /> {t.gpsNote}
-                </p>
-              )}
+              <p className="mt-3 text-xs font-semibold text-slate-500 flex items-center justify-center gap-1.5">
+                <Navigation size={12} /> {t.gpsNote}
+              </p>
               <div className="mt-6 grid gap-3">
                 <button onClick={() => handleContext(true)} className="rounded-2xl bg-emerald-600 text-white font-bold text-xl py-5 hover:bg-emerald-700 active:scale-[0.98] transition">{t.yes}</button>
                 <button onClick={() => handleContext(false)} className="rounded-2xl bg-red-600 text-white font-bold text-xl py-5 hover:bg-red-700 active:scale-[0.98] transition">{t.no}</button>

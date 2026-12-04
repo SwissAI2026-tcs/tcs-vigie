@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import {
   ShieldAlert, LogOut, Trash2, Loader2, Mail, Lock, RefreshCw, BarChart3,
   Inbox, Database, Megaphone, CheckCircle2, Eye, XCircle, Sparkles, Waves, Search, Plus,
-  Layers, Send, ThumbsUp, ScanLine, ChevronLeft, ChevronRight,
+  Layers, Send, ThumbsUp, ScanLine, ChevronLeft, ChevronRight, MapPin,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { dict, type Lang } from '../lib/i18n';
@@ -11,6 +11,14 @@ import { REGIONS } from '../lib/privacy';
 import { langFromPath } from '../lib/langFromPath';
 import { submitReport, type ProviderAlert } from '../lib/radar';
 import { draftCampaignSummary } from '../lib/ai';
+import SwitzerlandMap from '../components/SwitzerlandMap';
+
+interface LocationRow {
+  artifact_hash: string;
+  lat: number;
+  lon: number;
+  synthetic: boolean;
+}
 
 type Tab = 'alerts' | 'campaigns' | 'workbench' | 'provider';
 type TriageStatus = 'new' | 'reviewing' | 'confirmed' | 'dismissed' | 'escalated';
@@ -106,6 +114,7 @@ export default function AdminView() {
   const [workBusy, setWorkBusy] = useState<string | null>(null);
   const [workMsg, setWorkMsg] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [locations, setLocations] = useState<LocationRow[] | null>(null);
 
   // Provider alerts tab
   const [alerts, setAlerts] = useState<ProviderAlert[] | null>(null);
@@ -173,6 +182,13 @@ export default function AdminView() {
     if (!sum.error) setSummaries((sum.data || []) as CampaignSummaryRow[]);
   };
 
+  // Admin-only exact GPS points for hotspot analysis (canton level is what
+  // the public sees; this is the fine-grained layer).
+  const loadLocations = async () => {
+    const { data } = await supabase.from('report_locations').select('artifact_hash, lat, lon, synthetic').order('created_at', { ascending: false }).limit(2000);
+    setLocations((data || []) as LocationRow[]);
+  };
+
   const loadProviderAlerts = async () => {
     setAlerts(null);
     const { data } = await supabase.from('provider_alerts').select('*').order('created_at', { ascending: false }).limit(50);
@@ -185,6 +201,7 @@ export default function AdminView() {
       void loadCampaigns();
       void loadProviderAlerts();
       void loadStats();
+      void loadLocations();
       setAlertPage(1);
       setCampaignPage(1);
     }
@@ -622,6 +639,26 @@ export default function AdminView() {
         {tab === 'campaigns' && (
           <div className="space-y-4">
             <p className="text-xs text-slate-500 flex items-start gap-1.5"><Layers size={13} className="mt-0.5 flex-shrink-0" /> {t.cmpHint}</p>
+            {locations !== null && locations.length > 0 && (
+              <div className="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+                <h3 className="font-extrabold text-sm flex items-center gap-2 mb-2">
+                  <MapPin size={15} className="text-orange-400" /> {t.wbHotspots}
+                </h3>
+                <SwitzerlandMap
+                  lang={lang}
+                  counts={{}}
+                  points={Object.entries(
+                    locations.reduce<Record<string, { lat: number; lon: number; count: number }>>((acc, l) => {
+                      const k = `${l.lat.toFixed(3)}:${l.lon.toFixed(3)}`;
+                      acc[k] = acc[k] || { lat: l.lat, lon: l.lon, count: 0 };
+                      acc[k].count += 1;
+                      return acc;
+                    }, {}),
+                  ).map(([, v]) => v)}
+                />
+                <p className="mt-2 text-xs text-slate-500">{t.wbHotspotsHint.replace('{n}', String(locations.length))}</p>
+              </div>
+            )}
             {draftMsg && <p className="text-sm font-semibold text-brand-300">{draftMsg}</p>}
             {clusters === null && <Loader2 className="animate-spin text-brand-400 mx-auto mt-8" size={28} />}
             {clusters !== null && clusters.length === 0 && <p className="text-slate-400 font-semibold">{t.cmpEmpty}</p>}

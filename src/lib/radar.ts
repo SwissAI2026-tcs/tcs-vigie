@@ -89,6 +89,8 @@ export async function submitReport(input: {
   risk?: string | null;
   synthetic?: boolean;
   extractedText?: string | null;
+  lat?: number | null;
+  lon?: number | null;
 }): Promise<ReportOutcome> {
   try {
     const artifact = buildRadarArtifact({
@@ -110,6 +112,8 @@ export async function submitReport(input: {
       p_region: input.region,
       p_risk: input.risk,
       p_synthetic: input.synthetic || false,
+      p_lat: input.lat ?? null,
+      p_lon: input.lon ?? null,
     });
     if (error) return { ok: false, error: error.message };
     return { ok: true, hash: (data as string) || undefined };

@@ -3,8 +3,15 @@ import { REGIONS } from '../lib/privacy';
 
 interface Props {
   lang: Lang;
-  // region id -> number of distinct reported artifacts (k >= 3 each)
+  // region id -> total reports in active clusters (k >= 3 each)
   counts: Record<string, number>;
+  // region id -> number of distinct active clusters
+  clusters?: Record<string, number>;
+  // region id -> active cluster count for the trend line
+  selected?: string | null;
+  onSelect?: (id: string | null) => void;
+  // Admin-only: exact report locations (never shown in the public view).
+  points?: { lat: number; lon: number; count: number }[];
 }
 
 // Simplified Switzerland outline, traced as [lon, lat] points (clockwise from Geneva).
@@ -19,7 +26,7 @@ const OUTLINE: [number, number][] = [
 ];
 
 // Approximate canton centroids for the regions the app collects.
-const CENTROIDS: Record<string, [number, number]> = {
+export const CENTROIDS: Record<string, [number, number]> = {
   geneve: [6.15, 46.2],
   vaud: [6.65, 46.6],
   valais: [7.5, 46.3],
@@ -47,29 +54,72 @@ function project(lon: number, lat: number): [number, number] {
 const outlinePath =
   'M' + OUTLINE.map(([lon, lat]) => project(lon, lat).map((v) => v.toFixed(1)).join(',')).join(' L') + ' Z';
 
-export default function SwitzerlandMap({ lang, counts }: Props) {
+// Nearest collected region for an exact point (admin hotspot labelling).
+export function nearestRegion(lat: number, lon: number): string | null {
+  let best: string | null = null;
+  let bestD = Infinity;
+  for (const [id, [clat, clon]] of Object.entries(CENTROIDS)) {
+    const d = (lat - clat) ** 2 + (lon - clon) ** 2;
+    if (d < bestD) { bestD = d; best = id; }
+  }
+  return best;
+}
+
+export default function SwitzerlandMap({ lang, counts, clusters, selected, onSelect, points }: Props) {
   const markers = Object.entries(counts)
     .map(([id, count]) => {
       const region = REGIONS.find((r) => r.id === id);
       const centroid = CENTROIDS[id];
       if (!region || !centroid) return null;
-      return { id, count, label: region.labels[lang], xy: project(centroid[0], centroid[1]) };
+      return {
+        id,
+        count,
+        clusterCount: clusters?.[id] || 0,
+        label: region.labels[lang],
+        xy: project(centroid[0], centroid[1]),
+      };
     })
     .filter((m): m is NonNullable<typeof m> => m !== null)
     .sort((a, b) => b.count - a.count);
 
   const max = Math.max(1, ...markers.map((m) => m.count));
+  const maxPoints = Math.max(1, ...(points || []).map((p) => p.count));
 
   return (
     <div className="rounded-2xl bg-white border-2 border-slate-200 p-4">
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Map of Switzerland with alert locations">
         <path d={outlinePath} fill="#eef4f7" stroke="#1b5976" strokeWidth="2" strokeLinejoin="round" />
+        {points?.map((p, i) => {
+          const xy = project(p.lon, p.lat);
+          const r = 4 + (p.count / maxPoints) * 10;
+          return (
+            <g key={`pt-${i}`}>
+              <circle cx={xy[0]} cy={xy[1]} r={r + 4} fill="rgba(234,88,12,0.18)" />
+              <circle cx={xy[0]} cy={xy[1]} r={r} fill="#ea580c" stroke="#fff" strokeWidth="1.5" />
+            </g>
+          );
+        })}
         {markers.map((m) => {
           const r = 8 + (m.count / max) * 14;
+          const dim = selected && selected !== m.id;
           return (
-            <g key={m.id}>
-              <circle cx={m.xy[0]} cy={m.xy[1]} r={r + 6} fill="rgba(220,38,38,0.15)" className="pulse-ring" />
-              <circle cx={m.xy[0]} cy={m.xy[1]} r={r} fill="#dc2626" stroke="#fff" strokeWidth="2.5" />
+            <g
+              key={m.id}
+              opacity={dim ? 0.3 : 1}
+              className={onSelect ? 'cursor-pointer' : undefined}
+              onClick={() => onSelect?.(selected === m.id ? null : m.id)}
+            >
+              <circle
+                cx={m.xy[0]} cy={m.xy[1]} r={r + 6}
+                fill="rgba(220,38,38,0.15)"
+                className={selected === m.id ? 'pulse-ring' : undefined}
+              />
+              <circle
+                cx={m.xy[0]} cy={m.xy[1]} r={r}
+                fill={selected === m.id ? '#991b1b' : '#dc2626'}
+                stroke={selected === m.id ? '#fbbf24' : '#fff'}
+                strokeWidth={selected === m.id ? 3.5 : 2.5}
+              />
               <text
                 x={m.xy[0]}
                 y={m.xy[1] - r - 7}
@@ -83,10 +133,11 @@ export default function SwitzerlandMap({ lang, counts }: Props) {
               >
                 {m.label} · {m.count}
               </text>
+              <title>{`${m.label} — ${m.clusterCount} · ${m.count}`}</title>
             </g>
           );
         })}
-        {!markers.length && (
+        {!markers.length && !points?.length && (
           <text x={W / 2} y={H / 2} textAnchor="middle" fontSize="16" fontWeight="600" fill="#64748b">
             CH
           </text>

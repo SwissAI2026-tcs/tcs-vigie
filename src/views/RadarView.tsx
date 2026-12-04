@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Radar as RadarIcon, Info, ShieldAlert, Megaphone, Zap, TrendingUp, Loader2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Radar as RadarIcon, Info, ShieldAlert, Megaphone, Zap, TrendingUp, Loader2, Filter, RefreshCw } from 'lucide-react';
 import type { Lang, Dict } from '../lib/i18n';
 import { REGIONS } from '../lib/privacy';
 import { supabase } from '../lib/supabase';
@@ -9,6 +9,8 @@ import { SYNTHETIC_FRAUD_EVENTS } from '../data/syntheticSwissDatasets';
 import SwitzerlandMap from '../components/SwitzerlandMap';
 
 const K_THRESHOLD = 3;
+const KINDS = ['qr_bill', 'parking_url', 'url', 'sms', 'voice'] as const;
+type KindFilter = (typeof KINDS)[number] | 'all';
 
 export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
@@ -17,28 +19,30 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
   const [simulating, setSimulating] = useState<string | null>(null);
   const [simDone, setSimDone] = useState<string | null>(null);
   const [trend, setTrend] = useState<{ last7: number; prev7: number } | null>(null);
+  const [regionFilter, setRegionFilter] = useState<string | null>(null);
+  const [kindFilter, setKindFilter] = useState<KindFilter>('all');
+  const [refreshing, setRefreshing] = useState(false);
 
   const load = async () => {
+    setRefreshing(true);
     try {
       const [radarRes, alertsRes] = await Promise.all([
-        supabase.from('radar_summary').select('*').gte('report_count', K_THRESHOLD).order('last_reported_at', { ascending: false }).limit(20),
+        supabase.from('radar_summary').select('*').gte('report_count', K_THRESHOLD).order('last_reported_at', { ascending: false }).limit(50),
         fetchActiveProviderAlerts(),
       ]);
       setHits(radarRes.error ? [] : (radarRes.data || []) as RadarHit[]);
       setProviderAlerts(alertsRes);
 
-      // Trend context: synthetic + real reports, last 7 days vs. previous 7.
+      // Trend context: real reports last 7 days vs. previous 7.
       const now = Date.now();
       const week = 7 * 24 * 3600 * 1000;
-      const last7 = SYNTHETIC_FRAUD_EVENTS.filter((e) => e.daysAgo * 24 * 3600 * 1000 < now % week + week).length;
-      const prev7 = SYNTHETIC_FRAUD_EVENTS.filter((e) => e.daysAgo > 7).length;
-      void trend; // computed below from real data when available
       const { count: real7 } = await supabase.from('scam_reports').select('id', { count: 'exact', head: true }).gte('created_at', new Date(now - week).toISOString());
       const { count: realPrev } = await supabase.from('scam_reports').select('id', { count: 'exact', head: true }).gte('created_at', new Date(now - 2 * week).toISOString()).lt('created_at', new Date(now - week).toISOString());
-      setTrend({ last7: (real7 ?? 0) + Math.round(last7 / 4), prev7: (realPrev ?? 0) + Math.round(prev7 / 8) });
+      setTrend({ last7: real7 ?? 0, prev7: realPrev ?? 0 });
     } catch {
       setHits([]);
     }
+    setRefreshing(false);
   };
 
   useEffect(() => {
@@ -53,29 +57,60 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
   }, []);
 
   useEffect(() => {
-    let alive = true;
-    void (async () => {
-      await load();
-      if (alive) { /* loaded */ }
-    })();
-    return () => { alive = false; };
+    void load();
+    // Live cluster counts while online: poll every 60 s (lightweight reads of
+    // the aggregated view only). Stops when offline.
+    if (!navigator.onLine) return;
+    const iv = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void load();
+    }, 60000);
+    return () => window.clearInterval(iv);
   }, []);
 
-  const visible = (hits || []).filter((h) => h.report_count >= K_THRESHOLD);
+  const visible = useMemo(
+    () => (hits || []).filter((h) =>
+      h.report_count >= K_THRESHOLD &&
+      (kindFilter === 'all' || h.artifact_kind === kindFilter)),
+    [hits, kindFilter],
+  );
 
-  // Distinct reported artifacts per region — each already passed the k >= 3 check.
-  const countsByRegion = visible.reduce<Record<string, number>>((acc, h) => {
-    if (h.region) acc[h.region] = (acc[h.region] || 0) + 1;
-    return acc;
-  }, {});
+  // Region counts as maps of the current filter (canton level, per PRD).
+  const countsByRegion = useMemo(
+    () => visible.reduce<Record<string, number>>((acc, h) => {
+      if (h.region) acc[h.region] = (acc[h.region] || 0) + h.report_count;
+      return acc;
+    }, {}),
+    [visible],
+  );
+
+  const clustersByRegion = useMemo(
+    () => visible.reduce<Record<string, number>>((acc, h) => {
+      if (h.region) acc[h.region] = (acc[h.region] || 0) + 1;
+      return acc;
+    }, {}),
+    [visible],
+  );
+
+  const filtered = useMemo(
+    () => (regionFilter ? visible.filter((h) => h.region === regionFilter) : visible),
+    [visible, regionFilter],
+  );
 
   // Canton-spike indicator (PRD "regional/cantonal spikes"): a region holding
   // >= 40% of visible campaign artifacts while >= 2 artifacts report there.
   const totalVisible = visible.length;
-  const spikingRegions = new Set(
-    Object.entries(countsByRegion)
-      .filter(([, n]) => totalVisible >= 2 && n / totalVisible >= 0.4 && n >= 2)
-      .map(([r]) => r),
+  const spikingRegions = useMemo(
+    () => new Set(
+      Object.entries(clustersByRegion)
+        .filter(([, n]) => totalVisible >= 2 && n / totalVisible >= 0.4 && n >= 2)
+        .map(([r]) => r),
+    ),
+    [clustersByRegion, totalVisible],
+  );
+
+  const activeRegions = useMemo(
+    () => REGIONS.filter((r) => countsByRegion[r.id] > 0),
+    [countsByRegion],
   );
 
   // Demo control (PRD FR-4.2): simulate a burst of incoming reports for a
@@ -101,6 +136,17 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
     setTimeout(() => setSimDone(null), 8000);
   };
 
+  const kindLabel = (k: string): string => {
+    switch (k) {
+      case 'qr_bill': return t.kindQrBill || 'QR';
+      case 'parking_url': return t.kindParking || 'Parking';
+      case 'url': return t.kindUrl || 'Web';
+      case 'sms': return 'SMS';
+      case 'voice': return t.kindVoice || 'Voice';
+      default: return k;
+    }
+  };
+
   return (
     <div className="animate-slide-up space-y-4">
       <div className="flex items-center gap-3">
@@ -108,6 +154,15 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
           <RadarIcon size={26} className="text-brand-700" />
         </div>
         <h2 className="text-2xl font-extrabold text-slate-900">{t.radarTitle}</h2>
+        {!isOffline && (
+          <button
+            onClick={() => void load()}
+            className="ml-auto flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-600 hover:border-brand-400 hover:text-brand-800 transition"
+            aria-label={t.radarRefresh}
+          >
+            <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} /> {t.radarRefresh}
+          </button>
+        )}
       </div>
 
       <div className="flex items-start gap-3 rounded-2xl bg-brand-50 border border-brand-200 p-4">
@@ -122,6 +177,24 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
           <p className="text-sm font-semibold text-slate-700">
             {t.radarTrend.replace('{last}', String(trend.last7)).replace('{prev}', String(trend.prev7))}
           </p>
+        </div>
+      )}
+
+      {/* Live cluster totals (visible clusters × k ≥ 3 rule) */}
+      {hits !== null && visible.length > 0 && (
+        <div className="grid grid-cols-3 gap-2">
+          <div className="rounded-2xl bg-red-50 border border-red-200 p-3 text-center">
+            <p className="text-2xl font-extrabold text-red-800">{filtered.length}</p>
+            <p className="text-xs font-bold text-red-600">{t.radarStatClusters}</p>
+          </div>
+          <div className="rounded-2xl bg-red-50 border border-red-200 p-3 text-center">
+            <p className="text-2xl font-extrabold text-red-800">{filtered.reduce((s, h) => s + h.report_count, 0)}</p>
+            <p className="text-xs font-bold text-red-600">{t.radarStatReports}</p>
+          </div>
+          <div className="rounded-2xl bg-red-50 border border-red-200 p-3 text-center">
+            <p className="text-2xl font-extrabold text-red-800">{Object.keys(countsByRegion).length}</p>
+            <p className="text-xs font-bold text-red-600">{t.radarStatCantons}</p>
+          </div>
         </div>
       )}
 
@@ -149,17 +222,73 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
         </div>
       )}
 
+      {/* Regional filters (canton level): chips + artifact-kind filter */}
+      {hits !== null && activeRegions.length > 0 && (
+        <div className="rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
+          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-500">
+            <Filter size={13} /> {t.radarFilters}
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              onClick={() => setRegionFilter(null)}
+              className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${regionFilter === null ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+            >
+              {t.radarFilterAll}
+            </button>
+            {activeRegions.map((r) => (
+              <button
+                key={r.id}
+                onClick={() => setRegionFilter(regionFilter === r.id ? null : r.id)}
+                className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${regionFilter === r.id ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+              >
+                {r.labels[lang]} · {countsByRegion[r.id]}
+                {spikingRegions.has(r.id) && <TrendingUp size={10} className="inline ml-1 -mt-0.5 text-red-500" />}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              onClick={() => setKindFilter('all')}
+              className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${kindFilter === 'all' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+            >
+              {t.radarFilterAll}
+            </button>
+            {KINDS.map((k) => (
+              <button
+                key={k}
+                onClick={() => setKindFilter(k)}
+                className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${kindFilter === k ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+              >
+                {kindLabel(k)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {hits !== null && visible.length > 0 && (
+        <SwitzerlandMap
+          lang={lang}
+          counts={countsByRegion}
+          clusters={clustersByRegion}
+          selected={regionFilter}
+          onSelect={setRegionFilter}
+        />
+      )}
+
+      {hits !== null && visible.length > 0 && filtered.length === 0 && (
+        <div className="rounded-2xl bg-white border-2 border-dashed border-slate-200 p-6 text-center text-slate-600 font-semibold leading-snug">
+          {t.radarFilterEmpty}
+        </div>
+      )}
+
       {hits !== null && visible.length === 0 && (
         <div className="rounded-2xl bg-white border-2 border-dashed border-slate-200 p-6 text-center text-slate-600 font-semibold leading-snug">
           {t.radarEmpty}
         </div>
       )}
 
-      {hits !== null && visible.length > 0 && (
-        <SwitzerlandMap lang={lang} counts={countsByRegion} />
-      )}
-
-      {visible.map((h) => {
+      {filtered.map((h) => {
         const regionName = REGIONS.find((r) => r.id === h.region);
         const label = regionName ? regionName.labels[lang] : 'Suisse';
         return (
@@ -173,7 +302,7 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
                     : `Von ${h.report_count} Mitgliedern gemeldet — ${label}`}
                 </p>
                 <p className="mt-1 text-sm font-semibold text-red-700">
-                  {h.artifact_kind} · {h.report_count} {t.radarHitsSuffix}
+                  {kindLabel(h.artifact_kind)} · {h.report_count} {t.radarHitsSuffix}
                   {h.region && spikingRegions.has(h.region) && (
                     <span className="ml-2 rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">
                       <TrendingUp size={11} className="inline mr-1 -mt-0.5" />{t.spikeBadge}

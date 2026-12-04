@@ -9,6 +9,8 @@ export interface OutboxReport {
   region: string | null;
   risk: string | null;
   extractedText?: string | null;
+  lat?: number | null;
+  lon?: number | null;
   createdAt: string;
 }
 
