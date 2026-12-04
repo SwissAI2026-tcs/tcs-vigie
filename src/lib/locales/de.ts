@@ -95,10 +95,15 @@ export const de: Dict = {
   aiSection: 'KI-Analyse (online)',
   aiOfflineNote: 'KI offline — nur lokale Analyse.',
   aiExplanationFallback: 'Momentan kein KI-Kommentar — die Punkte oben fassen die lokale Analyse zusammen.',
+  gpsNote: 'Standort wird nur für den Vergleich der Parkierzone verwendet — nie gespeichert.',
+  spikeBadge: 'Häufung von Meldungen',
   tryDemo: 'Beispiel testen',
   demoBill: 'Manipulierte QR-Rechnung',
   demoParking: 'Verdächtiger Park-QR',
   reason_short: {
+    'modified_after_creation': 'PDF-Dokument nach der Erstellung verändert',
+    'suspicious_producer': 'PDF mit ungewöhnlichem Online-Tool erstellt',
+
     iban_bad: 'Die mathematische IBAN-Prüfung schlägt fehl — dieses Konto existiert so wahrscheinlich nicht.',
     qrr_bad: 'Die QR-Zahlungsreferenz ist ungültig (Prüfziffer falsch).',
     qrr_missing: 'Eine QR-IBAN verlangt eine 27-stellige Referenz — sie fehlt oder ist fehlerhaft.',

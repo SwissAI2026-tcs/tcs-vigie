@@ -27,7 +27,7 @@ export interface RiskResult {
 }
 
 const STRONG_FLAGS = new Set(['iban_bad', 'qrr_bad', 'qrr_missing', 'iban_foreign', 'brand_lookalike', 'domain_unknown', 'url_invalid', 'mismatch_context_no', 'creditor_iban_mismatch', 'homoglyph', 'domain_similarity', 'text_urgency', 'text_payment_pressure', 'prompt_injection']);
-const MEDIUM_FLAGS = new Set(['amount_high', 'currency_bad', 'qrr_format', 'no_https', 'shortener', 'odd_port', 'payee_missing', 'creditor_foreign', 'iban_format', 'ai_urgency', 'ai_payment_request', 'ai_generic', 'radar_k3', 'iid_unknown', 'amount_outlier', 'qrr_country_mismatch', 'entropy_high', 'zone_mismatch', 'provider_alert', 'hidden_chars', 'sender_domain_mismatch']);
+const MEDIUM_FLAGS = new Set(['modified_after_creation', 'suspicious_producer', 'amount_high', 'currency_bad', 'qrr_format', 'no_https', 'shortener', 'odd_port', 'payee_missing', 'creditor_foreign', 'iban_format', 'ai_urgency', 'ai_payment_request', 'ai_generic', 'radar_k3', 'iid_unknown', 'amount_outlier', 'qrr_country_mismatch', 'entropy_high', 'zone_mismatch', 'provider_alert', 'hidden_chars', 'sender_domain_mismatch']);
 
 export function assessRisk(input: AnalyzeInput): RiskResult {
   const reasons: RiskReason[] = [];

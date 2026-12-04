@@ -142,3 +142,25 @@ export async function draftCampaignSummary(facts: string, lang: Lang): Promise<s
     return null;
   }
 }
+
+// FR-2: resolve a shortened link server-side (the device never fetches the
+// destination). Returns the final domain, or null when unavailable/offline.
+export async function resolveShortLink(url: string): Promise<{ finalDomain: string; finalUrl: string } | null> {
+  if (!navigator.onLine) return null;
+  try {
+    const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/vigie-resolve`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ url }),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (data?.blocked || typeof data?.finalDomain !== 'string') return null;
+    return { finalDomain: data.finalDomain, finalUrl: typeof data.finalUrl === 'string' ? data.finalUrl : url };
+  } catch {
+    return null;
+  }
+}

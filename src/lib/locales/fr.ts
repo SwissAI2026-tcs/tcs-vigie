@@ -95,10 +95,15 @@ export const fr: Dict = {
   aiSection: 'Analyse IA (en ligne)',
   aiOfflineNote: 'IA hors ligne — analyse locale uniquement.',
   aiExplanationFallback: 'Pas de commentaire IA pour le moment — les points ci-dessus résument l\u2019analyse locale.',
+  gpsNote: 'Position utilisée uniquement pour comparer la zone de stationnement — jamais enregistrée.',
+  spikeBadge: 'Pic de signalements',
   tryDemo: 'Essayer un exemple',
   demoBill: 'Facture QR manipulée',
   demoParking: 'QR de parking suspect',
   reason_short: {
+    'modified_after_creation': 'Document PDF modifié après sa création',
+    'suspicious_producer': 'PDF généré par un outil en ligne inhabituel',
+
     iban_bad: 'La vérification mathématique de l\u2019IBAN échoue — le compte n\u2019existe probablement pas sous cette forme.',
     qrr_bad: 'La référence de paiement QR est invalide (chiffre de contrôle incorrect).',
     qrr_missing: 'Un QR-IBAN exige une référence de 27 chiffres — elle est absente ou mal formée.',

@@ -95,10 +95,15 @@ export const rm: Dict = {
   aiSection: 'Analisa cun IA (online)',
   aiOfflineNote: 'IA senza connexiun — be analisa locala.',
   aiExplanationFallback: 'Betg anc commentari d’IA — ils puncts survart resuman l’analisa locala.',
+  gpsNote: 'Posiziun duvrada mo per cumpareglier la zona da parkar — mai arcunada.',
+  spikeBadge: 'Pic da rapportaziuns',
   tryDemo: 'Provar in exempel',
   demoBill: 'Factura QR manipulada',
   demoParking: 'QR da parkar suspect',
   reason_short: {
+    'modified_after_creation': 'Document PDF midà suenter sia creaziun',
+    'suspicious_producer': 'PDF creà cun ina utensila online nunusada',
+
     iban_bad: 'La controlla matematica da l\u2019IBAN na funcziuna betg — quest conto existsa probablamain betg en questa furma.',
     qrr_bad: 'La referenza da pajament QR n\u2019è betg valida ( cifra da controllu fallada).',
     qrr_missing: 'In QR-IBAN pretenda ina referenza da 27 cifras — ella manca u è fallada.',

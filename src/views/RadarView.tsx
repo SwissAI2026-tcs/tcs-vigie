@@ -69,6 +69,15 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
     return acc;
   }, {});
 
+  // Canton-spike indicator (PRD "regional/cantonal spikes"): a region holding
+  // >= 40% of visible campaign artifacts while >= 2 artifacts report there.
+  const totalVisible = visible.length;
+  const spikingRegions = new Set(
+    Object.entries(countsByRegion)
+      .filter(([, n]) => totalVisible >= 2 && n / totalVisible >= 0.4 && n >= 2)
+      .map(([r]) => r),
+  );
+
   // Demo control (PRD FR-4.2): simulate a burst of incoming reports for a
   // synthetic campaign that is just below the k >= 3 threshold, crossing it live.
   const simulateWave = async () => {
@@ -165,6 +174,11 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
                 </p>
                 <p className="mt-1 text-sm font-semibold text-red-700">
                   {h.artifact_kind} · {h.report_count} {t.radarHitsSuffix}
+                  {h.region && spikingRegions.has(h.region) && (
+                    <span className="ml-2 rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">
+                      <TrendingUp size={11} className="inline mr-1 -mt-0.5" />{t.spikeBadge}
+                    </span>
+                  )}
                 </p>
               </div>
             </div>

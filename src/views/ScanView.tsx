@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
-  Camera, ImagePlus, ClipboardPaste, FileText, Send, Loader2, Sparkles, Mic, Megaphone, Square, WifiOff,
+  Camera, ImagePlus, ClipboardPaste, FileText, Send, Loader2, Sparkles, Mic, Megaphone, Square, WifiOff, Navigation,
 } from 'lucide-react';
 import { dict, type Lang } from '../lib/i18n';
 import { decodePayload, decodeImageFile } from '../lib/decode';
@@ -12,7 +12,7 @@ import { buildRadarArtifact, hashArtifact, REGIONS } from '../lib/privacy';
 import { fetchRadarHits, submitReport, fetchActiveProviderAlerts, matchProviderAlerts, recordScanEvent } from '../lib/radar';
 import type { ProviderAlert } from '../lib/radar';
 import { runForensics } from '../engine/forensicAnalyzer';
-import { runAiAnalysis, analyzeImage, transcribeAudio, speakWithCloud } from '../lib/ai';
+import { runAiAnalysis, analyzeImage, transcribeAudio, speakWithCloud, resolveShortLink } from '../lib/ai';
 import type { AiAnalysis } from '../lib/ai';
 import { speak, stopSpeech } from '../lib/voice';
 import { demoPayload } from '../lib/demo';
@@ -37,6 +37,7 @@ interface Analysis {
   expecting: boolean | null;
   providerAlerts: ProviderAlert[];
   forensicDetails: string[];
+  pdfTamper: 'modified_after_creation' | 'suspicious_producer' | null;
 }
 
 // Removes debtor / personal references / named entities before any cloud call (FADP Art. 5/6).
@@ -107,7 +108,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
     return () => window.removeEventListener('online', on);
   }, []);
 
-  const runAnalysis = useCallback(async (payload: DecodedPayload, extractedText: string | null = null) => {
+  const runAnalysis = useCallback(async (payload: DecodedPayload, extractedText: string | null = null, pdfTamper: Analysis['pdfTamper'] = null) => {
     setBusy('local');
     setError(null);
     stopSpeech();
@@ -117,7 +118,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
     // FR-1.4: coarse GPS check for parking QRs — optional, silently skipped
     // if the user denies location or it takes too long.
     let gps: { lat: number; lon: number } | null = null;
-    if (payload.kind === 'parking_url' && 'geolocation' in navigator) {
+    if (payload.kind === 'parking_url' && 'geolocation' in navigator && navigator.geolocation) {
       gps = await new Promise((resolve) => {
         const timer = setTimeout(() => resolve(null), 5000);
         navigator.geolocation.getCurrentPosition(
@@ -126,6 +127,15 @@ export default function ScanView({ lang }: { lang: Lang }) {
           { timeout: 4500, maximumAge: 300000 },
         );
       });
+    }
+
+    // FR-2: resolve shorteners server-side and judge the destination domain.
+    if (!offlineRef.current && payload.url?.isShortener) {
+      const resolved = await resolveShortLink(payload.url.url.startsWith('http') ? payload.url.url : `http://${payload.url.url}`);
+      if (resolved) {
+        payload.url = { ...payload.url, rootDomain: resolved.finalDomain };
+        payload.raw = `${payload.raw} -> ${resolved.finalUrl}`;
+      }
     }
 
     const forensics = runForensics({
@@ -168,6 +178,8 @@ export default function ScanView({ lang }: { lang: Lang }) {
     }
     extractedRef.current = extractedText;
 
+    if (pdfTamper) forensics.flags.push({ id: pdfTamper, severity: 'medium' });
+
     const riskInput = {
       kind: payload.kind,
       qrBill: payload.qrBill,
@@ -191,6 +203,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
       expecting: null,
       providerAlerts: matchedAlerts,
       forensicDetails: forensics.flags.map((f) => (f.detail ? `${f.id}:${f.detail}` : f.id)),
+      pdfTamper,
     });
     setStage('context');
     setReportState('idle');
@@ -331,7 +344,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
       return;
     }
     if (outcome.payload) {
-      void runAnalysis(outcome.payload, outcome.text);
+      void runAnalysis(outcome.payload, outcome.text, outcome.tamper);
       return;
     }
     // Image-only (scanned) PDF: read page 1 with the vision model when online,
@@ -619,6 +632,11 @@ export default function ScanView({ lang }: { lang: Lang }) {
           <div className="animate-slide-up space-y-6">
             <div className="rounded-3xl bg-white border-2 border-slate-200 p-6 text-center">
               <h2 className="text-2xl font-extrabold leading-snug text-slate-900">{t.contextQuestion}</h2>
+              {analysis.payload.kind === 'parking_url' && (
+                <p className="mt-3 text-xs font-semibold text-slate-500 flex items-center justify-center gap-1.5">
+                  <Navigation size={12} /> {t.gpsNote}
+                </p>
+              )}
               <div className="mt-6 grid gap-3">
                 <button onClick={() => handleContext(true)} className="rounded-2xl bg-emerald-600 text-white font-bold text-xl py-5 hover:bg-emerald-700 active:scale-[0.98] transition">{t.yes}</button>
                 <button onClick={() => handleContext(false)} className="rounded-2xl bg-red-600 text-white font-bold text-xl py-5 hover:bg-red-700 active:scale-[0.98] transition">{t.no}</button>

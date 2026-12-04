@@ -95,10 +95,15 @@ export const es: Dict = {
   aiSection: 'Análisis con IA (en línea)',
   aiOfflineNote: 'IA sin conexión — solo análisis local.',
   aiExplanationFallback: 'Sin comentario de IA por ahora — los puntos anteriores resumen el análisis local.',
+  gpsNote: 'Ubicación usada solo para comparar la zona de aparcamiento — nunca se guarda.',
+  spikeBadge: 'Pico de denuncias',
   tryDemo: 'Probar un ejemplo',
   demoBill: 'Factura QR manipulada',
   demoParking: 'QR de aparcamiento sospechoso',
   reason_short: {
+    'modified_after_creation': 'Documento PDF modificado después de su creación',
+    'suspicious_producer': 'PDF generado con una herramienta online inusual',
+
     iban_bad: 'La verificación matemática del IBAN falla — esta cuenta probablemente no existe.',
     qrr_bad: 'La referencia de pago QR no es válida (dígito de control incorrecto).',
     qrr_missing: 'Un QR-IBAN exige una referencia de 27 dígitos — falta o está mal formada.',

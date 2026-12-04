@@ -11,6 +11,8 @@ export interface PdfExtractResult {
   /** Base64 JPEG of the first page — set when the PDF is image-only. */
   pageImageBase64: string | null;
   error: 'unreadable' | null;
+  /** Set when document properties suggest post-creation editing (PRD FR: PDF integrity). */
+  tamper: 'modified_after_creation' | 'suspicious_producer' | null;
 }
 
 // anydoc renders PDFs as flowing Markdown, which collapses the strict 31-line
@@ -70,6 +72,45 @@ export async function warmPdfAssets(): Promise<void> {
   } catch { /* cache warming is best-effort */ }
 }
 
+// PDF integrity heuristics (PRD "PDF & QR-Bill Integrity"): compare creation
+// vs. modification timestamps and inspect the producer metadata. Best effort —
+// many real bills have no metadata at all, which is not suspicious.
+export async function inspectPdfMetadata(file: File): Promise<PdfExtractResult['tamper']> {
+  try {
+    const pdfjs = await import('pdfjs-dist');
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
+    const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+    const meta = await doc.getMetadata();
+    doc.destroy();
+    const info = (meta.info || {}) as { CreationDate?: string; ModDate?: string; Producer?: string; Creator?: string };
+    const created = info.CreationDate ? new Date(parsePdfDate(info.CreationDate)) : null;
+    const modified = info.ModDate ? new Date(parsePdfDate(info.ModDate)) : null;
+    if (created && modified && !isNaN(created.getTime()) && !isNaN(modified.getTime())) {
+      // > 2 minutes of drift between creation and modification = edited afterwards.
+      if (modified.getTime() - created.getTime() > 2 * 60 * 1000) {
+        return 'modified_after_creation';
+      }
+    }
+    const producer = `${info.Producer || ''} ${info.Creator || ''}`.toLowerCase();
+    const legit = /(scanner|printer|acrobat|word|excel|in Design|inDesign|spc|qr|six|invoice|facture|camt)/i;
+    const online = /(online|web|free-pdf|sejda|ilovepdf|pdf24|smallpdf|soda|gost|itext|libreoffice)/i;
+    if (producer && online.test(producer) && !legit.test(producer)) {
+      return 'suspicious_producer';
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+// PDF dates look like "D:20261204120000+01'00'".
+function parsePdfDate(d: string): string {
+  const m = d.match(/D:(\d{4})(\d{2})?(\d{2})?(\d{2})?(\d{2})?(\d{2})?/);
+  if (!m) return '';
+  const [, y, mo, dd, h, mi, ss] = m;
+  return `${y}-${mo || '01'}-${dd || '01'}T${h || '00'}:${mi || '00'}:${ss || '00'}`;
+}
+
 // Rasterize page 1 to a JPEG data URL via pdf.js for the vision-model fallback.
 async function renderFirstPage(file: File): Promise<string | null> {
   try {
@@ -93,28 +134,32 @@ async function renderFirstPage(file: File): Promise<string | null> {
 }
 
 export async function extractPdf(file: File): Promise<PdfExtractResult> {
+  // Tamper check runs in parallel with extraction and covers every outcome.
+  const tamperP = inspectPdfMetadata(file);
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
     const { default: init, toMarkdownBytes } = await import('@firecrawl/anydoc-wasm');
     await init();
     const markdown = toMarkdownBytes(bytes, 'pdf').trim();
+    const tamper = await tamperP;
     if (!markdown) {
-      return { payload: null, text: null, pageImageBase64: await renderFirstPage(file), error: null };
+      return { payload: null, text: null, pageImageBase64: await renderFirstPage(file), error: null, tamper };
     }
 
     const payload = decodePayload(markdown) || (() => {
       const rebuilt = rebuildSpcPayload(markdown);
       return rebuilt ? decodePayload(rebuilt) : null;
     })();
-    if (payload) return { payload, text: markdown, pageImageBase64: null, error: null };
-    return { payload: null, text: markdown, pageImageBase64: null, error: null };
+    if (payload) return { payload, text: markdown, pageImageBase64: null, error: null, tamper };
+    return { payload: null, text: markdown, pageImageBase64: null, error: null, tamper };
   } catch (e) {
     const code = (e as { code?: string })?.code;
+    const tamper = await tamperP;
     if (code === 'needsOcr') {
       // Scanned pages: render page 1 and let the caller route it to the
       // vision model (online) — same path as a screenshot upload.
-      return { payload: null, text: null, pageImageBase64: await renderFirstPage(file), error: null };
+      return { payload: null, text: null, pageImageBase64: await renderFirstPage(file), error: null, tamper };
     }
-    return { payload: null, text: null, pageImageBase64: null, error: 'unreadable' };
+    return { payload: null, text: null, pageImageBase64: null, error: 'unreadable', tamper };
   }
 }

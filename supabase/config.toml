@@ -11,3 +11,7 @@ entrypoint = "./functions/vigie-voice/index.ts"
 [functions.vigie-transcribe]
 verify_jwt = false
 entrypoint = "./functions/vigie-transcribe/index.ts"
+
+[functions.vigie-resolve]
+verify_jwt = false
+entrypoint = "./functions/vigie-resolve/index.ts"
