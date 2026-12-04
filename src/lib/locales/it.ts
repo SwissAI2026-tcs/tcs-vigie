@@ -211,6 +211,8 @@ export const it: Dict = {
   adminNotAuthorized: 'Accesso negato: questo indirizzo non è autorizzato.',
   adminReports: 'Segnalazioni recenti',
   adminTotal: 'Totale segnalazioni',
+  adminScanTotal: 'QR-code / messaggi analizzati',
+  adminScanFlagged: 'Analisi segnalate ad alto rischio',
   adminDelete: 'Elimina',
   adminDeleted: 'Segnalazione eliminata.',
   adminEmpty: 'Nessuna segnalazione al momento.',

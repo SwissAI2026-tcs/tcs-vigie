@@ -211,6 +211,8 @@ export const rm: Dict = {
   adminNotAuthorized: 'Access refusà: questa adressa n’è betg autorisada.',
   adminReports: 'Rapports actuals',
   adminTotal: 'Rapports en total',
+  adminScanTotal: 'Codes QR / messadis analisads',
+  adminScanFlagged: 'Analisas signalads ristg aut',
   adminDelete: 'Stizzar',
   adminDeleted: 'Rapport stizzà.',
   adminEmpty: 'Anc nagins rapports.',

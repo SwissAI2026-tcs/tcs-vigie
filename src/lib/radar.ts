@@ -104,3 +104,14 @@ export async function submitReport(input: {
     return { ok: false, error: e instanceof Error ? e.message : 'unknown' };
   }
 }
+
+// Anonymous scan telemetry (admin summary stats): one row per completed
+// analysis, online only, no identifier of any kind. Fire-and-forget.
+export async function recordScanEvent(kind: ArtifactKind, risk: string): Promise<void> {
+  try {
+    const { supabase } = await import('./supabase');
+    await supabase.from('scan_events').insert({ artifact_kind: kind, risk });
+  } catch {
+    // Telemetry must never break or delay the scan flow.
+  }
+}

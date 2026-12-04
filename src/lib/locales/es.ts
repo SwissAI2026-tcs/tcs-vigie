@@ -211,6 +211,8 @@ export const es: Dict = {
   adminNotAuthorized: 'Acceso denegado: esta dirección no está autorizada.',
   adminReports: 'Denuncias recientes',
   adminTotal: 'Total de denuncias',
+  adminScanTotal: 'Códigos QR / mensajes analizados',
+  adminScanFlagged: 'Análisis marcados de alto riesgo',
   adminDelete: 'Eliminar',
   adminDeleted: 'Denuncia eliminada.',
   adminEmpty: 'Aún no hay denuncias.',

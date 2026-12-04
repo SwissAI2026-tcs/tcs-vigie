@@ -106,6 +106,8 @@ export interface Dict {
   adminNotAuthorized: string;
   adminReports: string;
   adminTotal: string;
+  adminScanTotal: string;
+  adminScanFlagged: string;
   adminDelete: string;
   adminDeleted: string;
   adminEmpty: string;

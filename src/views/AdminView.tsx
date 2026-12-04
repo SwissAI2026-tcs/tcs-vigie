@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import {
   ShieldAlert, LogOut, Trash2, Loader2, Mail, Lock, RefreshCw, BarChart3,
   Inbox, Database, Megaphone, CheckCircle2, Eye, XCircle, Sparkles, Waves, Search, Plus,
-  Layers, Send, ThumbsUp,
+  Layers, Send, ThumbsUp, ScanLine,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { dict, type Lang } from '../lib/i18n';
@@ -77,6 +77,8 @@ export default function AdminView() {
   const [rows, setRows] = useState<ReportRow[] | null>(null);
   const [total, setTotal] = useState<number | null>(null);
   const [last24h, setLast24h] = useState<number | null>(null);
+  const [scanTotal, setScanTotal] = useState<number | null>(null);
+  const [scanFlagged, setScanFlagged] = useState<number | null>(null);
   const [filterKind, setFilterKind] = useState<string>('all');
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [filterRegion, setFilterRegion] = useState<string>('all');
@@ -124,6 +126,16 @@ export default function AdminView() {
     if (!day.error) setLast24h(day.count ?? 0);
   };
 
+  // Summary statistics: total scans recorded, and scans that came back HIGH.
+  const loadStats = async () => {
+    const [scans, flagged] = await Promise.all([
+      supabase.from('scan_events').select('id', { count: 'exact', head: true }),
+      supabase.from('scan_events').select('id', { count: 'exact', head: true }).eq('risk', 'high'),
+    ]);
+    if (!scans.error) setScanTotal(scans.count ?? 0);
+    if (!flagged.error) setScanFlagged(flagged.count ?? 0);
+  };
+
   const loadCampaigns = async () => {
     setClusters(null);
     const [rep, sum] = await Promise.all([
@@ -160,6 +172,7 @@ export default function AdminView() {
       void loadRows();
       void loadCampaigns();
       void loadProviderAlerts();
+      void loadStats();
     }
   }, [session]);
 
@@ -435,6 +448,14 @@ export default function AdminView() {
         {tab === 'alerts' && (
           <>
             <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                <p className="text-xs font-bold uppercase tracking-wide text-slate-400 flex items-center gap-1.5"><ScanLine size={13} /> {t.adminScanTotal}</p>
+                <p className="mt-1 text-4xl font-extrabold text-sky-400">{scanTotal ?? '—'}</p>
+              </div>
+              <div className="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                <p className="text-xs font-bold uppercase tracking-wide text-slate-400 flex items-center gap-1.5"><ShieldAlert size={13} /> {t.adminScanFlagged}</p>
+                <p className="mt-1 text-4xl font-extrabold text-red-400">{scanFlagged ?? '—'}</p>
+              </div>
               <div className="rounded-2xl bg-slate-900 border border-slate-800 p-5">
                 <p className="text-xs font-bold uppercase tracking-wide text-slate-400 flex items-center gap-1.5"><BarChart3 size={13} /> {t.adminTotal}</p>
                 <p className="mt-1 text-4xl font-extrabold text-brand-400">{total ?? '—'}</p>

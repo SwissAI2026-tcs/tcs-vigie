@@ -211,6 +211,8 @@ export const de: Dict = {
   adminNotAuthorized: 'Zugang verweigert: Diese Adresse ist nicht berechtigt.',
   adminReports: 'Aktuelle Meldungen',
   adminTotal: 'Meldungen total',
+  adminScanTotal: 'Analysierte QR-Codes / Nachrichten',
+  adminScanFlagged: 'Analysen mit hohem Risiko',
   adminDelete: 'Löschen',
   adminDeleted: 'Meldung gelöscht.',
   adminEmpty: 'Noch keine Meldungen.',

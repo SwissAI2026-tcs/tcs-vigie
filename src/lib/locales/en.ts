@@ -211,6 +211,8 @@ export const en: Dict = {
   adminNotAuthorized: 'Access denied: this address is not authorized.',
   adminReports: 'Recent reports',
   adminTotal: 'Total reports',
+  adminScanTotal: 'QR codes / messages scanned',
+  adminScanFlagged: 'Scans flagged high risk',
   adminDelete: 'Delete',
   adminDeleted: 'Report deleted.',
   adminEmpty: 'No reports yet.',

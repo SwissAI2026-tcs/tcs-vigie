@@ -9,7 +9,7 @@ import type { DecodedPayload } from '../lib/decode';
 import { assessRisk } from '../lib/risk';
 import type { RiskResult } from '../lib/risk';
 import { buildRadarArtifact, hashArtifact, REGIONS } from '../lib/privacy';
-import { fetchRadarHits, submitReport, fetchActiveProviderAlerts, matchProviderAlerts } from '../lib/radar';
+import { fetchRadarHits, submitReport, fetchActiveProviderAlerts, matchProviderAlerts, recordScanEvent } from '../lib/radar';
 import type { ProviderAlert } from '../lib/radar';
 import { runForensics } from '../engine/forensicAnalyzer';
 import { runAiAnalysis, analyzeImage, transcribeAudio, speakWithCloud } from '../lib/ai';
@@ -176,6 +176,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
     });
     setStage('context');
     setReportState('idle');
+    if (!offlineRef.current) void recordScanEvent(payload.kind, assessRisk(riskInput).tier);
   }, [lang]);
 
   const handleContext = (answer: boolean | null) => {
