@@ -1,0 +1,13 @@
+{
+  "projectId": "73438526",
+  "functions": {
+    "vigie-ai": {
+      "hasChanged": false,
+      "hash": "824b824a173374cac71b4f9bf4d7ffc04c289b6b8a459bc97bc4f0c67fc68e49"
+    },
+    "vigie-voice": {
+      "hasChanged": false,
+      "hash": "d4fd3416d123cd444833796e3f69d9cac0a3e61e07d81a117d0ec4bd002107e7"
+    }
+  }
+}

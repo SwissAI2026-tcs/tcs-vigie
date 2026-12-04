@@ -1,0 +1,387 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import {
+  Camera, ImagePlus, ClipboardPaste, Send, Loader2, Sparkles,
+} from 'lucide-react';
+import { dict, type Lang } from '../lib/i18n';
+import { decodePayload, decodeImageFile } from '../lib/decode';
+import type { DecodedPayload } from '../lib/decode';
+import { assessRisk } from '../lib/risk';
+import type { RiskResult } from '../lib/risk';
+import { buildRadarArtifact, hashArtifact, REGIONS } from '../lib/privacy';
+import { fetchRadarHits, submitReport } from '../lib/radar';
+import { runAiAnalysis, speakWithCloud } from '../lib/ai';
+import type { AiAnalysis } from '../lib/ai';
+import { speak, stopSpeech } from '../lib/voice';
+import { demoPayload } from '../lib/demo';
+import CameraScanner from '../components/CameraScanner';
+import ResultCard from '../components/ResultCard';
+
+type Stage = 'input' | 'context' | 'result';
+
+interface Analysis {
+  payload: DecodedPayload;
+  risk: RiskResult;
+  ai: AiAnalysis | null;
+  radarHits: number;
+  artifactHash: string | null;
+  expecting: boolean | null;
+}
+
+// Removes debtor / personal references / named entities before any cloud call (FADP Art. 5/6).
+function stripPii(text: string): string {
+  return text
+    .split(/\r?\n/)
+    .filter((l) => !/^\/? (ADR|ULT|ULTSTR|ULTPST|ULTCTRY|UDR|UDRSTR|UDRPST|UDRCTRY)\b/i.test(l))
+    .join('\n')
+    .replace(/\/[A-Z]{2}\d{19}/g, '/IBAN-REDACTED')
+    .replace(/\b[0-9]{6,27}\b/g, '[REF]')
+    .replace(/(MDT|S1|S2|S3|S4|S5|S6|S7|S8|S9|S10|S11)[.\/][^\n\r]*/g, '[BILLING-INFO]');
+}
+
+export default function ScanView({ lang }: { lang: Lang }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const t = dict[lang];
+  const [stage, setStage] = useState<Stage>('input');
+  const [cameraOn, setCameraOn] = useState(false);
+  const [pasteMode, setPasteMode] = useState(false);
+  const [pasteText, setPasteText] = useState('');
+  const [busy, setBusy] = useState<null | 'local' | 'cloud'>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [analysis, setAnalysis] = useState<Analysis | null>(null);
+  const [reportState, setReportState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
+  const [region, setRegion] = useState<string>(REGIONS[0].id);
+  const [speaking, setSpeaking] = useState(false);
+  const expectingRef = useRef<boolean | null>(null);
+
+  const offlineRef = useRef(!navigator.onLine);
+  offlineRef.current = !navigator.onLine;
+
+  const runAnalysis = useCallback(async (payload: DecodedPayload) => {
+    setBusy('local');
+    setError(null);
+    stopSpeech();
+    setSpeaking(false);
+    await new Promise((r) => setTimeout(r, 150));
+
+    const base = assessRisk({ kind: payload.kind, qrBill: payload.qrBill, url: payload.url, expectingPayment: null });
+    const artifact = buildRadarArtifact({
+      kind: payload.kind,
+      iban: payload.qrBill?.fields.iban,
+      creditorName: payload.qrBill?.fields.creditorName,
+      rootDomain: payload.url?.rootDomain,
+      url: payload.url?.url,
+    });
+    const hash = await hashArtifact(artifact);
+    const hits = await fetchRadarHits([hash]);
+
+    let ai: AiAnalysis | null = null;
+    if (!offlineRef.current && payload.kind !== 'qr_bill') {
+      setBusy('cloud');
+      const outcome = await runAiAnalysis(payload.raw, lang, stripPii(payload.raw));
+      if (outcome.analysis) ai = outcome.analysis;
+    }
+
+    setBusy(null);
+    expectingRef.current = null;
+    setAnalysis({
+      payload,
+      risk: assessRisk({ kind: payload.kind, qrBill: payload.qrBill, url: payload.url, aiFlags: ai?.flags || [], expectingPayment: null, radarHits: hits.find((h) => h.artifact_hash === hash)?.report_count || 0 }),
+      ai,
+      radarHits: hits.find((h) => h.artifact_hash === hash)?.report_count || 0,
+      artifactHash: hash,
+      expecting: null,
+    });
+    setStage('context');
+    setReportState('idle');
+  }, [lang]);
+
+  const handleContext = (answer: boolean | null) => {
+    if (!analysis) return;
+    expectingRef.current = answer;
+    const updated = assessRisk({
+      kind: analysis.payload.kind,
+      qrBill: analysis.payload.qrBill,
+      url: analysis.payload.url,
+      aiFlags: analysis.ai?.flags || [],
+      expectingPayment: answer,
+      radarHits: analysis.radarHits,
+    });
+    setAnalysis({ ...analysis, risk: updated, expecting: answer });
+    setStage('result');
+  };
+
+  const handleSpeak = async () => {
+    if (!analysis) return;
+    setSpeaking(true);
+    const tierLabel = analysis.risk.tier === 'low' ? t.riskLow : analysis.risk.tier === 'uncertain' ? t.riskUncertain : t.riskHigh;
+    const fields = analysis.payload.qrBill
+      ? ` ${t.payee}: ${analysis.payload.qrBill.fields.creditorName}. ${t.amount}: ${analysis.payload.qrBill.fields.amount?.toFixed(2) ?? '—'} ${analysis.payload.qrBill.fields.currency}. ${t.iban}: ${analysis.payload.qrBill.fields.iban}.`
+      : analysis.payload.url
+        ? ` ${t.domain}: ${analysis.payload.url.rootDomain || analysis.payload.url.url}.`
+        : '';
+    const summaryText = `${t.riskTitle}: ${tierLabel}. ${analysis.risk.reasons.map((r) => t.reason_short[r.id] || r.id).join('. ')}${fields}`;
+    let cloud = null;
+    if (!navigator.onLine) cloud = null;
+    else cloud = await speakWithCloud(summaryText, lang).catch(() => null);
+    await speak(summaryText, lang, cloud);
+    setSpeaking(false);
+  };
+
+  const handleStopSpeak = () => {
+    stopSpeech();
+    setSpeaking(false);
+  };
+
+  const handleReport = async () => {
+    if (!analysis) return;
+    setReportState('sending');
+    const outcome = await submitReport({
+      kind: analysis.payload.kind,
+      iban: analysis.payload.qrBill?.fields.iban,
+      creditorName: analysis.payload.qrBill?.fields.creditorName,
+      rootDomain: analysis.payload.url?.rootDomain,
+      region,
+      risk: analysis.risk.tier,
+    });
+    setReportState(outcome.ok ? 'done' : 'error');
+  };
+
+  const buildEvidence = () => {
+    if (!analysis) return null;
+    return {
+      date: new Date().toISOString(),
+      kind: analysis.payload.kind,
+      risk: analysis.risk.tier,
+      flags: analysis.risk.reasons.map((r) => r.id),
+      reasons: analysis.risk.reasons.map((r) => t.reason_short[r.id] || r.id),
+      artifactHash: analysis.artifactHash || '',
+      iban: analysis.payload.qrBill?.fields.iban,
+      rootDomain: analysis.payload.url?.rootDomain,
+    };
+  };
+
+  const onDecode = useCallback((raw: string) => {
+    setCameraOn(false);
+    const payload = decodePayload(raw);
+    if (!payload) {
+      setError(t.nothingFound);
+      return;
+    }
+    void runAnalysis(payload);
+  }, [runAnalysis, t]);
+
+  const onImage = async (file: File) => {
+    setBusy('local');
+    const { payload, error: err } = await decodeImageFile(file);
+    setBusy(null);
+    if (err || !payload) {
+      setError(err === 'no_qr' ? t.decodeError : t.cameraError);
+      return;
+    }
+    void runAnalysis(payload);
+  };
+
+  const onPaste = () => {
+    const payload = decodePayload(pasteText);
+    if (!payload) {
+      setError(t.pasteError);
+      return;
+    }
+    setError(null);
+    void runAnalysis(payload);
+  };
+
+  const reset = () => {
+    stopSpeech();
+    setSpeaking(false);
+    setStage('input');
+    setAnalysis(null);
+    setPasteText('');
+    setPasteMode(false);
+    setError(null);
+    setCameraOn(false);
+    setReportState('idle');
+  };
+
+  useEffect(() => {
+    stopSpeech();
+    setSpeaking(false);
+  }, [location.pathname]);
+
+  return (
+    <div className="space-y-4 animate-slide-up">
+        {stage === 'input' && (
+          <div className="space-y-4">
+            <div>
+              <h2 className="text-2xl font-extrabold text-slate-900">{t.scanTitle}</h2>
+              <p className="mt-1 text-slate-600 leading-snug">{t.scanHelp}</p>
+            </div>
+
+            <div className="grid gap-3">
+              <button
+                onClick={() => { setPasteMode(false); setCameraOn((v) => !v); }}
+                className="flex items-center gap-4 rounded-2xl bg-brand-700 text-white p-5 text-left font-bold text-lg hover:bg-brand-800 active:scale-[0.99] transition shadow-sm"
+              >
+                <Camera size={28} /> {cameraOn ? t.stopCamera : t.startCamera}
+              </button>
+
+              <label className="flex items-center gap-4 rounded-2xl bg-white border-2 border-slate-200 p-5 text-left font-bold text-lg text-slate-900 hover:border-brand-400 active:scale-[0.99] transition cursor-pointer">
+                <ImagePlus size={28} className="text-brand-700" />
+                {t.uploadImage}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void onImage(f);
+                    e.currentTarget.value = '';
+                  }}
+                />
+              </label>
+
+              <button
+                onClick={() => setPasteMode((v) => !v)}
+                className="flex items-center gap-4 rounded-2xl bg-white border-2 border-slate-200 p-5 text-left font-bold text-lg text-slate-900 hover:border-brand-400 active:scale-[0.99] transition"
+              >
+                <ClipboardPaste size={28} className="text-brand-700" /> {t.pasteText}
+              </button>
+            </div>
+
+            {cameraOn && (
+              <CameraScanner active onDecode={onDecode} onError={() => { setCameraOn(false); setError(t.cameraError); }} />
+            )}
+
+            {pasteMode && (
+              <div className="rounded-2xl bg-white border-2 border-slate-200 p-4">
+                <textarea
+                  value={pasteText}
+                  onChange={(e) => setPasteText(e.target.value)}
+                  placeholder={t.pastePlaceholder}
+                  rows={5}
+                  className="w-full rounded-xl border border-slate-300 p-3 text-base focus:outline-none focus:ring-2 focus:ring-brand-500"
+                />
+                <button
+                  onClick={onPaste}
+                  disabled={!pasteText.trim()}
+                  className="mt-3 w-full rounded-xl bg-brand-700 text-white font-bold py-3 disabled:opacity-40 hover:bg-brand-800 transition"
+                >
+                  {t.analyze}
+                </button>
+              </div>
+            )}
+
+            {busy && (
+              <div className="flex items-center justify-center gap-3 rounded-2xl bg-brand-50 border border-brand-200 p-4 text-brand-900 font-semibold">
+                <Loader2 className="animate-spin" size={20} />
+                {busy === 'cloud' ? t.analyzingCloud : t.analyzing}
+              </div>
+            )}
+
+            {error && (
+              <div className="rounded-2xl bg-red-50 border-2 border-red-300 p-4 text-red-900 font-semibold">
+                {error}
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-3 pt-2">
+              <button
+                onClick={() => void runAnalysis(demoPayload('bill'))}
+                className="flex-1 rounded-xl bg-white border-2 border-dashed border-slate-300 px-4 py-3 text-sm font-bold text-slate-700 hover:border-brand-400 hover:text-brand-800 transition"
+              >
+                <Sparkles size={16} className="inline mr-1.5 -mt-0.5 text-amber-500" /> {t.demoBill}
+              </button>
+              <button
+                onClick={() => void runAnalysis(demoPayload('parking'))}
+                className="flex-1 rounded-xl bg-white border-2 border-dashed border-slate-300 px-4 py-3 text-sm font-bold text-slate-700 hover:border-brand-400 hover:text-brand-800 transition"
+              >
+                <Sparkles size={16} className="inline mr-1.5 -mt-0.5 text-amber-500" /> {t.demoParking}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {stage === 'context' && analysis && (
+          <div className="animate-slide-up space-y-6">
+            <div className="rounded-3xl bg-white border-2 border-slate-200 p-6 text-center">
+              <h2 className="text-2xl font-extrabold leading-snug text-slate-900">{t.contextQuestion}</h2>
+              <div className="mt-6 grid gap-3">
+                <button onClick={() => handleContext(true)} className="rounded-2xl bg-emerald-600 text-white font-bold text-xl py-5 hover:bg-emerald-700 active:scale-[0.98] transition">{t.yes}</button>
+                <button onClick={() => handleContext(false)} className="rounded-2xl bg-red-600 text-white font-bold text-xl py-5 hover:bg-red-700 active:scale-[0.98] transition">{t.no}</button>
+                <button onClick={() => handleContext(null)} className="rounded-2xl bg-slate-100 text-slate-700 font-bold text-lg py-4 hover:bg-slate-200 active:scale-[0.98] transition">{t.notSure}</button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {stage === 'result' && analysis && (
+          <div className="space-y-4">
+            <ResultCard
+              t={t}
+              payload={analysis.payload}
+              risk={analysis.risk}
+              ai={analysis.ai}
+              speaking={speaking}
+              onSpeak={() => void handleSpeak()}
+              onStopSpeak={handleStopSpeak}
+            />
+
+            {(analysis.risk.tier === 'high' || analysis.risk.tier === 'uncertain') && (
+              <div className="rounded-2xl bg-white border-2 border-slate-200 p-5 space-y-3">
+                <h3 className="font-bold text-lg flex items-center gap-2 text-slate-900">
+                  <Send size={18} className="text-brand-700" /> {t.reportTitle}
+                </h3>
+                <select
+                  value={region}
+                  onChange={(e) => setRegion(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 p-3 text-base font-semibold"
+                  aria-label={t.regionLabel}
+                >
+                  {REGIONS.map((r) => (
+                    <option key={r.id} value={r.id}>{r.labels[lang]}</option>
+                  ))}
+                </select>
+                <button
+                  onClick={() => void handleReport()}
+                  disabled={reportState === 'sending' || reportState === 'done'}
+                  className="w-full rounded-2xl bg-brand-700 text-white font-bold text-lg py-4 disabled:opacity-50 hover:bg-brand-800 active:scale-[0.98] transition"
+                >
+                  {reportState === 'sending' ? t.analyzing : reportState === 'done' ? t.reported : t.reportButton}
+                </button>
+                {reportState === 'error' && (
+                  <p className="text-sm text-red-700 font-semibold">{t.aiOfflineNote}</p>
+                )}
+                {reportState === 'done' && (
+                  <button
+                    onClick={() => navigate('/escalate', { state: buildEvidence() })}
+                    className="w-full rounded-2xl border-2 border-brand-700 text-brand-800 font-bold py-3 hover:bg-brand-50 transition"
+                  >
+                    {t.evidenceButton}
+                  </button>
+                )}
+              </div>
+            )}
+
+            {reportState === 'done' && analysis.risk.tier === 'low' && (
+              <button
+                onClick={() => navigate('/escalate', { state: buildEvidence() })}
+                className="w-full rounded-2xl border-2 border-brand-700 text-brand-800 font-bold py-3 hover:bg-brand-50 transition"
+              >
+                {t.evidenceButton}
+              </button>
+            )}
+
+            <button
+              onClick={reset}
+              className="w-full rounded-2xl bg-slate-200 text-slate-800 font-bold py-4 hover:bg-slate-300 active:scale-[0.98] transition"
+            >
+              {t.scanTab}
+            </button>
+          </div>
+        )}
+
+      </div>
+  );
+}

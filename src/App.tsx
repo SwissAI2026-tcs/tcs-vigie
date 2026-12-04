@@ -1,0 +1,157 @@
+import { HashRouter, Route, Routes, useLocation, useNavigate, Navigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import {
+  ShieldAlert, Wifi, WifiOff, ScanLine, Radar as RadarIcon, Dumbbell, Info,
+} from 'lucide-react';
+import { LANGS, detectLang, dict, type Lang } from './lib/i18n';
+import ScanView from './views/ScanView';
+import RadarView from './views/RadarView';
+import InfoView from './views/InfoView';
+import AdminView from './views/AdminView';
+import ScamGym from './components/ScamGym';
+import EscalationSheet from './components/EscalationSheet';
+import { langFromPath } from './lib/langFromPath';
+
+interface EvidenceState {
+  date: string;
+  kind: string;
+  risk: string;
+  flags: string[];
+  reasons: string[];
+  artifactHash: string;
+  iban?: string;
+  rootDomain?: string | null;
+}
+
+function EscalatePage() {
+  const location = useLocation();
+  const state = location.state as EvidenceState | null;
+  const lang = langFromPath(location.pathname);
+  const t = dict[lang];
+
+  if (!state) return <Navigate to="/" replace />;
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <main className="max-w-xl mx-auto px-4 py-8">
+        <EscalationSheet t={t} summary={state} onClose={() => history.back()} />
+      </main>
+    </div>
+  );
+}
+
+type View = 'scan' | 'radar' | 'gym' | 'info';
+
+function viewFromPath(pathname: string, base: string): View {
+  const sub = pathname.slice(base.length);
+  if (sub.startsWith('/radar')) return 'radar';
+  if (sub.startsWith('/gym')) return 'gym';
+  if (sub.startsWith('/info')) return 'info';
+  return 'scan';
+}
+
+function Shell() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const lang = langFromPath(location.pathname);
+  const t = dict[lang];
+  const base = `/${lang}`;
+  const view = viewFromPath(location.pathname, base);
+  const [online, setOnline] = useState(navigator.onLine);
+
+  useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => {
+      window.removeEventListener('online', on);
+      window.removeEventListener('offline', off);
+    };
+  }, []);
+
+  useEffect(() => {
+    if ('serviceWorker' in navigator && import.meta.env.PROD) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  }, []);
+
+  if (location.pathname.endsWith('/escalate')) return <EscalatePage />;
+  if (location.pathname.endsWith('/admin')) return <AdminView />;
+
+  const tabs = [
+    { id: 'scan', label: t.scanTab, icon: ScanLine, path: `${base}/scan` },
+    { id: 'radar', label: t.radarTab, icon: RadarIcon, path: `${base}/radar` },
+    { id: 'gym', label: t.gymTab, icon: Dumbbell, path: `${base}/gym` },
+    { id: 'info', label: t.infoTab, icon: Info, path: `${base}/info` },
+  ] as const;
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <header className="bg-brand-950 text-white sticky top-0 z-40 shadow-md">
+        <div className="max-w-xl mx-auto px-4 pt-4 pb-3 flex items-center gap-2.5">
+          <div className="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center flex-shrink-0">
+            <ShieldAlert size={22} />
+          </div>
+          <div className="min-w-0">
+            <h1 className="text-xl font-extrabold leading-tight">{t.appName}</h1>
+            <p className="text-xs text-brand-200 truncate">{t.tagline}</p>
+          </div>
+          <select
+            value={lang}
+            onChange={(e) => {
+              const l = e.target.value as Lang;
+              navigate((l === 'de' ? '/de' : '') + `/${view}`, { replace: true });
+            }}
+            className="ml-auto bg-brand-800/70 border border-brand-600 rounded-lg px-2 py-1.5 text-sm font-semibold"
+            aria-label="language"
+          >
+            {LANGS.map((l) => (
+              <option key={l.id} value={l.id}>{l.label}</option>
+            ))}
+          </select>
+          <span className={`flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-full ${!online ? 'bg-amber-500/20 text-amber-200' : 'bg-emerald-500/20 text-emerald-200'}`}>
+            {!online ? <WifiOff size={12} /> : <Wifi size={12} />}
+            {!online ? t.offline : t.online}
+          </span>
+        </div>
+      </header>
+
+      <main className="max-w-xl mx-auto px-4 py-5 pb-28">
+        {view === 'scan' && <ScanView lang={lang} />}
+        {view === 'radar' && <RadarView lang={lang} t={t} />}
+        {view === 'gym' && <ScamGym lang={lang} t={t} />}
+        {view === 'info' && <InfoView t={t} />}
+      </main>
+
+      <nav className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+        <div className="max-w-xl mx-auto grid grid-cols-4">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const active = view === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => navigate(tab.path)}
+                className={`flex flex-col items-center gap-0.5 py-3 text-xs font-bold transition ${active ? 'text-brand-700' : 'text-slate-400 hover:text-slate-600'}`}
+              >
+                <Icon size={24} strokeWidth={active ? 2.6 : 2} />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <HashRouter>
+      <Routes>
+        <Route path="*" element={<Shell />} />
+      </Routes>
+    </HashRouter>
+  );
+}

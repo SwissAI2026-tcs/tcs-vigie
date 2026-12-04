@@ -1,0 +1,9 @@
+# Supabase edge function configuration
+
+[functions.vigie-ai]
+verify_jwt = false
+entrypoint = "./functions/vigie-ai/index.ts"
+
+[functions.vigie-voice]
+verify_jwt = false
+entrypoint = "./functions/vigie-voice/index.ts"
