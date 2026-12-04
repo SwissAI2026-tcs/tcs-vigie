@@ -1,5 +1,3 @@
-const HASH_SALT = 'tcs-vigie-radar-v1';
-
 import type { Lang } from './i18n';
 
 export type ArtifactKind = 'qr_bill' | 'parking_url' | 'url' | 'sms' | 'voice' | 'text';
@@ -53,12 +51,20 @@ export function buildRadarArtifact(input: {
   return { kind: input.kind, artifactKey: 'unknown', rootDomain: null };
 }
 
-export async function hashArtifact(artifact: RadarArtifact): Promise<string> {
-  const data = new TextEncoder().encode(`${HASH_SALT}|${artifact.artifactKey}`);
-  const digest = await crypto.subtle.digest('SHA-256', data);
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
+// Message-template skeleton for clustering scam variants: lowercase, URLs and
+// phone numbers removed, digits collapsed to a placeholder, punctuation
+// stripped. Reports with the same skeleton share one template hash, so
+// re-worded variants of the same scam cluster together.
+export function normalizeTemplateKey(text: string): string {
+  const skeleton = text
+    .toLowerCase()
+    .replace(/https?:\/\/\S+/g, ' ')
+    .replace(/\b[\+0][\d\s\.\-\(\)]{7,}\d\b/g, ' ')
+    .replace(/\d+/g, '#')
+    .replace(/[^a-z#\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return skeleton.slice(0, 300);
 }
 
 const REGIONS = [

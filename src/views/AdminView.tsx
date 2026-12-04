@@ -19,6 +19,7 @@ type SummaryLang = 'fr' | 'de' | 'it' | 'en';
 interface ReportRow {
   id: string;
   artifact_hash: string;
+  template_hash?: string | null;
   artifact_kind: string;
   root_domain: string | null;
   region: string | null;
@@ -41,6 +42,7 @@ interface CampaignCluster {
   hash: string;
   count: number;
   kinds: string[];
+  variants: number;
   regions: string[];
   domain: string | null;
   risk: string | null;
@@ -144,14 +146,16 @@ export default function AdminView() {
   const loadCampaigns = async () => {
     setClusters(null);
     const [rep, sum] = await Promise.all([
-      supabase.from('scam_reports').select('artifact_hash, artifact_kind, root_domain, region, risk, synthetic, created_at').order('created_at', { ascending: false }).limit(1000),
+      supabase.from('scam_reports').select('artifact_hash, template_hash, artifact_kind, root_domain, region, risk, synthetic, created_at').order('created_at', { ascending: false }).limit(1000),
       supabase.from('campaign_summaries').select('*').order('created_at', { ascending: false }),
     ]);
     if (!rep.error) {
       const byHash = new Map<string, CampaignCluster>();
+      const byTemplates = new Map<string, Set<string>>();
       for (const r of (rep.data || []) as ReportRow[]) {
         const c = byHash.get(r.artifact_hash) || {
-          hash: r.artifact_hash, count: 0, kinds: [], regions: [],
+          hash: r.artifact_hash, count: 0, kinds: [], variants: 0,
+          regions: [],
           domain: r.root_domain, risk: r.risk, synthetic: r.synthetic, lastAt: r.created_at,
         };
         c.count += 1;
@@ -159,9 +163,12 @@ export default function AdminView() {
         if (r.region && !c.regions.includes(r.region)) c.regions.push(r.region);
         if (!c.domain && r.root_domain) c.domain = r.root_domain;
         if (r.synthetic) c.synthetic = true;
+        const tset = (byTemplates.get(r.artifact_hash) || new Set<string>());
+        if (r.template_hash) tset.add(r.template_hash);
+        byTemplates.set(r.artifact_hash, tset);
         byHash.set(r.artifact_hash, c);
       }
-      setClusters([...byHash.values()].sort((a, b) => b.count - a.count));
+      setClusters([...byHash.values()].map((c) => ({ ...c, variants: byTemplates.get(c.hash)?.size || 0 })).sort((a, b) => b.count - a.count));
     }
     if (!sum.error) setSummaries((sum.data || []) as CampaignSummaryRow[]);
   };
@@ -629,6 +636,7 @@ export default function AdminView() {
                     <div className="min-w-0 flex-1">
                       <p className="font-bold text-sm">
                         {c.count} {t.cmpClusterReports}
+                        {c.variants > 1 && <span className="ml-2 rounded-full bg-amber-500/20 text-amber-300 px-2 py-0.5 text-xs font-bold">{c.variants} {t.cmpVariants}</span>}
                         {c.domain && <span className="text-brand-400"> · {c.domain}</span>}
                       </p>
                       <p className="text-xs text-slate-500 font-mono truncate">{c.hash.slice(0, 24)}…</p>

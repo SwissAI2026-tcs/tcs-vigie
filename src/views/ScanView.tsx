@@ -8,8 +8,8 @@ import { decodePayload, decodeImageFile } from '../lib/decode';
 import type { DecodedPayload } from '../lib/decode';
 import { assessRisk } from '../lib/risk';
 import type { RiskResult } from '../lib/risk';
-import { buildRadarArtifact, hashArtifact, REGIONS } from '../lib/privacy';
-import { fetchRadarHits, submitReport, fetchActiveProviderAlerts, matchProviderAlerts, recordScanEvent } from '../lib/radar';
+import { buildRadarArtifact, REGIONS } from '../lib/privacy';
+import { lookupRadarHit, submitReport, fetchActiveProviderAlerts, matchProviderAlerts, recordScanEvent } from '../lib/radar';
 import type { ProviderAlert } from '../lib/radar';
 import { runForensics } from '../engine/forensicAnalyzer';
 import { runAiAnalysis, analyzeImage, transcribeAudio, speakWithCloud, resolveShortLink } from '../lib/ai';
@@ -99,7 +99,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
     const on = () => {
       void flushOutbox(async (r) => {
         const { submitReport } = await import('../lib/radar');
-        const outcome = await submitReport({ kind: r.kind, iban: r.iban, creditorName: r.creditorName, rootDomain: r.rootDomain, region: r.region, risk: r.risk, synthetic: false });
+        const outcome = await submitReport({ kind: r.kind, iban: r.iban, creditorName: r.creditorName, rootDomain: r.rootDomain, region: r.region, risk: r.risk, synthetic: false, extractedText: r.extractedText });
         return outcome.ok;
       }).then((n) => { if (n > 0) setPendingReports(0); else void getQueuedCount().then(setPendingReports); });
     };
@@ -160,8 +160,10 @@ export default function ScanView({ lang }: { lang: Lang }) {
       rootDomain: payload.url?.rootDomain,
       url: payload.url?.url,
     });
-    const hash = await hashArtifact(artifact);
-    const hits = await fetchRadarHits([hash]);
+    // Server-side keyed hash (PRD privacy hardening): the client sends only
+    // the artifact key; the HMAC is computed in the database.
+    const hit = offlineRef.current ? null : await lookupRadarHit(artifact);
+    const radarCount = hit?.report_count || 0;
 
     let ai: AiAnalysis | null = null;
     if (!offlineRef.current && payload.kind !== 'qr_bill') {
@@ -188,7 +190,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
       forensicFlags: forensics.flags.map((f) => f.id),
       providerAlertSeverities: matchedAlerts.map((a) => a.severity),
       expectingPayment: null,
-      radarHits: hits.find((h) => h.artifact_hash === hash)?.report_count || 0,
+      radarHits: radarCount,
     };
 
     setBusy(null);
@@ -198,8 +200,8 @@ export default function ScanView({ lang }: { lang: Lang }) {
       risk: assessRisk(riskInput),
       ai,
       extractedText,
-      radarHits: riskInput.radarHits,
-      artifactHash: hash,
+      radarHits: radarCount,
+      artifactHash: hit?.artifact_hash || null,
       expecting: null,
       providerAlerts: matchedAlerts,
       forensicDetails: forensics.flags.map((f) => (f.detail ? `${f.id}:${f.detail}` : f.id)),
@@ -259,6 +261,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
       rootDomain: analysis.payload.url?.rootDomain,
       region,
       risk: analysis.risk.tier,
+      extractedText: analysis.extractedText,
       createdAt: new Date().toISOString(),
     };
     if (offlineRef.current) {
@@ -275,6 +278,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
       rootDomain: report.rootDomain,
       region: report.region,
       risk: report.risk,
+      extractedText: report.extractedText,
     });
     setReportState(outcome.ok ? 'done' : 'error');
   };

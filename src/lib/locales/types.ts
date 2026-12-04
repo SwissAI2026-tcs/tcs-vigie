@@ -149,6 +149,7 @@ export interface Dict {
   filterAllRisks: string;
   tabCampaigns: string;
   cmpClusterReports: string;
+  cmpVariants: string;
   cmpThresholdReached: string;
   cmpThresholdPending: string;
   cmpDraftButton: string;

@@ -8,6 +8,7 @@ export interface OutboxReport {
   rootDomain?: string | null;
   region: string | null;
   risk: string | null;
+  extractedText?: string | null;
   createdAt: string;
 }
 

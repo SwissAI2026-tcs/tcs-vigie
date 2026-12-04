@@ -232,6 +232,7 @@ export const it: Dict = {
   filterAllRisks: 'Tutti i livelli di rischio',
   tabCampaigns: 'Campagne',
   cmpClusterReports: 'segnalazioni',
+  cmpVariants: 'varianti',
   cmpThresholdReached: 'k ≥ 3 raggiunto',
   cmpThresholdPending: 'sotto k ≥ 3',
   cmpDraftButton: 'Redigi il riepilogo',
