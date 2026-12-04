@@ -1,0 +1,1165 @@
+IID/QR-IID;Valid on;Concatenation;New IID/QR-IID;SIC IID;Headquarters;IID type;QR-IID allocation;Name of bank/institution;Street Name;Building Number;Post Code;Town Name;Country;BIC;SIC participation;RTGS customer payments, CHF;IP customer payments, CHF;euroSIC participation;LSV+/BDD, CHF;LSV+/BDD, EUR;202612011630000
+100;2026-12-02;N;;001008;100;1;;Schweizerische Nationalbank;Börsenstrasse;15;8022;Zürich;CH;SNBZCHZZXXX;Y;Y;Y;Y;Y;N
+1007;2026-12-02;N;;010075;1007;1;;Schweizerische Nationalbank Transit wCBDC;Börsenstrasse;15;8022;Zürich;CH;SNBZCHZZDX2;Y;N;N;N;N;N
+110;2026-12-02;N;;001100;100;2;;Schweizerische Nationalbank;Bundesplatz;1;3003;Bern;CH;SNBZCHZZXXX;Y;Y;Y;Y;Y;N
+115;2026-12-02;N;;001158;100;2;;Schweizerische Nationalbank;Bundesverw. / Bundesplatz;1;3003;Bern;CH;SNBZCHZZXXX;Y;Y;Y;Y;Y;N
+193;2026-12-02;N;;001933;193;1;;SECB Swiss Euro Clearing Bank;Nibelungenplatz;3;60318;Frankfurt am Main;DE;SECGDEFFXXX;N;N;N;Y;N;N
+202;2026-12-02;N;;002020;230;2;;UBS Switzerland AG;Poststrasse;10;8610;Uster 1;CH;UBSWCHZH86N;Y;Y;Y;Y;Y;Y
+203;2026-12-02;N;;002031;230;2;;UBS Switzerland AG;Bahnhofstrasse;26;9320;Arbon;CH;UBSWCHZH93A;Y;Y;Y;Y;Y;Y
+204;2026-12-02;N;;002046;230;2;;UBS Switzerland AG;Poststrasse;198;7050;Arosa;CH;UBSWCHZH70E;Y;Y;Y;Y;Y;Y
+206;2026-12-02;N;;002062;230;2;;UBS Switzerland AG;Bahnhofstrasse;45;8098;Zürich;CH;UBSWCHZH80V;Y;Y;Y;Y;Y;Y
+207;2026-12-02;N;;002078;230;2;;UBS Switzerland AG;Bahnhofstrasse;39;8180;Bülach;CH;UBSWCHZH81M;Y;Y;Y;Y;Y;Y
+208;2026-12-02;N;;002083;230;2;;UBS Switzerland AG;Poststrasse;1;7002;Chur;CH;UBSWCHZH70A;Y;Y;Y;Y;Y;Y
+209;2026-12-02;N;;002099;230;2;;UBS Switzerland AG;Promenade;48;7270;Davos Platz 1;CH;UBSWCHZH72D;Y;Y;Y;Y;Y;Y
+210;2026-12-02;N;;002106;230;2;;UBS Switzerland AG;Bahnhofstrasse;11;5201;Brugg AG;CH;UBSWCHZH52A;Y;Y;Y;Y;Y;Y
+211;2026-12-02;N;;002114;230;2;;UBS Switzerland AG;Hauptstrasse;44;3186;Düdingen;CH;UBSWCHZH31A;Y;Y;Y;Y;Y;Y
+213;2026-12-02;N;;002138;230;2;;UBS Switzerland AG;Rorschacherstrasse;1;9450;Altstätten SG;CH;UBSWCHZH94N;Y;Y;Y;Y;Y;Y
+214;2026-12-02;N;;002143;230;2;;UBS Switzerland AG;Zugerstrasse;22;8810;Horgen 1;CH;UBSWCHZH88A;Y;Y;Y;Y;Y;Y
+215;2026-12-02;N;;002159;230;2;;UBS Switzerland AG;Rue du Rhône;8;1211;Genève 2;CH;UBSWCHZH12C;Y;Y;Y;Y;Y;Y
+216;2026-12-02;N;;002167;230;2;;UBS Switzerland AG;Bahnhofplatz;3;8853;Lachen SZ;CH;UBSWCHZH88B;Y;Y;Y;Y;Y;Y
+217;2026-12-02;N;;002175;230;2;;UBS Switzerland AG;Hauptstrasse;37;8280;Kreuzlingen 1;CH;UBSWCHZH82P;Y;Y;Y;Y;Y;Y
+219;2026-12-02;N;;002191;230;2;;UBS Switzerland AG;Rathausstrasse;11;8570;Weinfelden;CH;UBSWCHZH85B;Y;Y;Y;Y;Y;Y
+220;2026-12-02;N;;002209;230;2;;UBS Switzerland AG;St. Gallerstrasse;5;9471;Buchs SG 1;CH;UBSWCHZH94P;Y;Y;Y;Y;Y;Y
+221;2026-12-02;N;;002217;230;2;;UBS Switzerland AG;Plazza Mauritius/Via Maistra;14;7500;St. Moritz 1;CH;UBSWCHZH75A;Y;Y;Y;Y;Y;Y
+222;2026-12-02;N;;002225;230;2;;UBS Switzerland AG;Bahnhofstrasse;25;8304;Wallisellen;CH;UBSWCHZH83B;Y;Y;Y;Y;Y;Y
+223;2026-12-02;N;;002230;230;2;;UBS Switzerland AG;Bahnhofplatz;13;8953;Dietikon 1;CH;UBSWCHZH89D;Y;Y;Y;Y;Y;Y
+225;2026-12-02;N;;002256;230;2;;UBS Switzerland AG;Bellevue / Theaterstrasse;20;8098;Zürich;CH;UBSWCHZH80G;Y;Y;Y;Y;Y;Y
+226;2026-12-02;N;;002264;230;2;;UBS Switzerland AG;Rue du Jura;11;2900;Porrentruy 1;CH;UBSWCHZH29A;Y;Y;Y;Y;Y;Y
+227;2026-12-02;N;;002272;230;2;;UBS Switzerland AG;Bälliz;1;3601;Thun;CH;UBSWCHZH36A;Y;Y;Y;Y;Y;Y
+228;2026-12-02;N;;002288;230;2;;UBS Switzerland AG;Centre La Combe/R. de la Môrache;6;1260;Nyon 1;CH;UBSWCHZH12T;Y;Y;Y;Y;Y;Y
+230;2026-12-02;N;;002301;230;1;;UBS Switzerland AG;Bahnhofstrasse;45;8098;Zürich;CH;UBSWCHZH80A;Y;Y;Y;Y;Y;Y
+231;2026-12-02;N;;002316;230;2;;UBS Switzerland AG;Bahnhofstrasse;61;5001;Aarau;CH;UBSWCHZH50A;Y;Y;Y;Y;Y;Y
+232;2026-12-02;N;;002324;230;2;;UBS Switzerland AG;Badstrasse;12;5401;Baden;CH;UBSWCHZH54A;Y;Y;Y;Y;Y;Y
+233;2026-12-02;N;;002332;230;2;;UBS Switzerland AG;Aeschenplatz;6;4002;Basel;CH;UBSWCHZH40A;Y;Y;Y;Y;Y;Y
+234;2026-12-02;N;;002348;230;2;;UBS Switzerland AG;Largo Elvezia;2;6501;Bellinzona;CH;UBSWCHZH65A;Y;Y;Y;Y;Y;Y
+235;2026-12-02;N;;002353;230;2;;UBS Switzerland AG;Bubenbergplatz;3;3000;Bern 94;CH;UBSWCHZH30A;Y;Y;Y;Y;Y;Y
+236;2026-12-02;N;;002369;230;2;;UBS Switzerland AG;Piazza Col. C. Bernasconi;5;6830;Chiasso 1;CH;UBSWCHZH68B;Y;Y;Y;Y;Y;Y
+238;2026-12-02;N;;002385;230;2;;UBS Switzerland AG;Dorfstrasse;94;8706;Meilen;CH;UBSWCHZH87C;Y;Y;Y;Y;Y;Y
+239;2026-12-02;N;;002390;230;2;;UBS Switzerland AG;Zürcherstrasse;144;8501;Frauenfeld;CH;UBSWCHZH85A;Y;Y;Y;Y;Y;Y
+240;2026-12-02;N;;002404;230;2;;UBS Switzerland AG;Rue du Rhône;8;1211;Genève 2;CH;UBSWCHZH12A;Y;Y;Y;Y;Y;Y
+241;2026-12-02;N;;002412;230;2;;UBS Switzerland AG;Bahnhofstrasse;20;3800;Interlaken;CH;UBSWCHZH38A;Y;Y;Y;Y;Y;Y
+242;2026-12-02;N;;002428;230;2;;UBS Switzerland AG;Avenue Léopold-Robert;16;2300;Chaux-de-Fonds, La;CH;UBSWCHZH23A;Y;Y;Y;Y;Y;Y
+243;2026-12-02;N;;002433;230;2;;UBS Switzerland AG;Place St-François;16;1002;Lausanne;CH;UBSWCHZH10A;Y;Y;Y;Y;Y;Y
+244;2026-12-02;N;;002449;230;2;;UBS Switzerland AG;Hauptgasse;8;9620;Lichtensteig;CH;UBSWCHZH96C;Y;Y;Y;Y;Y;Y
+245;2026-12-02;N;;002457;230;2;;UBS Switzerland AG;Rheinstrasse;12;4410;Liestal;CH;UBSWCHZH44A;Y;Y;Y;Y;Y;Y
+246;2026-12-02;N;;002465;230;2;;UBS Switzerland AG;Piazza Grande;1;6601;Locarno 1;CH;UBSWCHZH66A;Y;Y;Y;Y;Y;Y
+247;2026-12-02;N;;002470;230;2;;UBS Switzerland AG;Piazzetta della Posta;;6901;Lugano;CH;UBSWCHZH69A;Y;Y;Y;Y;Y;Y
+248;2026-12-02;N;;002481;230;2;;UBS Switzerland AG;Bahnhofplatz;2;6002;Luzern;CH;UBSWCHZH60A;Y;Y;Y;Y;Y;Y
+249;2026-12-02;N;;002496;230;2;;UBS Switzerland AG;Avenue du Casino;41;1820;Montreux 1;CH;UBSWCHZH18D;Y;Y;Y;Y;Y;Y
+250;2026-12-02;N;;002508;230;2;;UBS Switzerland AG;Rathausstrasse;8;8640;Rapperswil SG;CH;UBSWCHZH86M;Y;Y;Y;Y;Y;Y
+251;2026-12-02;N;;002513;230;2;;UBS Switzerland AG;Römerhofplatz;5;8032;Zürich;CH;UBSWCHZH80H;Y;Y;Y;Y;Y;Y
+252;2026-12-02;N;;002529;230;2;;UBS Switzerland AG;Hauptstrasse;78;9401;Rorschach;CH;UBSWCHZH94A;Y;Y;Y;Y;Y;Y
+253;2026-12-02;N;;002537;230;2;;UBS Switzerland AG;Bahnhofstrasse;5;8630;Rüti ZH;CH;UBSWCHZH86P;Y;Y;Y;Y;Y;Y
+254;2026-12-02;N;;002545;230;2;;UBS Switzerland AG;Am Bahnhofplatz;;9001;St. Gallen;CH;UBSWCHZH90A;Y;Y;Y;Y;Y;Y
+255;2026-12-02;N;;002550;230;2;;UBS Switzerland AG;Rue de Lausanne;6;1800;Vevey 1;CH;UBSWCHZH18A;Y;Y;Y;Y;Y;Y
+256;2026-12-02;N;;002561;230;2;;UBS Switzerland AG;Obere Bahnhofstrasse;36;9501;Wil SG 1;CH;UBSWCHZH95A;Y;Y;Y;Y;Y;Y
+257;2026-12-02;N;;002576;230;2;;UBS Switzerland AG;Stadthausstrasse;18;8401;Winterthur;CH;UBSWCHZH84A;Y;Y;Y;Y;Y;Y
+258;2026-12-02;N;;002584;230;2;;UBS Switzerland AG;Zentralstrasse;55;5610;Wohlen AG 1;CH;UBSWCHZH56B;Y;Y;Y;Y;Y;Y
+259;2026-12-02;N;;002592;230;2;;UBS Switzerland AG;Bergstrasse;17;8702;Zollikon;CH;UBSWCHZH87B;Y;Y;Y;Y;Y;Y
+260;2026-12-02;N;;002600;230;2;;UBS Switzerland AG;Rue Saint-Pierre;1;1701;Fribourg;CH;UBSWCHZH17A;Y;Y;Y;Y;Y;Y
+261;2026-12-02;N;;002611;230;2;;UBS Switzerland AG;Froburgstrasse;17;4600;Olten;CH;UBSWCHZH46A;Y;Y;Y;Y;Y;Y
+262;2026-12-02;N;;002626;230;2;;UBS Switzerland AG;Amthausplatz;1;4502;Solothurn;CH;UBSWCHZH45A;Y;Y;Y;Y;Y;Y
+263;2026-12-02;N;;002634;230;2;;UBS Switzerland AG;Sebastiansplatz;4;3900;Brig/Brigue;CH;UBSWCHZH39A;Y;Y;Y;Y;Y;Y
+264;2026-12-02;N;;002642;230;2;;UBS Switzerland AG;Avenue de la Gare;2;1920;Martigny 1;CH;UBSWCHZH19B;Y;Y;Y;Y;Y;Y
+265;2026-12-02;N;;002658;230;2;;UBS Switzerland AG;Avenue de la Gare;36;1951;Sion/Sitten;CH;UBSWCHZH19E;Y;Y;Y;Y;Y;Y
+266;2026-12-02;N;;002663;230;2;;UBS Switzerland AG;Avenue de la Gare;12;1630;Bulle;CH;UBSWCHZH16C;Y;Y;Y;Y;Y;Y
+267;2026-12-02;N;;002679;230;2;;UBS Switzerland AG;Albisriederplatz;8;8098;Zürich;CH;UBSWCHZH80K;Y;Y;Y;Y;Y;Y
+268;2026-12-02;N;;002687;230;2;;UBS Switzerland AG;Avenue Général-Guisan;1;3960;Sierre/Siders;CH;UBSWCHZH39L;Y;Y;Y;Y;Y;Y
+269;2026-12-02;N;;002695;230;2;;UBS Switzerland AG;Oerlikon / Schaffhauserstrasse;339;8050;Zürich;CH;UBSWCHZH80M;Y;Y;Y;Y;Y;Y
+270;2026-12-02;N;;002705;230;2;;UBS Switzerland AG;Wiedikon / Birmensdorferstrasse;123;8098;Zürich;CH;UBSWCHZH80N;Y;Y;Y;Y;Y;Y
+271;2026-12-02;N;;002710;230;2;;UBS Switzerland AG;Bahnhofstrasse;45;8098;Zürich;CH;UBSWCHZH80A;Y;Y;Y;Y;Y;Y
+272;2026-12-02;N;;002721;230;2;;UBS Switzerland AG;Nidaugasse;49;2501;Biel/Bienne;CH;UBSWCHZH25A;Y;Y;Y;Y;Y;Y
+273;2026-12-02;N;;002736;230;2;;UBS Switzerland AG;Baarerstrasse;14a;6301;Zug;CH;UBSWCHZH63A;Y;Y;Y;Y;Y;Y
+274;2026-12-02;N;;002744;230;2;;UBS Switzerland AG;Bahnhofstrasse;45;8098;Zürich;CH;UBSWCHZH80Q;Y;Y;Y;Y;Y;Y
+275;2026-12-02;N;;002752;230;2;;UBS Switzerland AG;Höngg / Limmattalstrasse;180;8049;Zürich;CH;UBSWCHZH80R;Y;Y;Y;Y;Y;Y
+276;2026-12-02;N;;002768;230;2;;UBS Switzerland AG;Bahnhofplatz;10;8910;Affoltern am Albis;CH;UBSWCHZH89E;Y;Y;Y;Y;Y;Y
+277;2026-12-02;N;;002773;230;2;;UBS Switzerland AG;Rue du Coppet;14;1870;Monthey 2;CH;UBSWCHZH18L;Y;Y;Y;Y;Y;Y
+278;2026-12-02;N;;002789;230;2;;UBS Switzerland AG;Schaffhauserstrasse;128;8302;Kloten;CH;UBSWCHZH83A;Y;Y;Y;Y;Y;Y
+279;2026-12-02;N;;002797;230;2;;UBS Switzerland AG;Rue du Rhône;8;1211;Genève 2;CH;UBSWCHZH12B;Y;Y;Y;Y;Y;Y
+283;2026-12-02;N;;002839;230;2;;UBS Switzerland AG;Schaffhauserstrasse;59;8152;Glattbrugg;CH;UBSWCHZH81H;Y;Y;Y;Y;Y;Y
+284;2026-12-02;N;;002847;230;2;;UBS Switzerland AG;Burgstrasse;1;8750;Glarus;CH;UBSWCHZH87D;Y;Y;Y;Y;Y;Y
+285;2026-12-02;N;;002855;230;2;;UBS Switzerland AG;Altstetten / Badenerstrasse;678;8048;Zürich;CH;UBSWCHZH80P;Y;Y;Y;Y;Y;Y
+286;2026-12-02;N;;002860;230;2;;UBS Switzerland AG;UBS GCU Zürich AG;;8098;Zürich;CH;UBSWCHZH80A;Y;Y;Y;Y;Y;Y
+287;2026-12-02;N;;002871;230;2;;UBS Switzerland AG;Schwertstrasse;2;8201;Schaffhausen;CH;UBSWCHZH82A;Y;Y;Y;Y;Y;Y
+288;2026-12-02;N;;002886;230;2;;UBS Switzerland AG;Sonnenplatz;;6021;Emmenbrücke 1;CH;UBSWCHZH60G;Y;Y;Y;Y;Y;Y
+290;2026-12-02;N;;002903;230;2;;UBS Switzerland AG;Place Pury;5;2001;Neuchâtel;CH;UBSWCHZH20A;Y;Y;Y;Y;Y;Y
+291;2026-12-02;N;;002919;230;2;;UBS Switzerland AG;Zentrum;;8105;Regensdorf 1;CH;UBSWCHZH81A;Y;Y;Y;Y;Y;Y
+292;2026-12-02;N;;002927;230;2;;UBS Switzerland AG;Aeschenvorstadt;1;4002;Basel;CH;UBSWCHZH40M;Y;Y;Y;Y;Y;Y
+293;2026-12-02;N;;002935;230;2;;UBS Switzerland AG;Bahnhofstrasse;47;8803;Rüschlikon;CH;UBSWCHZH88C;Y;Y;Y;Y;Y;Y
+294;2026-12-02;N;;002940;230;2;;UBS Switzerland AG;Bahnhofplatz;14;3930;Visp/Viège;CH;UBSWCHZH39G;Y;Y;Y;Y;Y;Y
+295;2026-12-02;N;;002951;230;2;;UBS Switzerland AG;Bahnhofplatz;4;9430;St. Margrethen SG;CH;UBSWCHZH94F;Y;Y;Y;Y;Y;Y
+296;2026-12-02;N;;002966;230;2;;UBS Switzerland AG;Bahnhofstrasse;156;8620;Wetzikon ZH 2;CH;UBSWCHZH86Q;Y;Y;Y;Y;Y;Y
+297;2026-12-02;N;;002974;230;2;;UBS Switzerland AG;Rue de Neuchâtel;1;1401;Yverdon-les-Bains;CH;UBSWCHZH14A;Y;Y;Y;Y;Y;Y
+298;2026-12-02;N;;002982;230;2;;UBS Switzerland AG;Bahnhofstrasse;45;8098;Zürich;CH;UBSWCHZH80A;Y;Y;Y;Y;Y;Y
+30000;2026-12-02;N;;300005;30000;4;9000;PostFinance AG;Mingerstrasse;20;3030;Bern;CH;POFICHBEXXX;Y;Y;Y;Y;N;N
+30002;2026-12-02;N;;300021;30002;4;8289;ODDO BHF (Schweiz) AG;Gartenstrasse;14;8002;Zürich;CH;BHFBCHZZXXX;Y;Y;Y;Y;N;N
+30003;2026-12-02;N;;300036;30003;4;83034;Zürich Lebensvers.-Ges. AG Individual Life geb. Vermögen;Mythenquai;2;8002;Zürich;CH;ZURICHZFZLT;Y;Y;N;N;N;N
+30004;2026-12-02;N;;300044;30004;4;83033;Zürich Lebensvers.-Ges. AG Group Life geb. Vermögen;Mythenquai;2;8002;Zürich;CH;ZURICHZFZKT;Y;Y;N;N;N;N
+30005;2026-12-02;N;;300052;30005;4;230;UBS Switzerland AG;Bahnhofstrasse;45;8098;Zürich;CH;UBSWCHZH80A;Y;Y;Y;Y;N;N
+30006;2026-12-02;N;;300068;30006;4;83032;Zürich Versicherungs.-Ges. AG gebundenes Vermögen;Mythenquai;2;8002;Zürich;CH;ZURICHZFZNT;Y;Y;N;N;N;N
+30010;2026-12-02;N;;300102;30010;4;8740;CA Indosuez (Switzerland) SA;Quai Général Guisan;4;1211;Genève 11;CH;AGRICHGGXXX;Y;Y;Y;Y;N;N
+30020;2026-12-02;N;;300203;30020;4;6180;Crédit Mutuel de la Vallée SA;Grande Rue;22;1347;Sentier, Le;CH;RBABCH22180;Y;Y;Y;Y;N;N
+30021;2026-12-02;N;;300219;30021;4;6182;Caisse d'Epargne de Cossonay société coopérative;Rue du Temple;2;1304;Cossonay-Ville;CH;RBABCH22182;Y;Y;Y;Y;N;N
+30022;2026-12-02;N;;300227;30022;4;6186;Sparkasse Sense;Mariahilfstrasse;4;1712;Tafers/Tavel;CH;RBABCH22186;Y;Y;Y;Y;N;N
+30023;2026-12-02;N;;300235;30023;4;6240;Caisse d'Epargne Courtelary SA;Grand-Rue;45;2608;Courtelary;CH;RBABCH22240;Y;Y;Y;Y;N;N
+30024;2026-12-02;N;;300240;30024;4;6300;Valiant Bank AG;Bundesplatz;4;3001;Bern;CH;VABECH22XXX;Y;Y;Y;Y;N;N
+30026;2026-12-02;N;;300266;30026;4;6313;Bernerland Bank AG;Kirchgasse;2;3454;Sumiswald;CH;RBABCH22313;Y;Y;Y;Y;N;N
+30027;2026-12-02;N;;300274;30027;4;6342;SB Saanen Bank AG;Bahnhofstrasse;2;3792;Saanen;CH;RBABCH22342;Y;Y;Y;Y;N;N
+30028;2026-12-02;N;;300282;30028;4;6363;Bank SLM AG;Dorfplatz;5;3110;Münsingen;CH;RBABCH22363;Y;Y;Y;Y;N;N
+30029;2026-12-02;N;;300298;30029;4;6374;Spar+Leihkasse Riggisberg AG;Grabenstrasse;7;3132;Riggisberg;CH;RBABCH22374;Y;Y;Y;Y;N;N
+30030;2026-12-02;N;;300307;30030;4;6382;Burgerliche Ersparniskasse Bern Genossenschaft;Marktgasse;37;3001;Bern;CH;RBABCH22382;Y;Y;Y;Y;N;N
+30031;2026-12-02;N;;300315;30031;4;6387;Ersparniskasse Affoltern i. E. AG;Postfach;;3462;Weier im Emmental;CH;RBABCH22387;Y;Y;Y;Y;N;N
+30032;2026-12-02;N;;300320;30032;4;6395;Entris Banking AG;Mattenstrasse;8;3073;Gümligen;CH;RBABCH22XXX;Y;Y;N;Y;N;N
+30033;2026-12-02;N;;300331;30033;4;6428;Clientis Sparkasse Oftringen Genossenschaft;Baslerstrasse;1;4665;Oftringen;CH;RBABCH22428;Y;Y;Y;Y;N;N
+30034;2026-12-02;N;;300346;30034;4;6434;Clientis Bank im Thal AG;Goldgasse;11;4710;Balsthal;CH;RBABCH22434;Y;Y;Y;Y;N;N
+30035;2026-12-02;N;;300354;30035;4;6450;Bank Oberaargau AG;Stadthausstrasse;1;4950;Huttwil;CH;RBABCH22450;Y;Y;Y;Y;N;N
+30036;2026-12-02;N;;300362;30036;4;6575;Clientis Bank Aareland AG;Hauptstrasse;10;5024;Küttigen;CH;RBABCH22575;Y;Y;Y;Y;N;N
+30037;2026-12-02;N;;300378;30037;4;6588;Bank Leerau Genossenschaft;Dorfstrasse;476;5054;Kirchleerau;CH;RBABCH22588;Y;Y;Y;Y;N;N
+30038;2026-12-02;N;;300383;30038;4;6633;Sparkasse Schwyz AG;Herrengasse;23;6431;Schwyz;CH;RBABCH22633;Y;Y;Y;Y;N;N
+30040;2026-12-02;N;;300406;30040;4;6670;Clientis Entlebucher Bank AG;Hauptstrasse;32;6170;Schüpfheim;CH;RBABCH22670;Y;Y;Y;Y;N;N
+30042;2026-12-02;N;;300422;30042;4;6807;GRB Glarner Regionalbank Genossenschaft;Bahnhofstrasse;25;8762;Schwanden;CH;RBABCH22807;Y;Y;Y;Y;N;N
+30043;2026-12-02;N;;300438;30043;4;6808;Sparhafen Bank AG;Fraumünsterstrasse;21;8001;Zürich;CH;BSZHCHZZXXX;Y;Y;Y;Y;N;N
+30044;2026-12-02;N;;300443;30044;4;6814;Sparcassa 1816 Genossenschaft;Zugerstrasse;18;8820;Wädenswil;CH;RBABCH22814;Y;Y;Y;Y;N;N
+30045;2026-12-02;N;;300459;30045;4;6824;BANK ZIMMERBERG AG;Dorfplatz;1;8810;Horgen 1;CH;RBABCH22824;Y;Y;Y;Y;N;N
+30046;2026-12-02;N;;300467;30046;4;6828;acrevis Bank AG (ex Regiobank Männedorf);Bahnhofstrasse;14;8708;Männedorf;CH;RBABCH22828;Y;Y;Y;Y;N;N
+30047;2026-12-02;N;;300475;30047;4;6830;Lienhardt & Partner Privatbank Zürich AG;Rämistrasse;23;8024;Zürich;CH;RBABCH22830;Y;Y;Y;Y;N;N
+30048;2026-12-02;N;;300480;30048;4;6835;Ersparniskasse Schaffhausen AG;Münsterplatz;34;8201;Schaffhausen;CH;RBABCH22835;Y;Y;Y;Y;N;N
+30049;2026-12-02;N;;300491;30049;4;6850;Bank Avera Genossenschaft;Spitalstrasse;2;8620;Wetzikon ZH;CH;RBABCH22850;Y;Y;Y;Y;N;N
+30050;2026-12-02;N;;300509;30050;4;6858;BS Bank Schaffhausen AG;Klettgauerplatz;3;8213;Neunkirch;CH;RBABCH22858;Y;Y;Y;Y;N;N
+30051;2026-12-02;N;;300517;30051;4;6866;Spar- und Leihkasse Thayngen AG;Bahnhofstrasse;32;8240;Thayngen;CH;RBABCH22866;Y;Y;Y;Y;N;N
+30053;2026-12-02;N;;300530;30053;4;6875;Leihkasse Stammheim AG;Hauptstrasse;6;8477;Oberstammheim;CH;RBABCH22875;Y;Y;Y;Y;N;N
+30054;2026-12-02;N;;300541;30054;4;6877;Zürcher Landbank AG;Lindenplatz;3;8353;Elgg;CH;RBABCH22877;Y;Y;Y;Y;N;N
+30055;2026-12-02;N;;300556;30055;4;6888;Bank BSU Genossenschaft;Bankstrasse;21;8610;Uster 1;CH;RBABCH22888;Y;Y;Y;Y;N;N
+30056;2026-12-02;N;;300564;30056;4;6900;acrevis Bank AG;Marktplatz;1;9004;St. Gallen;CH;ACRGCH22XXX;Y;Y;Y;Y;N;N
+30057;2026-12-02;N;;300572;30057;4;6920;Alpha RHEINTAL Bank AG;Bahnhofstrasse;2;9435;Heerbrugg;CH;ARBHCH22XXX;Y;Y;Y;Y;N;N
+30058;2026-12-02;N;;300588;30058;4;6935;Clientis Bank Oberuzwil AG;Wiesentalstrasse;7;9242;Oberuzwil;CH;RBABCH22935;Y;Y;Y;Y;N;N
+30060;2026-12-02;N;;300601;30060;4;6955;Clientis Bank Toggenburg AG;Harfengrund;2;9533;Kirchberg SG;CH;RBABCH22955;Y;Y;Y;Y;N;N
+30061;2026-12-02;N;;300616;30061;4;6964;Bank in Zuzwil;Mitteldorfstrasse;48;9524;Zuzwil SG;CH;RBABCH22964;Y;Y;Y;Y;N;N
+30062;2026-12-02;N;;300624;30062;4;6977;Clientis Bank Thur Genossenschaft;Kappler Strasse;21;9642;Ebnat-Kappel;CH;RBABCH22977;Y;Y;Y;Y;N;N
+30063;2026-12-02;N;;300632;30063;4;6980;Biene Bank im Rheintal Genossenschaft;Rorschacherstrasse;9;9450;Altstätten SG;CH;RBABCH22980;Y;Y;Y;Y;N;N
+30110;2026-12-02;N;;301107;30110;4;8252;Banca Popolare di Sondrio (Suisse) SA;Casella postale 5832;;6901;Lugano 1;CH;POSOCH22XXX;Y;Y;Y;Y;N;N
+30111;2026-12-02;N;;301115;30111;4;83047;Amnis Europe AG;Gewerbeweg;15;9490;Vaduz;LI;AMNSLI22XXX;Y;Y;Y;N;N;N
+30113;2026-12-02;N;;301131;30113;4;8243;Crédit Agricole next Bank (Suisse) SA;Esplanade de Pont-Rouge;4-6;1212;Grand-Lancy;CH;AGRICHGXXXX;Y;Y;Y;Y;N;N
+30114;2026-12-02;N;;301146;30114;4;8296;Cembra Money Bank AG;Bändliweg;20;8048;Zürich;CH;CMBNCHZHXXX;Y;Y;Y;N;N;N
+30115;2026-12-02;N;;301154;30115;4;8300;Spar- und Leihkasse Wynigen AG;Postfach 180;;3472;Wynigen;CH;SLWYCH21XXX;Y;Y;Y;N;N;N
+30116;2026-12-02;N;;301162;30116;4;8307;Hypothekarbank Lenzburg AG;Bahnhofstrasse;2;5600;Lenzburg 1;CH;HYPLCH22XXX;Y;Y;Y;Y;N;N
+30117;2026-12-02;N;;301178;30117;4;8329;Ersparniskasse Speicher;Hauptstrasse;21;9042;Speicher;CH;ERSCCH21XXX;Y;Y;Y;N;N;N
+30118;2026-12-02;N;;301183;30118;4;8334;Baloise Bank AG;Amthausplatz;4;4500;Solothurn;CH;KBSOCH22XXX;Y;Y;Y;Y;N;N
+30119;2026-12-02;N;;301199;30119;4;8335;LGT Bank (Schweiz) AG;Lange Gasse;15;4002;Basel;CH;BLFLCHBBXXX;Y;Y;Y;Y;N;N
+30121;2026-12-02;N;;301214;30121;4;8349;Caisse d'Epargne Riviera, société coopérative;Avenue Paul-Ceresole;3;1800;Vevey 1;CH;CDDVCH21XXX;Y;Y;Y;Y;N;N
+30122;2026-12-02;N;;301222;30122;4;8389;Bezirks-Sparkasse Dielsdorf Genossenschaft;Bahnhofstrasse;29;8157;Dielsdorf;CH;RBABCH22BSD;Y;Y;Y;Y;N;N
+30123;2026-12-02;N;;301238;30123;4;8390;Alternative Bank Schweiz AG;Amthausquai;21;4600;Olten;CH;ABSOCH22XXX;Y;Y;Y;Y;N;N
+30124;2026-12-02;N;;301243;30124;4;8391;WIR Bank Genossenschaft;Auberg;1;4002;Basel;CH;WIRBCHBBXXX;Y;Y;Y;Y;N;N
+30125;2026-12-02;N;;301259;30125;4;8392;Freie Gemeinschaftsbank Genossenschaft;Meret Oppenheim-Strasse;10;4002;Basel;CH;FRGGCHB1XXX;Y;Y;Y;Y;N;N
+30126;2026-12-02;N;;301267;30126;4;8393;Bank EKI Genossenschaft;Rosenstrasse;1;3800;Interlaken;CH;RBABCH22EKI;Y;Y;Y;Y;N;N
+30127;2026-12-02;N;;301275;30127;4;8394;Bank EEK AG;Amthausgasse 14 / Marktgasse;19;3001;Bern;CH;RBABCH22EEK;Y;Y;Y;Y;N;N
+30128;2026-12-02;N;;301280;30128;4;8395;Spar- und Leihkasse Bucheggberg;Hauptstrasse;4;4584;Lüterswil;CH;RBABCH22SLB;Y;Y;Y;Y;N;N
+30129;2026-12-02;N;;301291;30129;4;8396;Spar + Leihkasse Gürbetal AG;Dorfstrasse;19;3127;Mühlethurnen;CH;SLGUCH2MXXX;Y;Y;Y;Y;N;N
+30130;2026-12-02;N;;301309;30130;4;8397;DC Bank AG;Schauplatzgasse;21;3001;Bern;CH;RBABCH22DCB;Y;Y;Y;Y;N;N
+30131;2026-12-02;N;;301317;30131;4;8398;VZ Depotbank AG;Innere Güterstrasse;2;6300;Zug;CH;VZDBCHZZXXX;Y;Y;Y;Y;N;N
+30132;2026-12-02;N;;301325;30132;4;8401;Migros Bank AG;Postfach;;8010;Zürich;CH;MIGRCHZZXXX;Y;Y;Y;Y;N;N
+30133;2026-12-02;N;;301330;30133;4;8440;Bank Cler AG;Postfach;;4002;Basel;CH;BCLRCHBBXXX;Y;Y;Y;Y;N;N
+30141;2026-12-02;N;;301416;30141;4;8490;Cornèr Banca SA;Via Canova;16;6901;Lugano;CH;CBLUCH22XXX;Y;Y;Y;Y;N;N
+30143;2026-12-02;N;;301432;30143;4;8518;Bank Gantrisch Genossenschaft;Bahnhofstrasse;2;3150;Schwarzenburg;CH;RBABCH22BGA;Y;Y;Y;Y;N;N
+30144;2026-12-02;N;;301448;30144;4;8519;Ersparniskasse Rüeggisberg Genossenschaft;Dorfstrasse;19;3088;Rüeggisberg;CH;RBABCH22EKR;Y;Y;Y;Y;N;N
+30145;2026-12-02;N;;301453;30145;4;8521;BBO Bank Brienz Oberhasli AG;Hauptstrasse;115;3855;Brienz;CH;RBABCH22BBO;Y;Y;Y;Y;N;N
+30146;2026-12-02;N;;301469;30146;4;8522;Società Bancaria Ticinese;Casella postale 2062;;6501;Bellinzona;CH;SBTICH22XXX;Y;Y;N;N;N;N
+30147;2026-12-02;N;;301477;30147;4;8525;BTV Vier Länder Bank AG Innsbruck, Zweigniederlassung Staad;Hauptstrasse;19;9422;Staad SG;CH;BTVACH22XXX;Y;Y;Y;Y;N;N
+30151;2026-12-02;N;;301512;30151;4;8553;BZ Bank Aktiengesellschaft;Egglirain;15;8832;Wilen b. Wollerau;CH;BZBKCH2WXXX;Y;Y;Y;N;N;N
+30152;2026-12-02;N;;301528;30152;4;8635;JPMorgan Chase Bank, National Association, Columbus;Dreikönigstrasse;37;8027;Zürich;CH;CHASCHGXXXX;Y;Y;Y;N;N;N
+30153;2026-12-02;N;;301533;30153;4;8666;Banca del Sempione SA;Via Peri;5;6901;Lugano 1;CH;BASECH22XXX;Y;Y;Y;Y;N;N
+30154;2026-12-02;N;;301549;30154;4;8686;BNP PARIBAS, Paris, succursale de Lancy/Genève;Esplanade de Pont-Rouge;9a;1212;Grand-Lancy;CH;BPPBCHGGXXX;Y;Y;Y;Y;N;N
+30156;2026-12-02;N;;301565;30156;4;8701;HSBC Bank plc, London, Zweigniederlassung Zürich;Bederstrasse;49;8002;Zürich;CH;HSBCCHZZXXX;Y;Y;Y;Y;N;N
+30157;2026-12-02;N;;301570;30157;4;8704;AEK BANK 1826 Genossenschaft;Hofstettenstrasse;2;3601;Thun;CH;AEKTCH22XXX;Y;Y;Y;Y;N;N
+30159;2026-12-02;N;;301596;30159;4;8710;Bank CIC (SCHWEIZ) AG;Marktplatz;13;4001;Basel;CH;CIALCHBBXXX;Y;Y;Y;Y;N;N
+30162;2026-12-02;N;;301629;30162;4;8731;LLB (Schweiz) AG;Zürcherstrasse;3;8730;Uznach;CH;LINSCH23XXX;Y;Y;Y;Y;N;N
+30163;2026-12-02;N;;301637;30163;4;8733;Bank Thalwil Genossenschaft;Gotthardstrasse;14;8800;Thalwil;CH;RBABCH22BKT;Y;Y;Y;Y;N;N
+30164;2026-12-02;N;;301645;30164;4;8740;CA Indosuez (Switzerland) SA;Quai Général Guisan;4;1211;Genève 11;CH;AGRICHGGXXX;Y;Y;Y;Y;N;N
+30165;2026-12-02;N;;301650;30165;4;8750;Bank J. Safra Sarasin AG;Elisabethenstrasse;62;4002;Basel;CH;SARACHBBXXX;Y;Y;Y;Y;N;N
+30166;2026-12-02;N;;301661;30166;4;8762;CBH - Compagnie Bancaire Helvétique SA;Boulevard Emile-Jaques-Dalcroze;7;1211;Genève 3;CH;BSSACHGGXXX;Y;Y;Y;Y;N;N
+30167;2026-12-02;N;;301676;30167;4;8780;Deutsche Bank AG Zürich Branch;Postfach 3604 / Uraniastrasse;9;8021;Zürich;CH;DEUTCHZZXXX;Y;Y;Y;N;N;N
+30168;2026-12-02;N;;301684;30168;4;8781;Swissquote Bank SA;Chemin de la Crétaux;33;1196;Gland;CH;SWQBCHZZXXX;Y;Y;Y;Y;N;N
+30169;2026-12-02;N;;301692;30169;4;8784;Spar- und Leihkasse Frutigen AG;Dorfstrasse;15;3714;Frutigen;CH;RBABCH22SLF;Y;Y;Y;Y;N;N
+30170;2026-12-02;N;;301700;30170;4;8785;Regiobank Solothurn AG;Westbahnhofstrasse;11;4502;Solothurn;CH;RSOSCH22XXX;Y;Y;Y;Y;N;N
+30172;2026-12-02;N;;301726;30172;4;8800;Liechtensteinische Landesbank Aktiengesellschaft;Städtle;44;9490;Vaduz;LI;LILALI2XXXX;Y;Y;Y;Y;N;N
+30173;2026-12-02;N;;301734;30173;4;8802;Neue Bank AG;Marktgass;20;9490;Vaduz;LI;NBANLI22XXX;Y;Y;Y;Y;N;N
+30174;2026-12-02;N;;301742;30174;4;8805;VP Bank AG;Aeulestrasse;6;9490;Vaduz;LI;VPBVLI2XXXX;Y;Y;Y;Y;N;N
+30175;2026-12-02;N;;301758;30175;4;8810;LGT Bank AG;Postfach 85;;9490;Vaduz;LI;BLFLLI2XXXX;Y;Y;Y;Y;N;N
+30176;2026-12-02;N;;301763;30176;4;8821;Hypo Vorarlberg Bank AG, Bregenz, Zweigniederl., St. Gallen;Bankgasse;1;9004;St. Gallen;CH;RBABCH22VLH;Y;Y;Y;Y;N;N
+30177;2026-12-02;N;;301779;30177;4;8836;COMMERZBANK AG FF, Zweigniederlassung Zürich;Pelikanplatz;15;8001;Zürich;CH;COBACHZHXXX;Y;Y;Y;Y;N;N
+30178;2026-12-02;N;;301787;30178;4;8890;Sparkasse Bundespersonal;Monbijoustrasse;118;3003;Bern;CH;SKBPCH22XXX;Y;Y;Y;N;N;N
+30180;2026-12-02;N;;301805;30180;4;8235;Banco Santander International SA;Case postale 1256;;1211;Genève 1;CH;BSCHCHGGXXX;Y;Y;N;N;N;N
+30182;2026-12-02;N;;301821;30182;4;8236;Nexent Bank (Suisse) SA;Rue du Rhône;80;1204;Genève;CH;FSUICHGGXXX;Y;Y;Y;Y;N;N
+30184;2026-12-02;N;;301844;30184;4;8238;Investec Bank (Switzerland) AG;Bahnhofstrasse;75;8022;Zürich;CH;IVESCHZZXXX;Y;N;N;Y;N;N
+30186;2026-12-02;N;;301868;30186;4;8245;Banque Richelieu (Schweiz) AG;Bellerivestrasse;17;8008;Zürich;CH;ANPRCH22XXX;Y;Y;Y;Y;N;N
+30187;2026-12-02;Y;30261;;;;;;;;;;;;;;;;;
+30188;2026-12-02;N;;301889;30188;4;8248;Van Lanschot Kempen (Schweiz) AG;Mittelstrasse;10;8034;Zürich;CH;FVLBCHZZXXX;Y;Y;Y;Y;N;N
+30189;2026-12-02;N;;301897;30189;4;8268;Banque Internationale à Luxembourg (Suisse) SA;Bahnhofstrasse;20;8001;Zürich;CH;BILSCHZZXXX;Y;Y;Y;Y;N;N
+30190;2026-12-02;N;;301902;30190;4;8270;BBVA SA;Selnaustrasse;32/36;8021;Zürich;CH;BBVACHZZXXX;Y;Y;Y;Y;N;N
+30194;2026-12-02;N;;301947;30194;4;8288;Frankfurter Bankgesellschaft (Schweiz) AG;Börsenstrasse;16;8022;Zürich;CH;FBGSCHZZXXX;Y;Y;Y;Y;N;N
+30196;2026-12-02;N;;301960;30196;4;83002;Bank von Roll AG;Bleicherweg;37;8027;Zürich;CH;VRLLCHZZXXX;Y;Y;Y;Y;N;N
+30197;2026-12-02;N;;301971;30197;4;8309;Banque SYZ SA;Quai des Bergues;1;1201;Geneva;CH;SYCOCHGGXXX;Y;Y;Y;Y;N;N
+30198;2026-12-02;N;;301986;30198;4;8326;Caisse d'Epargne de Nyon société coopérative;Rue St-Jean;11;1260;Nyon;CH;CAGYCH21XXX;Y;Y;Y;Y;N;N
+30199;2026-12-02;N;;301994;30199;4;8327;Caisse d'Epargne d'Aubonne Sociéte coopérative;Rue de l'Hôtel-de-Ville;21;1170;Aubonne;CH;RBABCH22CEA;Y;Y;Y;Y;N;N
+30201;2026-12-02;N;;302014;30201;4;8346;Banque Algérienne du Commerce Extérieur SA;Talacker;35;8001;Zürich;CH;AEXTCHZZXXX;Y;Y;Y;Y;N;N
+30202;2026-12-02;N;;302022;30202;4;8348;Caisse d'Epargne et de Crédit Mutuel de Chermignon;Case postale 14;;3971;Chermignon;CH;CDEMCH21XXX;Y;Y;N;N;N;N
+30203;2026-12-02;N;;302038;30203;4;8374;CACEIS Bank, Montrouge, succursale de Nyon / Suisse;Route de Signy;35;1260;Nyon;CH;ISAECH2NXXX;Y;Y;Y;N;N;N
+30206;2026-12-02;N;;302067;30206;4;8378;NPB Neue Privat Bank AG;Limmatquai 1 / am Bellevue;;8024;Zürich;CH;NEPICHZZXXX;Y;Y;Y;N;N;N
+30207;2026-12-02;N;;302075;30207;4;8379;QNB (Suisse) SA;Quai du Mont-Blanc;1;1201;Genève;CH;QNBACHGGXXX;Y;Y;Y;Y;N;N
+30208;2026-12-02;N;;302080;30208;4;8380;J.P. Morgan (Suisse) SA;Rue de la Confédération;8;1211;Genève 11;CH;MGTCCHGGXXX;Y;Y;Y;N;N;N
+30209;2026-12-02;N;;302091;30209;4;8384;Intesa Sanpaolo Wealth Management SA;Rue du Rhône;4;1204;Genève;CH;REYLCHGGXXX;Y;Y;Y;Y;N;N
+30210;2026-12-02;N;;302109;30210;4;8385;NBK Banque Privée (Suisse) SA;Rue de la Corraterie;5;1204;Genève;CH;NBOKCHGGXXX;Y;Y;Y;Y;N;N
+30211;2026-12-02;N;;302117;30211;4;8387;ING Bank N.V., Amsterdam, succursale de Lancy/Genève;Avenue de Morgines;10;1213;Petit-Lancy;CH;BBRUCHGTXXX;Y;Y;Y;N;N;N
+30212;2026-12-02;N;;302125;30212;4;8388;Banque Eric Sturdza SA;Rue du Rhône;112;1211;Genève 3;CH;BABRCHGGXXX;Y;Y;Y;Y;N;N
+30213;2026-12-02;N;;302130;30213;4;8495;Banca Credinvest SA;Via G. Cattori;14;6902;Lugano;CH;BCRECH22XXX;Y;Y;Y;Y;N;N
+30214;2026-12-02;N;;302141;30214;4;8496;Banca Aletti & C. (Suisse) SA;Via Massimiliano Magatti;6;6900;Lugano;CH;VRBPCH22XXX;Y;N;N;N;N;N
+30216;2026-12-02;N;;302164;30216;4;8498;Axion SWISS Bank SA;Viale Stefano Franscini;22;6900;Lugano;CH;UNCECH22XXX;Y;Y;Y;N;N;N
+30217;2026-12-02;N;;302172;30217;4;8499;FAB Private Bank (Suisse) SA;Quai de l'Ile;5;1211;Geneva 1;CH;NBPSCHGGXXX;Y;Y;Y;N;N;N
+30218;2026-12-02;N;;302188;30218;4;8509;Mercantil Bank (Schweiz) AG;Kasernenstrasse;1;8036;Zürich;CH;BAMRCHZZXXX;Y;Y;Y;N;N;N
+30220;2026-12-02;N;;302201;30220;4;8534;VP Bank (Schweiz) AG;Talstrasse;59;8001;Zürich;CH;VPBVCHZHXXX;Y;Y;Y;Y;N;N
+30221;2026-12-02;N;;302216;30221;4;8533;SELVI & Cie SA;Rue du Grütli;4;1211;Genève 11;CH;SELVCHGGXXX;Y;Y;N;Y;N;N
+30223;2026-12-02;N;;302232;30223;4;8539;Bergos AG;Postfach 186;;8034;Zürich;CH;BEGOCHZZXXX;Y;Y;Y;Y;N;N
+30224;2026-12-02;N;;302248;30224;4;8540;BANQUE BANORIENT (SUISSE) SA;Rue Rodolphe Toepffer;1;1206;Genève;CH;BLOMCHGGXXX;Y;Y;Y;Y;N;N
+30225;2026-12-02;N;;302253;30225;4;8543;Scobag Privatbank AG;Postfach;;4010;Basel;CH;SCOPCHBBXXX;Y;Y;Y;Y;N;N
+30226;2026-12-02;N;;302269;30226;4;8548;Hyposwiss Private Bank Genève SA;Rue du Général-Dufour;3;1211;Genève 1;CH;CCIECHGGXXX;Y;Y;Y;N;N;N
+30228;2026-12-02;N;;302285;30228;4;8564;Privatbank Von Graffenried AG;Postfach;;3001;Bern;CH;GRAFCH22XXX;Y;Y;N;N;N;N
+30229;2026-12-02;N;;302290;30229;4;8565;Dreyfus Söhne & Cie AG, Banquiers;Aeschenvorstadt;16;4002;Basel;CH;DREYCHBBXXX;Y;Y;Y;Y;N;N
+30230;2026-12-02;N;;302304;30230;4;8570;Banque Bonhôte & Cie SA;Quai Ostervald;2;2001;Neuchâtel;CH;BONHCH22XXX;Y;Y;Y;Y;N;N
+30231;2026-12-02;N;;302312;30231;4;8571;Edmond de Rothschild (Suisse) S.A;Avenue de I'Etang;62b;1219;Châtelaine;CH;PRIBCHGGXXX;Y;Y;Y;Y;N;N
+30232;2026-12-02;N;;302328;30232;4;8572;Trafina Privatbank AG;Rennweg;50;4020;Basel;CH;TRAPCHBBXXX;Y;Y;Y;Y;N;N
+30233;2026-12-02;N;;302333;30233;4;8573;Maerki, Baumann & Co. AG;Dreikönigstrasse;6;8022;Zürich;CH;MAEBCHZZXXX;Y;Y;Y;Y;N;N
+30234;2026-12-02;N;;302349;30234;4;8574;Banque Des Monts Blancs SA;Rue du Mont Blanc;3;1211;Genève;CH;MEDSCHGGXXX;Y;Y;N;Y;N;N
+30236;2026-12-02;Y;30248;;;;;;;;;;;;;;;;;
+30237;2026-12-02;N;;302370;30237;4;8584;Banca del Ceresio SA;Casella postale 2860;;6901;Lugano;CH;BACECH22XXX;Y;Y;Y;Y;N;N
+30238;2026-12-02;N;;302381;30238;4;8609;Banca Zarattini & Co. SA;Via Sarafino Balestra;17;6900;Lugano;CH;EUBACH22XXX;Y;Y;Y;Y;N;N
+30239;2026-12-02;N;;302396;30239;4;8615;DZ PRIVATBANK (Schweiz) AG;Münsterhof;12;8022;Zürich;CH;GENOCHZZXXX;Y;Y;Y;Y;N;N
+30240;2026-12-02;N;;302408;30240;4;8616;EFG Bank European Financial Group SA;Quai du Seujet;24;1211;Genève 2;CH;EFGBCHGGXXX;Y;Y;Y;N;N;N
+30241;2026-12-02;N;;302413;30241;4;8619;Nomura Bank (Switzerland) Ltd;Postfach;;8021;Zürich;CH;NBSZCHZZXXX;Y;N;N;N;N;N
+30243;2026-12-02;N;;302437;30243;4;8624;Banque Audi (Suisse) SA;Case postale 384;;1211;Genève 12;CH;AUDSCHGGXXX;Y;Y;Y;N;N;N
+30244;2026-12-02;N;;302445;30244;4;8629;Banque de Commerce et de Placements SA;Rue de la Fontaine;1;1211;Genève 3;CH;BPCPCHGGXXX;Y;Y;Y;Y;N;N
+30245;2026-12-02;N;;302450;30245;4;8634;Schroder & Co Bank AG;Central;2;8021;Zürich;CH;BJHSCHZZXXX;Y;N;N;Y;N;N
+30246;2026-12-02;N;;302461;30246;4;8638;Citibank (Switzerland) AG;Prime Tower / Hardstrasse;201;8010;Zürich;CH;CBSWCHZZXXX;Y;N;N;N;N;N
+30248;2026-12-02;N;;302484;30248;4;8657;Union Bancaire Privée, UBP SA;Case postale 1320;;1211;Genève 1;CH;UBPGCHGGXXX;Y;Y;Y;Y;N;N
+30249;2026-12-02;N;;302492;30249;4;8659;Deutsche Bank (Suisse) S.A.;Place des Bergues;3;1201;Genève 1;CH;DEUTCHGGXXX;Y;Y;N;Y;N;N
+30250;2026-12-02;N;;302500;30250;4;8660;GPB (Schweiz) AG;Zollikerstrasse;183;8032;Zürich;CH;RKBZCHZZXXX;Y;Y;N;N;N;N
+30251;2026-12-02;N;;302511;30251;4;8661;Rothschild & Co Bank AG;Postfach;;8034;Zürich;CH;ROTACHZZXXX;Y;Y;Y;Y;N;N
+30252;2026-12-02;N;;302526;30252;4;8663;PKB PRIVATE BANK SA;Via Serafina Balestra;1;6900;Lugano;CH;PKBSCH22XXX;Y;Y;Y;Y;N;N
+30253;2026-12-02;N;;302534;30253;4;8667;EFG Bank AG;Bleicherweg;8;8022;Zürich;CH;EFGBCHZZXXX;Y;Y;Y;Y;N;N
+30254;2026-12-02;N;;302542;30254;4;8689;HSBC Private Bank (Suisse) SA;Quai Général-Guisan;2;1211;Genève 1;CH;BLICCHGGXXX;Y;Y;Y;Y;N;N
+30256;2026-12-02;N;;302563;30256;4;8700;Citibank N.A., Sioux Falls;Bleicherweg;10;8010;Zürich;CH;CITICHZZXXX;Y;N;N;N;N;N
+30259;2026-12-02;N;;302595;30259;4;8705;Société Générale;Talacker;50;8021;Zürich;CH;SGABCHZZXXX;Y;Y;Y;Y;N;N
+30260;2026-12-02;N;;302605;30260;4;8719;Arab Bank (Switzerland) Ltd.;Place de Longemalle;10-12;1204;Genève;CH;ARBSCHZZXXX;Y;Y;Y;Y;N;N
+30261;2026-12-02;N;;302610;30261;4;8721;Gonet & Cie SA;Boulevard du Théâtre;6;1211;Genève 11;CH;GONECHGGXXX;Y;Y;Y;Y;N;N
+30262;2026-12-02;N;;302621;30262;4;8726;Bank of America Europe DAC, Dublin, Zurich Branch;Stockerhof, Stockerstrasse;23;8002;Zürich;CH;BOFACH2XXXX;Y;Y;Y;N;N;N
+30263;2026-12-02;N;;302636;30263;4;8727;Banque Cramer & Cie SA;Avenue de Miremont;22;1211;Genève 12;CH;CRAMCHGGXXX;Y;Y;Y;Y;N;N
+30264;2026-12-02;N;;302644;30264;4;8735;Barclays Bank (Suisse) SA;Chemin de Grange-Canal;18-20;1211;Genève 3;CH;BARCCHGGXXX;Y;Y;Y;Y;N;N
+30269;2026-12-02;N;;302697;30269;4;8756;Baumann & Cie KmG;St. Jakobs-Strasse;46;4002;Basel;CH;BAUMCHBBXXX;Y;Y;Y;Y;N;N
+30270;2026-12-02;N;;302702;30270;4;8757;Bank Vontobel AG;Gotthardstrasse;43;8022;Zürich;CH;VONTCHZZXXX;Y;Y;Y;Y;N;N
+30272;2026-12-02;N;;302723;30272;4;8761;Reichmuth & Co.;Rütligasse;1;6000;Luzern 7;CH;REICCH22XXX;Y;Y;Y;Y;N;N
+30273;2026-12-02;N;;302739;30273;4;8767;Bordier & Cie SCmA;Case postale 5515;;1211;Genève 11;CH;BORDCHGGXXX;Y;Y;Y;Y;N;N
+30275;2026-12-02;N;;302755;30275;4;8770;Mirabaud & Cie SA;Boulevard Georges-Favon;29;1211;Genève 11;CH;MIRACHGGXXX;Y;Y;Y;Y;N;N
+30277;2026-12-02;N;;302771;30277;4;8777;Piguet Galland & Cie SA;Rue de la Plaine;14;1401;Yverdon-les-Bains;CH;PIGUCH22XXX;Y;Y;Y;Y;N;N
+30281;2026-12-02;N;;302819;30281;4;30281;Pfandbriefbank schweizerischer Hypothekarinstitute AG;Nansenstrasse;16;8050;Zürich;CH;;Y;Y;N;N;N;N
+30283;2026-12-02;N;;302835;30283;4;8789;Habib Bank AG Zürich;Weinbergstrasse;59;8042;Zürich;CH;HBZUCHZZXXX;Y;Y;Y;Y;N;N
+30285;2026-12-02;N;;302851;30285;4;8797;IBKR Financial Services AG;Gubelstrasse;28;6300;Zug;CH;TMBECH22XXX;Y;Y;N;Y;N;N
+30286;2026-12-02;N;;302866;30286;4;8799;InCore Bank AG;Wiesenstrasse;17;8952;Schlieren;CH;INCOCHZZXXX;Y;Y;Y;Y;N;N
+30288;2026-12-02;N;;302882;30288;4;8803;BENDURA BANK AG;Schaaner Strasse;27;9487;Gamprin-Bendern;LI;HYIBLI22XXX;Y;Y;Y;Y;N;N
+30289;2026-12-02;N;;302898;30289;4;8806;Kaiser Partner Privatbank AG;Herrengasse;23;9490;Vaduz;LI;SERBLI22XXX;Y;Y;Y;N;N;N
+30290;2026-12-02;N;;302907;30290;4;8811;Bank Frick AG;Landstrasse;14;9496;Balzers;LI;BFRILI22XXX;Y;Y;Y;Y;N;N
+30291;2026-12-02;N;;302915;30291;4;8812;SIGMA Bank AG;Feldkircher Strasse;2;9494;Schaan;LI;VOAGLI22XXX;Y;Y;N;Y;N;N
+30295;2026-12-02;N;;302954;30295;4;8820;Founders Bank AG;Bahnhofstrasse;4;6430;Schwyz;CH;DOMICHZZXXX;Y;Y;Y;N;N;N
+30296;2026-12-02;N;;302962;30296;4;8822;CIM Banque SA;Rue Merle d'Aubigné;16;1211;Genève 6;CH;CIMMCHGGXXX;Y;Y;Y;Y;N;N
+30297;2026-12-02;N;;302978;30297;4;8825;TradeXBank AG;Gartenstrasse;24;8002;Zürich;CH;TXBZCHZZXXX;Y;Y;Y;N;N;N
+30299;2026-12-02;N;;302999;30299;4;8827;Arya Banque Privée SA;Place de la Fusterie 3 bis;;1211;Genève 1;CH;ABSGCHGGXXX;Y;Y;Y;Y;N;N
+303;2026-12-02;N;;003030;230;2;;UBS Switzerland AG;Bahnhofstrasse;45;8098;Zürich;CH;UBSWCHZHW03;Y;Y;Y;Y;Y;Y
+30308;2026-12-02;N;;303087;30005;4;230;UBS Switzerland AG;Bahnhofstrasse;45;8098;Zürich;CH;UBSWCHZH80A;Y;Y;Y;Y;N;N
+30311;2026-12-02;N;;303110;30311;4;8831;ABANCA CORPORACION BANCARIA S.A., BETANZOS;Quai des Bergues;27;1211;Genève 1;CH;CAGLCHGGXXX;Y;Y;Y;N;N;N
+30313;2026-12-02;N;;303136;30313;4;8838;Banque du Léman SA;Rue François-Bonivard;12;1201;Genève;CH;BLEMCHGGXXX;Y;Y;Y;Y;N;N
+30314;2026-12-02;N;;303144;30314;4;8839;EFG Bank AG (ex Quilvest (Switzerland) Ltd.);Füsslistrasse;6;8001;Zürich;CH;QVCHCHZHXXX;Y;Y;Y;N;N;N
+30315;2026-12-02;N;;303152;30315;4;8841;Banco Itaú (Suisse) SA;Bleicherweg;30;8002;Zürich;CH;ITAUCHZZXXX;Y;Y;Y;N;N;N
+30316;2026-12-02;N;;303168;30316;4;8842;Globalance Bank AG;Gartenstrasse;16;8002;Zürich;CH;GLBNCHZZXXX;Y;Y;Y;N;N;N
+30317;2026-12-02;N;;303173;30317;4;8843;Dukascopy Bank SA;Route de Pré-Bois;20;1215;Genève 15;CH;DUBACHGGXXX;Y;Y;Y;Y;N;N
+30318;2026-12-02;N;;303189;30318;4;8845;Helvetische Bank AG;Seefeldstrasse;215;8008;Zürich;CH;SFBFCH22XXX;Y;Y;Y;Y;N;N
+30319;2026-12-02;N;;303197;30319;4;8846;Aquila AG;Bahnhofstrasse;43;8001;Zürich;CH;AQULCHZZXXX;Y;Y;Y;N;N;N
+30321;2026-12-02;N;;303218;30321;4;83014;Sygnum Bank AG;Uetlibergstrasse;134A;8045;Zürich;CH;SYGNCHZZXXX;Y;Y;Y;Y;N;N
+30322;2026-12-02;N;;303223;30322;4;83018;AMINA Bank AG;Kolinplatz;15;6300;Zug;CH;SCRYCH22XXX;Y;Y;Y;Y;N;N
+30324;2026-12-02;N;;303247;30324;4;8865;Remaco Asset Management AG;Postfach 2282;;4020;Basel;CH;RMCOCHBBXXX;Y;Y;N;N;N;N
+30325;2026-12-02;N;;303255;30325;4;8866;LF Finance (Suisse) SA;Case postale 3667;;1211;Genève 3;CH;LFFSCHGGXXX;Y;Y;Y;N;N;N
+30326;2026-12-02;N;;303260;30326;4;8867;State Street Bank International GmbH, München, ZN Zürich;Kalanderplatz;5;8045;Zürich;CH;SSBECHZZXXX;Y;N;N;N;N;N
+30327;2026-12-02;N;;303271;30327;4;8871;Zähringer Privatbank AG;Schmiedenplatz;3;3011;Bern;CH;ZAPRCH22XXX;Y;Y;Y;Y;N;N
+30328;2026-12-02;N;;303286;30328;4;8899;BIZ Bank für Internationalen Zahlungsausgleich;Postfach;;4002;Basel;CH;BISBCHBBXXX;Y;Y;N;N;N;N
+30329;2026-12-02;N;;303294;30329;4;83006;Industrial and Commercial Bank of China Limited;Nüschelerstrasse;1;8001;Zürich;CH;ICBKCHZZXXX;Y;Y;Y;N;N;N
+30330;2026-12-02;N;;303303;30330;4;83007;JL Securities SA;Rue du Rhône;60;1204;Genève;CH;JLSECHGGXXX;Y;Y;N;N;N;N
+30331;2026-12-02;N;;303319;30331;4;83008;Fidurhône SA;Rue Muzy;8;1207;Genéve;CH;FIDHCHGGXXX;Y;Y;N;Y;N;N
+30333;2026-12-02;N;;303335;30333;4;83011;Privatbank Bellerive AG;Postfach;;8034;Zürich;CH;PRBECHZZXXX;Y;Y;Y;Y;N;N
+30334;2026-12-02;N;;303340;30334;4;30334;Yapeal AG;Gartenstrasse;14;8002;Zürich;CH;;Y;Y;Y;N;N;N
+304;2026-12-02;N;;003041;230;2;;UBS Switzerland AG;Bahnhofstrasse;45;8098;Zürich;CH;UBSWCHZHW04;Y;Y;Y;Y;Y;Y
+305;2026-12-02;N;;003056;230;2;;UBS Switzerland AG;Bahnhofstrasse;45;8098;Zürich;CH;UBSWCHZHW05;Y;Y;Y;Y;Y;Y
+30520;2026-12-02;N;;305209;30520;4;89095;Citibank N.A.;Canada Square / Canary Wharf;;E14 5LB;London;GB;CITIGB2LXXX;Y;Y;Y;N;N;N
+306;2026-12-02;N;;003064;230;2;;UBS Switzerland AG;Bahnhofstrasse;45;8098;Zürich;CH;UBSWCHZHW06;Y;Y;Y;Y;Y;Y
+30700;2026-12-02;N;;307004;30700;4;700;Zürcher Kantonalbank;Postfach;;8010;Zürich;CH;ZKBKCHZZ80A;Y;Y;Y;Y;N;N
+30761;2026-12-02;N;;307615;30761;4;761;Aargauische Kantonalbank;Bahnhofplatz;1;5001;Aarau;CH;KBAGCH22XXX;Y;Y;Y;Y;N;N
+30763;2026-12-02;N;;307631;30763;4;763;Appenzeller Kantonalbank;Postfach;;9050;Appenzell;CH;AIKACH22XXX;Y;Y;Y;Y;N;N
+30764;2026-12-02;N;;307646;30764;4;764;Banca dello Stato del Cantone Ticino;Viale H. Guisan;5;6501;Bellinzona;CH;BSCTCH22XXX;Y;Y;Y;Y;N;N
+30765;2026-12-02;N;;307654;30765;4;765;Banque Cantonale du Valais;Place des Cèdres;8;1951;Sion/Sitten;CH;BCVSCH2LXXX;Y;Y;Y;Y;N;N
+30766;2026-12-02;N;;307662;30766;4;766;Banque Cantonale Neuchâteloise;Case postale 275;;2001;Neuchâtel;CH;BCNNCH22XXX;Y;Y;Y;Y;N;N
+30767;2026-12-02;N;;307678;30767;4;767;Banque Cantonale Vaudoise;St-François;;1001;Lausanne;CH;BCVLCH2LXXX;Y;Y;Y;Y;N;N
+30768;2026-12-02;N;;307683;30768;4;768;Banque Cantonale de Fribourg;Bd de Pérolles;1;1701;Fribourg;CH;BEFRCH22XXX;Y;Y;Y;Y;N;N
+30769;2026-12-02;N;;307699;30769;4;769;Basellandschaftliche Kantonalbank;Postfach;;4410;Liestal;CH;BLKBCH22XXX;Y;Y;Y;Y;N;N
+30770;2026-12-02;N;;307706;30770;4;770;Basler Kantonalbank;Aeschenvorstadt;41;4051;Basel;CH;BKBBCHBBXXX;Y;Y;Y;Y;N;N
+30773;2026-12-02;N;;307738;30773;4;773;Glarner Kantonalbank;Postfach 365;;8750;Glarus;CH;GLKBCH22XXX;Y;Y;Y;Y;N;N
+30774;2026-12-02;N;;307743;30774;4;774;Graubündner Kantonalbank;Postfach;;7001;Chur;CH;GRKBCH2270A;Y;Y;Y;Y;N;N
+30777;2026-12-02;N;;307775;30777;4;777;Schwyzer Kantonalbank;Bahnhofstrasse;3;6431;Schwyz;CH;KBSZCH22XXX;Y;Y;Y;Y;N;N
+30778;2026-12-02;N;;307780;30778;4;778;Luzerner Kantonalbank AG;Pilatusstrasse;12;6002;Luzern;CH;LUKBCH2260A;Y;Y;Y;Y;N;N
+30779;2026-12-02;N;;307791;30779;4;779;Nidwaldner Kantonalbank;Stansstaderstrasse;54;6371;Stans;CH;NIKACH22XXX;Y;Y;Y;Y;N;N
+30780;2026-12-02;N;;307809;30780;4;780;Obwaldner Kantonalbank;Im Feld;2;6060;Sarnen;CH;OBWKCH22XXX;Y;Y;Y;Y;N;N
+30781;2026-12-02;N;;307817;30781;4;781;St. Galler Kantonalbank AG;Postfach;;9001;St. Gallen;CH;KBSGCH22XXX;Y;Y;Y;Y;N;N
+30782;2026-12-02;N;;307825;30782;4;782;Schaffhauser Kantonalbank;Vorstadt;53;8201;Schaffhausen;CH;SHKBCH2SXXX;Y;Y;Y;Y;N;N
+30784;2026-12-02;N;;307841;30784;4;784;Thurgauer Kantonalbank;Postfach;;8570;Weinfelden;CH;KBTGCH22XXX;Y;Y;Y;Y;N;N
+30785;2026-12-02;N;;307856;30785;4;785;Urner Kantonalbank;Postfach;;6460;Altdorf UR;CH;URKNCH22XXX;Y;Y;Y;Y;N;N
+30787;2026-12-02;N;;307872;30787;4;787;Zuger Kantonalbank;Postfach;;6301;Zug;CH;KBZGCH22XXX;Y;Y;Y;Y;N;N
+30788;2026-12-02;N;;307888;30788;4;788;Banque Cantonale de Genève;Case postale 2251;;1211;Genève 2;CH;BCGECHGGXXX;Y;Y;Y;Y;N;N
+30789;2026-12-02;N;;307893;30789;4;789;Banque Cantonale du Jura SA;Case postale 278;;2900;Porrentruy 2;CH;BCJUCH22XXX;Y;Y;Y;Y;N;N
+30790;2026-12-02;N;;307901;30790;4;790;Berner Kantonalbank AG;Bundesplatz;8;3001;Bern;CH;KBBECH22XXX;Y;Y;Y;Y;N;N
+308;2026-12-02;N;;003088;230;2;;UBS Switzerland AG;Bahnhofstrasse;45;8098;Zürich;CH;UBSWCHZHW08;Y;Y;Y;Y;Y;Y
+30808;2026-12-02;N;;308086;30808;4;80000;Raiffeisen;Raiffeisenplatz;;9001;St. Gallen;CH;RAIFCH22XXX;Y;Y;Y;Y;N;N
+31000;2026-12-02;Y;30005;;;;;;;;;;;;;;;;;
+31101;2026-12-02;N;;311015;31101;4;83041;Bivial AG;Industriestrasse;24;6300;Zug;CH;KLARCH22XXX;Y;Y;Y;Y;N;N
+315;2026-12-02;N;;003153;315;1;;UBS AG;Bahnhofstrasse;45;8098;Zürich;CH;UBSBCHZZXXX;Y;Y;Y;Y;N;Y
+31866;2026-12-02;Y;30005;;;;;;;;;;;;;;;;;
+31881;2026-12-02;Y;30005;;;;;;;;;;;;;;;;;
+4835;2026-12-02;Y;230;;;;;;;;;;;;;;;;;
+4866;2026-12-02;Y;230;;;;;;;;;;;;;;;;;
+5881;2026-12-02;Y;230;;;;;;;;;;;;;;;;;
+6180;2026-12-02;N;;061805;6180;1;;Crédit Mutuel de la Vallée SA;Grande Rue;22;1347;Sentier, Le;CH;RBABCH22180;Y;Y;Y;Y;Y;Y
+6182;2026-12-02;N;;061821;6182;1;;Caisse d'Epargne de Cossonay société coopérative;Rue du Temple;2;1304;Cossonay-Ville;CH;RBABCH22182;Y;Y;Y;Y;Y;Y
+6186;2026-12-02;N;;061868;6186;1;;Sparkasse Sense;Mariahilfstrasse;4;1712;Tafers/Tavel;CH;RBABCH22186;Y;Y;Y;Y;Y;Y
+61861;2026-12-02;N;;618614;6186;2;;Sparkasse Sense;F.X. Müllerstrasse;17;3185;Schmitten FR;CH;RBABCH22186;Y;Y;Y;Y;Y;Y
+6240;2026-12-02;N;;062408;6240;1;;Caisse d'Epargne Courtelary SA;Grand-Rue;45;2608;Courtelary;CH;RBABCH22240;Y;Y;Y;Y;Y;Y
+62401;2026-12-02;N;;624014;6240;2;;Caisse d'Epargne Courtelary SA;Grand-Rue;136;2720;Tramelan;CH;RBABCH22240;Y;Y;Y;Y;Y;Y
+62402;2026-12-02;N;;624022;6240;2;;Caisse d'Epargne Courtelary SA;Rue Francillon;31;2610;St-Imier;CH;RBABCH22240;Y;Y;Y;Y;Y;Y
+62403;2026-12-02;N;;624038;6240;2;;Caisse d'Epargne Courtelary SA;Rue du Collège;3;2605;Sonceboz-Sombeval;CH;RBABCH22240;Y;Y;Y;Y;Y;Y
+6300;2026-12-02;N;;063000;6300;1;;Valiant Bank AG;Bundesplatz;4;3001;Bern;CH;VABECH22XXX;Y;Y;Y;Y;Y;Y
+6313;2026-12-02;N;;063136;6313;1;;Bernerland Bank AG;Kirchgasse;2;3454;Sumiswald;CH;RBABCH22313;Y;Y;Y;Y;Y;Y
+6336;2026-12-02;N;;063366;6336;1;;Clientis AG;Gurtengasse;6;3000;Bern 7;CH;RBABCH22CLI;Y;Y;Y;Y;N;N
+6342;2026-12-02;N;;063420;6342;1;;SB Saanen Bank AG;Bahnhofstrasse;2;3792;Saanen;CH;RBABCH22342;Y;Y;Y;Y;Y;Y
+6363;2026-12-02;N;;063630;6363;1;;Bank SLM AG;Dorfplatz;5;3110;Münsingen;CH;RBABCH22363;Y;Y;Y;Y;Y;Y
+6374;2026-12-02;N;;063748;6374;1;;Spar+Leihkasse Riggisberg AG;Grabenstrasse;7;3132;Riggisberg;CH;RBABCH22374;Y;Y;Y;Y;Y;Y
+6382;2026-12-02;N;;063828;6382;1;;Burgerliche Ersparniskasse Bern Genossenschaft;Bärenplatz;8;3001;Bern;CH;RBABCH22382;Y;Y;Y;Y;Y;Y
+6387;2026-12-02;N;;063870;6387;1;;Ersparniskasse Affoltern i. E. AG;Postfach;;3462;Weier im Emmental;CH;RBABCH22387;Y;Y;Y;Y;Y;Y
+6395;2026-12-02;N;;063950;6395;1;;Entris Banking AG;Mattenstrasse;8;3073;Gümligen;CH;RBABCH22XXX;Y;Y;Y;Y;Y;N
+6428;2026-12-02;N;;064289;6428;1;;Clientis Sparkasse Oftringen Genossenschaft;Baslerstrasse;1;4665;Oftringen;CH;RBABCH22428;Y;Y;Y;Y;Y;Y
+6434;2026-12-02;N;;064347;6434;1;;Clientis Bank im Thal AG;Goldgasse;11;4710;Balsthal;CH;RBABCH22434;Y;Y;Y;Y;Y;Y
+6450;2026-12-02;N;;064507;6450;1;;Bank Oberaargau AG;Stadthausstrasse;1;4950;Huttwil;CH;RBABCH22450;Y;Y;Y;Y;Y;Y
+6575;2026-12-02;N;;065752;6575;1;;Clientis Bank Aareland AG;Hauptstrasse;10;5024;Küttigen;CH;RBABCH22575;Y;Y;Y;Y;Y;Y
+6588;2026-12-02;N;;065886;6588;1;;Bank Leerau Genossenschaft;Dorfstrasse;476;5054;Kirchleerau;CH;RBABCH22588;Y;Y;Y;Y;Y;Y
+6633;2026-12-02;N;;066337;6633;1;;Sparkasse Schwyz AG;Herrengasse;23;6431;Schwyz;CH;RBABCH22633;Y;Y;Y;Y;Y;Y
+6670;2026-12-02;N;;066703;6670;1;;Clientis Entlebucher Bank AG;Hauptstrasse;32;6170;Schüpfheim;CH;RBABCH22670;Y;Y;Y;Y;Y;Y
+66701;2026-12-02;N;;667017;6670;2;;Clientis Entlebucher Bank AG;Dorf;48;6162;Entlebuch;CH;RBABCH22670;Y;Y;Y;Y;Y;Y
+66702;2026-12-02;N;;667025;6670;2;;Clientis Entlebucher Bank AG;Bahnhofstrasse;2;6182;Escholzmatt;CH;RBABCH22670;Y;Y;Y;Y;Y;Y
+6807;2026-12-02;N;;068071;6807;1;;GRB Glarner Regionalbank Genossenschaft;Bahnhofstrasse;25;8762;Schwanden;CH;RBABCH22807;Y;Y;Y;Y;Y;Y
+6808;2026-12-02;N;;068086;6808;1;;Sparhafen Bank AG;Fraumünsterstrasse;21;8001;Zürich;CH;BSZHCHZZXXX;Y;Y;Y;Y;Y;Y
+6814;2026-12-02;N;;068140;6814;1;;Sparcassa 1816 Genossenschaft;Zugerstrasse;18;8820;Wädenswil;CH;RBABCH22814;Y;Y;Y;Y;Y;Y
+68141;2026-12-02;N;;681411;6814;2;;Sparcassa 1816 Genossenschaft;Dorfstrasse;11a;8805;Richterswil;CH;RBABCH22814;Y;Y;Y;Y;Y;Y
+68142;2026-12-02;N;;681426;6814;2;;Sparcassa 1816 Genossenschaft;Bahnhofplatz;9;8910;Affoltern am Albis;CH;RBABCH22814;Y;Y;Y;Y;Y;Y
+68143;2026-12-02;N;;681434;6814;2;;Sparcassa 1816 Genossenschaft;Stationsstrasse;7;8907;Wettswil;CH;RBABCH22814;Y;Y;Y;Y;Y;Y
+68144;2026-12-02;N;;681442;6814;2;;Sparcassa 1816 Genossenschaft;Albisstrasse;5;8932;Mettmenstetten;CH;RBABCH22814;Y;Y;Y;Y;Y;Y
+6824;2026-12-02;N;;068246;6824;1;;BANK ZIMMERBERG AG;Dorfplatz;1;8810;Horgen 1;CH;RBABCH22824;Y;Y;Y;Y;Y;Y
+68241;2026-12-02;N;;682418;6824;2;;BANK ZIMMERBERG AG;Alte Landstrasse;29;8942;Oberrieden;CH;RBABCH22824;Y;Y;Y;Y;Y;Y
+68242;2026-12-02;N;;682423;6824;2;;BANK ZIMMERBERG AG;Vorderi Siten;1;8816;Hirzel;CH;RBABCH22824;Y;Y;Y;Y;Y;Y
+6828;2026-12-02;N;;068283;6828;1;;acrevis Bank AG (ex Regiobank Männedorf);Bahnhofstrasse;14;8708;Männedorf;CH;RBABCH22828;Y;Y;Y;Y;Y;Y
+6830;2026-12-02;N;;068306;6830;1;;Lienhardt & Partner Privatbank Zürich AG;Rämistrasse;23;8024;Zürich;CH;RBABCH22830;Y;Y;Y;Y;Y;Y
+6835;2026-12-02;N;;068359;6835;1;;Ersparniskasse Schaffhausen AG;Münsterplatz;34;8201;Schaffhausen;CH;RBABCH22835;Y;Y;Y;Y;Y;Y
+6850;2026-12-02;N;;068501;6850;1;;Bank Avera Genossenschaft;Spitalstrasse;2;8620;Wetzikon ZH;CH;RBABCH22850;Y;Y;Y;Y;Y;Y
+6858;2026-12-02;N;;068585;6858;1;;BS Bank Schaffhausen AG;Klettgauerplatz;3;8213;Neunkirch;CH;RBABCH22858;Y;Y;Y;Y;Y;Y
+6866;2026-12-02;N;;068665;6866;1;;Spar- und Leihkasse Thayngen AG;Bahnhofstrasse;32;8240;Thayngen;CH;RBABCH22866;Y;Y;Y;Y;Y;Y
+6875;2026-12-02;N;;068750;6875;1;;Leihkasse Stammheim AG;Hauptstrasse;6;8477;Oberstammheim;CH;RBABCH22875;Y;Y;Y;Y;Y;Y
+6877;2026-12-02;N;;068776;6877;1;;Zürcher Landbank AG;Lindenplatz;3;8353;Elgg;CH;RBABCH22877;Y;Y;Y;Y;Y;Y
+6888;2026-12-02;N;;068887;6888;1;;Bank BSU Genossenschaft;Bankstrasse;21;8610;Uster 1;CH;RBABCH22888;Y;Y;Y;Y;Y;Y
+6900;2026-12-02;N;;069001;6900;1;;acrevis Bank AG;Marktplatz;1;9004;St. Gallen;CH;ACRGCH22XXX;Y;Y;Y;Y;Y;Y
+6920;2026-12-02;N;;069208;6920;1;;Alpha RHEINTAL Bank AG;Bahnhofstrasse;2;9435;Heerbrugg;CH;ARBHCH22XXX;Y;Y;Y;Y;Y;Y
+6935;2026-12-02;N;;069358;6935;1;;Clientis Bank Oberuzwil AG;Wiesentalstrasse;7;9242;Oberuzwil;CH;RBABCH22935;Y;Y;Y;Y;Y;Y
+6955;2026-12-02;N;;069555;6955;1;;Clientis Bank Toggenburg AG;Harfengrund;2;9533;Kirchberg SG;CH;RBABCH22955;Y;Y;Y;Y;Y;Y
+6964;2026-12-02;N;;069640;6964;1;;Bank in Zuzwil;Mitteldorfstrasse;48;9524;Zuzwil SG;CH;RBABCH22964;Y;Y;Y;Y;Y;Y
+6977;2026-12-02;N;;069778;6977;1;;Clientis Bank Thur Genossenschaft;Kappler Strasse;21;9642;Ebnat-Kappel;CH;RBABCH22977;Y;Y;Y;Y;Y;Y
+6980;2026-12-02;N;;069806;6980;1;;Biene Bank im Rheintal Genossenschaft;Rorschacherstrasse;9;9450;Altstätten SG;CH;RBABCH22980;Y;Y;Y;Y;Y;Y
+700;2026-12-02;N;;007005;700;1;;Zürcher Kantonalbank;Postfach;;8010;Zürich;CH;ZKBKCHZZ80A;Y;Y;Y;Y;Y;Y
+702;2026-12-02;N;;007021;700;2;;Zürcher Kantonalbank;Wiedikon (ex. Enge);;8036;Zürich;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+703;2026-12-02;N;;007036;700;2;;Zürcher Kantonalbank;(Limmatquai);;8010;Zürich;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+704;2026-12-02;N;;007044;700;2;;Zürcher Kantonalbank;Postfach;;8712;Stäfa;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+705;2026-12-02;N;;007052;700;2;;Zürcher Kantonalbank;Postfach;;8604;Volketswil;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+706;2026-12-02;N;;007068;700;2;;Zürcher Kantonalbank;Postfach;;8953;Dietikon 1;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+708;2026-12-02;N;;007089;700;2;;Zürcher Kantonalbank;Affoltern;;8046;Zürich;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+709;2026-12-02;N;;007097;700;2;;Zürcher Kantonalbank;Postfach;;8902;Urdorf;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+710;2026-12-02;N;;007102;700;2;;Zürcher Kantonalbank;Postfach;;8126;Zumikon;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+711;2026-12-02;N;;007118;700;2;;Zürcher Kantonalbank;Altstetten;;8048;Zürich;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+712;2026-12-02;N;;007123;700;2;;Zürcher Kantonalbank;(Aussersihl);;8036;Zürich;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+713;2026-12-02;N;;007139;700;2;;Zürcher Kantonalbank;Neumünster;;8032;Zürich;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+714;2026-12-02;N;;007147;700;2;;Zürcher Kantonalbank;Unterstrass;;8042;Zürich;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+715;2026-12-02;N;;007155;700;2;;Zürcher Kantonalbank;Wiedikon;;8036;Zürich;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+716;2026-12-02;N;;007160;700;2;;Zürcher Kantonalbank;Prime Tower, Hardstrasse;201;8005;Zürich;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+717;2026-12-02;N;;007171;700;2;;Zürcher Kantonalbank;Wollishofen;;8038;Zürich;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+718;2026-12-02;N;;007186;700;2;;Zürcher Kantonalbank;Schwamendingen;;8051;Zürich;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+719;2026-12-02;N;;007194;700;2;;Zürcher Kantonalbank;Seebach;;8052;Zürich;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+720;2026-12-02;N;;007203;700;2;;Zürcher Kantonalbank;Albisrieden;;8047;Zürich;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+721;2026-12-02;N;;007219;700;2;;Zürcher Kantonalbank;Postfach;;8910;Affoltern am Albis;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+722;2026-12-02;N;;007227;700;2;;Zürcher Kantonalbank;Postfach;;8450;Andelfingen;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+723;2026-12-02;N;;007235;700;2;;Zürcher Kantonalbank;Postfach;;8494;Bauma;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+724;2026-12-02;N;;007240;700;2;;Zürcher Kantonalbank;Postfach;;8180;Bülach;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+725;2026-12-02;N;;007251;700;2;;Zürcher Kantonalbank;Postfach;;8157;Dielsdorf;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+726;2026-12-02;N;;007266;700;2;;Zürcher Kantonalbank;Postfach;;8810;Horgen 1;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+727;2026-12-02;N;;007274;700;2;;Zürcher Kantonalbank;Postfach;;8706;Meilen;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+728;2026-12-02;N;;007282;700;2;;Zürcher Kantonalbank;Oerlikon;;8050;Zürich;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+729;2026-12-02;N;;007298;700;2;;Zürcher Kantonalbank;Postfach;;8630;Rüti ZH;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+730;2026-12-02;N;;007307;700;2;;Zürcher Kantonalbank;Postfach;;8610;Uster 1;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+731;2026-12-02;N;;007315;700;2;;Zürcher Kantonalbank;Postfach;;8636;Wald ZH;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+732;2026-12-02;N;;007320;700;2;;Zürcher Kantonalbank;Postfach;;8401;Winterthur;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+733;2026-12-02;N;;007331;700;2;;Zürcher Kantonalbank;Postfach;;8307;Effretikon;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+734;2026-12-02;N;;007346;700;2;;Zürcher Kantonalbank;Witikon;;8053;Zürich;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+735;2026-12-02;N;;007354;700;2;;Zürcher Kantonalbank;Postfach;;8132;Egg b. Zürich;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+736;2026-12-02;N;;007362;700;2;;Zürcher Kantonalbank;Höngg;;8049;Zürich;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+737;2026-12-02;N;;007378;700;2;;Zürcher Kantonalbank;Klusplatz;;8032;Zürich;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+738;2026-12-02;N;;007383;700;2;;Zürcher Kantonalbank;Postfach;;8152;Glattbrugg;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+739;2026-12-02;N;;007399;700;2;;Zürcher Kantonalbank;Postfach 17;;8634;Hombrechtikon;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+740;2026-12-02;N;;007406;700;2;;Zürcher Kantonalbank;Postfach;;8600;Dübendorf 1;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+741;2026-12-02;N;;007414;700;2;;Zürcher Kantonalbank;Postfach;;8193;Eglisau;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+742;2026-12-02;N;;007422;700;2;;Zürcher Kantonalbank;Postfach;;8320;Fehraltorf;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+743;2026-12-02;N;;007438;700;2;;Zürcher Kantonalbank;Postfach;;8245;Feuerthalen;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+744;2026-12-02;N;;007443;700;2;;Zürcher Kantonalbank;Postfach;;8302;Kloten;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+745;2026-12-02;N;;007459;700;2;;Zürcher Kantonalbank;Postfach;;8700;Küsnacht ZH;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+746;2026-12-02;N;;007467;700;2;;Zürcher Kantonalbank;Postfach;;8708;Männedorf;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+747;2026-12-02;N;;007475;700;2;;Zürcher Kantonalbank;Postfach;;8805;Richterswil;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+748;2026-12-02;N;;007480;700;2;;Zürcher Kantonalbank;Postfach;;8952;Schlieren;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+749;2026-12-02;N;;007491;700;2;;Zürcher Kantonalbank;Postfach;;8800;Thalwil;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+750;2026-12-02;N;;007509;700;2;;Zürcher Kantonalbank;Postfach;;8488;Turbenthal;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+751;2026-12-02;N;;007517;700;2;;Zürcher Kantonalbank;Postfach;;8304;Wallisellen;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+752;2026-12-02;N;;007525;700;2;;Zürcher Kantonalbank;Postfach;;8330;Pfäffikon ZH;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+753;2026-12-02;N;;007530;700;2;;Zürcher Kantonalbank;Oberwinterthur;;8404;Winterthur;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+754;2026-12-02;N;;007541;700;2;;Zürcher Kantonalbank;Postfach;;8340;Hinwil;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+755;2026-12-02;N;;007556;700;2;;Zürcher Kantonalbank;Postfach;;8622;Wetzikon ZH 2;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+756;2026-12-02;N;;007564;700;2;;Zürcher Kantonalbank;Postfach;;8105;Regensdorf 1;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+757;2026-12-02;N;;007572;700;2;;Zürcher Kantonalbank;Postfach;;8820;Wädenswil;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+758;2026-12-02;N;;007588;700;2;;Zürcher Kantonalbank;Postfach;;8134;Adliswil 1;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+759;2026-12-02;N;;007593;700;2;;Zürcher Kantonalbank;Postfach;;8303;Bassersdorf;CH;ZKBKCHZZ80A;Y;Y;N;Y;Y;Y
+761;2026-12-02;N;;007616;761;1;;Aargauische Kantonalbank;Bahnhofplatz;1;5001;Aarau;CH;KBAGCH22XXX;Y;Y;Y;Y;Y;Y
+763;2026-12-02;N;;007632;763;1;;Appenzeller Kantonalbank;Postfach;;9050;Appenzell;CH;AIKACH22XXX;Y;Y;Y;Y;Y;Y
+764;2026-12-02;N;;007648;764;1;;Banca dello Stato del Cantone Ticino;Viale H. Guisan;5;6501;Bellinzona;CH;BSCTCH22XXX;Y;Y;Y;Y;Y;Y
+76410;2026-12-02;N;;764103;764;2;;Banca dello Stato del Cantone Ticino;Via Pioda;7;6901;Lugano;CH;BSCTCH22LUG;Y;Y;Y;N;Y;N
+76411;2026-12-02;N;;764119;764;2;;Banca dello Stato del Cantone Ticino;Molino Nuovo;;6900;Lugano;CH;BSCTCH22XXX;Y;Y;Y;N;Y;N
+76412;2026-12-02;N;;764127;764;2;;Banca dello Stato del Cantone Ticino;Via Pietro Fontana;;6950;Tesserete;CH;BSCTCH22XXX;Y;Y;Y;N;Y;N
+76420;2026-12-02;N;;764207;764;2;;Banca dello Stato del Cantone Ticino;Via Trevani;;6601;Locarno;CH;BSCTCH22LOC;Y;Y;Y;N;Y;N
+76430;2026-12-02;N;;764306;764;2;;Banca dello Stato del Cantone Ticino;Corso San Gottardo;4;6830;Chiasso 1;CH;BSCTCH22CHI;Y;Y;Y;N;Y;N
+76440;2026-12-02;N;;764409;764;2;;Banca dello Stato del Cantone Ticino;Corso Bello;3;6850;Mendrisio;CH;BSCTCH22XXX;Y;Y;Y;N;Y;N
+76450;2026-12-02;N;;764501;764;2;;Banca dello Stato del Cantone Ticino;Via Pini;2;6710;Biasca;CH;BSCTCH22XXX;Y;Y;Y;N;Y;N
+76460;2026-12-02;N;;764604;764;2;;Banca dello Stato del Cantone Ticino;Viale Papio;5;6612;Ascona;CH;BSCTCH22XXX;Y;Y;Y;N;Y;N
+76470;2026-12-02;N;;764708;764;2;;Banca dello Stato del Cantone Ticino;Via Cantonale;;6982;Agno;CH;BSCTCH22XXX;Y;Y;Y;N;Y;N
+765;2026-12-02;N;;007653;765;1;;Banque Cantonale du Valais;Place des Cèdres;8;1951;Sion/Sitten;CH;BCVSCH2LXXX;Y;Y;Y;Y;Y;Y
+766;2026-12-02;N;;007669;766;1;;Banque Cantonale Neuchâteloise;Case postale 275;;2001;Neuchâtel;CH;BCNNCH22XXX;Y;Y;Y;Y;Y;Y
+767;2026-12-02;N;;007677;767;1;;Banque Cantonale Vaudoise;St-François;;1001;Lausanne;CH;BCVLCH2LXXX;Y;Y;Y;Y;Y;Y
+76711;2026-12-02;N;;767115;767;2;;Banque Cantonale Vaudoise;Bel-Air;;1002;Lausanne;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76712;2026-12-02;N;;767120;767;2;;Banque Cantonale Vaudoise;Case postale;;1860;Aigle;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76713;2026-12-02;N;;767131;767;2;;Banque Cantonale Vaudoise;Case postale;;1170;Aubonne;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76714;2026-12-02;N;;767146;767;2;;Banque Cantonale Vaudoise;Case postale;;1580;Avenches;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76715;2026-12-02;N;;767154;767;2;;Banque Cantonale Vaudoise;Case postale;;1880;Bex;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76716;2026-12-02;N;;767162;767;2;;Banque Cantonale Vaudoise;Case postale;;1660;Château-d'Oex;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76717;2026-12-02;N;;767178;767;2;;Banque Cantonale Vaudoise;Case postale;;1304;Cossonay-Ville;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76718;2026-12-02;N;;767183;767;2;;Banque Cantonale Vaudoise;Case postale;;1096;Cully;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76719;2026-12-02;N;;767199;767;2;;Banque Cantonale Vaudoise;Case postale;;1040;Echallens;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76720;2026-12-02;N;;767206;767;2;;Banque Cantonale Vaudoise;Case postale;;1422;Grandson;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76721;2026-12-02;N;;767214;767;2;;Banque Cantonale Vaudoise;Case postale;;1095;Lutry;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76722;2026-12-02;N;;767222;767;2;;Banque Cantonale Vaudoise;Case postale;;1820;Montreux 1;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76723;2026-12-02;N;;767238;767;2;;Banque Cantonale Vaudoise;Case postale;;1110;Morges 1;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76724;2026-12-02;N;;767243;767;2;;Banque Cantonale Vaudoise;Case postale;;1510;Moudon;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76725;2026-12-02;N;;767259;767;2;;Banque Cantonale Vaudoise;Case postale;;1260;Nyon;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76726;2026-12-02;N;;767267;767;2;;Banque Cantonale Vaudoise;Case postale;;1350;Orbe;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76727;2026-12-02;N;;767275;767;2;;Banque Cantonale Vaudoise;Case postale;;1610;Oron-la-Ville;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76728;2026-12-02;N;;767280;767;2;;Banque Cantonale Vaudoise;Case postale 64;;1530;Payerne;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76729;2026-12-02;N;;767291;767;2;;Banque Cantonale Vaudoise;Case postale;;1020;Renens VD;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76730;2026-12-02;N;;767309;767;2;;Banque Cantonale Vaudoise;Case postale;;1180;Rolle;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76731;2026-12-02;N;;767317;767;2;;Banque Cantonale Vaudoise;Case postale;;1450;Ste-Croix;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76732;2026-12-02;N;;767325;767;2;;Banque Cantonale Vaudoise;Case postale;;1347;Sentier, Le;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76733;2026-12-02;N;;767330;767;2;;Banque Cantonale Vaudoise;Case postale;;1337;Vallorbe;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76734;2026-12-02;N;;767341;767;2;;Banque Cantonale Vaudoise;Case postale;;1800;Vevey 1;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76735;2026-12-02;N;;767356;767;2;;Banque Cantonale Vaudoise;Case postale;;1401;Yverdon-les-Bains;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76736;2026-12-02;N;;767364;767;2;;Banque Cantonale Vaudoise;Case postale;;1814;Tour-de-Peilz, La;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76737;2026-12-02;N;;767372;767;2;;Banque Cantonale Vaudoise;Case postale;;1844;Villeneuve VD;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76738;2026-12-02;N;;767388;767;2;;Banque Cantonale Vaudoise;Case postale;;1008;Prilly;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76739;2026-12-02;N;;767393;767;2;;Banque Cantonale Vaudoise;Place de la Gare;;1000;Lausanne;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76740;2026-12-02;N;;767401;767;2;;Banque Cantonale Vaudoise;Case postale;;1854;Leysin;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76741;2026-12-02;N;;767416;767;2;;Banque Cantonale Vaudoise;Case postale;;1884;Villars-sur-Ollon;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76742;2026-12-02;N;;767424;767;2;;Banque Cantonale Vaudoise;Case postale;;1815;Clarens;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76743;2026-12-02;N;;767432;767;2;;Banque Cantonale Vaudoise;Case postale;;1196;Gland;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76744;2026-12-02;N;;767448;767;2;;Banque Cantonale Vaudoise;Case postale;;1009;Pully;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76745;2026-12-02;N;;767453;767;2;;Banque Cantonale Vaudoise;Case postale;;1033;Cheseaux-sur-Lausanne;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76746;2026-12-02;N;;767469;767;2;;Banque Cantonale Vaudoise;Chailly;;1000;Lausanne 12;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76747;2026-12-02;N;;767477;767;2;;Banque Cantonale Vaudoise;La Sallaz;;1010;Lausanne 10;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76748;2026-12-02;N;;767485;767;2;;Banque Cantonale Vaudoise;Case postale;;1865;Diablerets, Les;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76749;2026-12-02;N;;767490;767;2;;Banque Cantonale Vaudoise;Ouchy;;1000;Lausanne 6;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76750;2026-12-02;N;;767504;767;2;;Banque Cantonale Vaudoise;Case postale;;1030;Bussigny-près-Lausanne;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76751;2026-12-02;N;;767512;767;2;;Banque Cantonale Vaudoise;Pontaise;;1018;Lausanne 18;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76752;2026-12-02;N;;767528;767;2;;Banque Cantonale Vaudoise;Case postale;;1305;Penthalaz;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76753;2026-12-02;N;;767533;767;2;;Banque Cantonale Vaudoise;Case postale;;1296;Coppet;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76754;2026-12-02;N;;767549;767;2;;Banque Cantonale Vaudoise;Case postale;;1023;Crissier;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76755;2026-12-02;N;;767557;767;2;;Banque Cantonale Vaudoise;Bellevaux;;1000;Lausanne 8;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76756;2026-12-02;N;;767565;767;2;;Banque Cantonale Vaudoise;Case postale;;1522;Lucens;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76758;2026-12-02;N;;767581;767;2;;Banque Cantonale Vaudoise;Case postale;;1373;Chavornay;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76761;2026-12-02;N;;767613;767;2;;Banque Cantonale Vaudoise;Case postale;;1807;Blonay;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76762;2026-12-02;N;;767629;767;2;;Banque Cantonale Vaudoise;Case postale;;1071;Chexbres;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76763;2026-12-02;N;;767637;767;2;;Banque Cantonale Vaudoise;Cour;;1000;Lausanne 3;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76764;2026-12-02;N;;767645;767;2;;Banque Cantonale Vaudoise;Case postale;;1073;Savigny;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76765;2026-12-02;N;;767650;767;2;;Banque Cantonale Vaudoise;Route de Divonne;;1260;Nyon;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+76766;2026-12-02;N;;767661;767;2;;Banque Cantonale Vaudoise;Case postale;;1066;Epalinges;CH;BCVLCH2LXXX;Y;Y;N;Y;Y;Y
+768;2026-12-02;N;;007685;768;1;;Banque Cantonale de Fribourg;Bd de Pérolles;1;1701;Fribourg;CH;BEFRCH22XXX;Y;Y;Y;Y;Y;Y
+76822;2026-12-02;N;;768224;768;2;;Banque Cantonale de Fribourg;Rue de Romont;;1701;Fribourg;CH;BEFRCH22XXX;Y;Y;Y;Y;Y;Y
+76823;2026-12-02;N;;768232;768;2;;Banque Cantonale de Fribourg;Case postale;;1630;Bulle;CH;BEFRCH22XXX;Y;Y;Y;Y;Y;Y
+76824;2026-12-02;N;;768248;768;2;;Banque Cantonale de Fribourg;Case postale;;1618;Châtel-St-Denis;CH;BEFRCH22XXX;Y;Y;Y;Y;Y;Y
+76825;2026-12-02;N;;768253;768;2;;Freiburger Kantonalbank;Postfach;;3210;Kerzers;CH;BEFRCH22XXX;Y;Y;Y;Y;Y;Y
+76826;2026-12-02;N;;768269;768;2;;Banque Cantonale de Fribourg;Case postale;;1564;Domdidier;CH;BEFRCH22XXX;Y;Y;Y;Y;Y;Y
+76827;2026-12-02;N;;768277;768;2;;Banque Cantonale de Fribourg;Case postale;;1470;Estavayer-le-Lac;CH;BEFRCH22XXX;Y;Y;Y;Y;Y;Y
+76828;2026-12-02;N;;768285;768;2;;Banque Cantonale de Fribourg;Case postale;;1726;Farvagny-le-Grand;CH;BEFRCH22XXX;Y;Y;Y;Y;Y;Y
+76829;2026-12-02;N;;768290;768;2;;Freiburger Kantonalbank;Postfach;;3280;Murten/Morat;CH;BEFRCH22XXX;Y;Y;Y;Y;Y;Y
+76830;2026-12-02;N;;768304;768;2;;Banque Cantonale de Fribourg;Case postale;;1680;Romont FR;CH;BEFRCH22XXX;Y;Y;Y;Y;Y;Y
+76831;2026-12-02;N;;768312;768;2;;Freiburger Kantonalbank;Postfach;;1712;Tafers/Tavel;CH;BEFRCH22XXX;Y;Y;Y;Y;Y;Y
+76832;2026-12-02;N;;768328;768;2;;Freiburger Kantonalbank;Guin;;3186;Düdingen;CH;BEFRCH22XXX;Y;Y;Y;Y;Y;Y
+76833;2026-12-02;N;;768333;768;2;;Banque Cantonale de Fribourg;Bourg;;1702;Fribourg;CH;BEFRCH22XXX;Y;Y;Y;Y;Y;Y
+76834;2026-12-02;N;;768349;768;2;;Banque Cantonale de Fribourg;Case postale;;1616;Attalens;CH;BEFRCH22XXX;Y;Y;Y;Y;Y;Y
+76835;2026-12-02;N;;768357;768;2;;Banque Cantonale de Fribourg;Case postale;;1784;Courtepin;CH;BEFRCH22XXX;Y;Y;Y;Y;Y;Y
+76836;2026-12-02;N;;768365;768;2;;Freiburger Kantonalbank;Postfach;;3175;Flamatt;CH;BEFRCH22XXX;Y;Y;Y;Y;Y;Y
+76837;2026-12-02;N;;768370;768;2;;Banque Cantonale de Fribourg;Case postale;;1754;Avry-sur-Matran;CH;BEFRCH22XXX;Y;Y;Y;Y;Y;Y
+76838;2026-12-02;N;;768381;768;2;;Banque Cantonale de Fribourg;Schönberg;;1707;Fribourg;CH;BEFRCH22XXX;Y;Y;Y;Y;Y;Y
+76839;2026-12-02;N;;768396;768;2;;Banque Cantonale de Fribourg;Hôpital Cantonal;;1708;Fribourg;CH;BEFRCH22XXX;Y;Y;Y;Y;Y;Y
+76840;2026-12-02;N;;768408;768;2;;Banque Cantonale de Fribourg;Case postale;;1731;Ependes FR;CH;BEFRCH22XXX;Y;Y;Y;Y;Y;Y
+76841;2026-12-02;N;;768413;768;2;;Banque Cantonale de Fribourg;Case postale;;1637;Charmey (Gruyère);CH;BEFRCH22XXX;Y;Y;Y;Y;Y;Y
+76842;2026-12-02;N;;768429;768;2;;Banque Cantonale de Fribourg;Postfach;;1716;Plaffeien;CH;BEFRCH22XXX;Y;Y;Y;Y;Y;Y
+76843;2026-12-02;N;;768437;768;2;;Banque Cantonale de Fribourg;Case postale;;1611;Crêt, Le;CH;BEFRCH22XXX;Y;Y;Y;Y;Y;Y
+769;2026-12-02;N;;007690;769;1;;Basellandschaftliche Kantonalbank;Postfach;;4410;Liestal;CH;BLKBCH22XXX;Y;Y;Y;Y;Y;Y
+770;2026-12-02;N;;007704;770;1;;Basler Kantonalbank;Aeschenvorstadt;41;4051;Basel;CH;BKBBCHBBXXX;Y;Y;Y;Y;Y;Y
+773;2026-12-02;N;;007733;773;1;;Glarner Kantonalbank;Postfach 365;;8750;Glarus;CH;GLKBCH22XXX;Y;Y;Y;Y;Y;Y
+774;2026-12-02;N;;007749;774;1;;Graubündner Kantonalbank;Postfach;;7001;Chur;CH;GRKBCH2270A;Y;Y;Y;Y;Y;Y
+777;2026-12-02;N;;007770;777;1;;Schwyzer Kantonalbank;Bahnhofstrasse;3;6431;Schwyz;CH;KBSZCH22XXX;Y;Y;Y;Y;Y;Y
+77711;2026-12-02;N;;777110;777;2;;Schwyzer Kantonalbank;Hauptstrasse;61;8840;Einsiedeln;CH;KBSZCH22XXX;Y;Y;Y;Y;Y;Y
+77712;2026-12-02;N;;777121;777;2;;Schwyzer Kantonalbank;Mittlere Bahnhofstrasse;5;8853;Lachen SZ;CH;KBSZCH22XXX;Y;Y;Y;Y;Y;Y
+77713;2026-12-02;N;;777136;777;2;;Schwyzer Kantonalbank;Glarnerstrasse;7;8854;Siebnen;CH;KBSZCH22XXX;Y;Y;Y;Y;Y;Y
+77714;2026-12-02;N;;777144;777;2;;Schwyzer Kantonalbank;Bahnhofstrasse;29;6440;Brunnen;CH;KBSZCH22XXX;Y;Y;Y;Y;Y;Y
+77715;2026-12-02;N;;777152;777;2;;Schwyzer Kantonalbank;Bahnhofstrasse;8;6403;Küssnacht am Rigi;CH;KBSZCH22XXX;Y;Y;Y;Y;Y;Y
+77716;2026-12-02;N;;777168;777;2;;Schwyzer Kantonalbank;Gotthardstrasse;21;6415;Arth;CH;KBSZCH22XXX;Y;Y;Y;Y;Y;Y
+77717;2026-12-02;N;;777173;777;2;;Schwyzer Kantonalbank;Bahnhofstrasse;6;8808;Pfäffikon SZ;CH;KBSZCH22XXX;Y;Y;Y;Y;Y;Y
+77718;2026-12-02;N;;777189;777;2;;Schwyzer Kantonalbank;Parkstrasse;1;6410;Goldau;CH;KBSZCH22XXX;Y;Y;Y;Y;Y;Y
+77719;2026-12-02;N;;777197;777;2;;Schwyzer Kantonalbank;Dorfplatz;2;8832;Wollerau;CH;KBSZCH22XXX;Y;Y;Y;Y;Y;Y
+77720;2026-12-02;N;;777202;777;2;;Schwyzer Kantonalbank;Poststrasse;2;6442;Gersau;CH;KBSZCH22XXX;Y;Y;Y;Y;Y;Y
+77721;2026-12-02;N;;777218;777;2;;Schwyzer Kantonalbank;Bahnhofstrasse;1;6418;Rothenthurm;CH;KBSZCH22XXX;Y;Y;Y;Y;Y;Y
+77722;2026-12-02;N;;777223;777;2;;Schwyzer Kantonalbank;Gotthardstrasse;62;6438;Ibach;CH;KBSZCH22XXX;Y;Y;Y;Y;Y;Y
+77723;2026-12-02;N;;777239;777;2;;Schwyzer Kantonalbank;Bahnhofstrasse;132;6423;Seewen SZ;CH;KBSZCH22XXX;Y;Y;Y;Y;Y;Y
+77724;2026-12-02;N;;777247;777;2;;Schwyzer Kantonalbank;Postplatz;3;6422;Steinen;CH;KBSZCH22XXX;Y;Y;Y;Y;Y;Y
+77725;2026-12-02;N;;777255;777;2;;Schwyzer Kantonalbank;Hauptstrasse;25;6436;Muotathal;CH;KBSZCH22XXX;Y;Y;Y;Y;Y;Y
+77726;2026-12-02;N;;777260;777;2;;Schwyzer Kantonalbank;Waagtalstrasse;;8842;Unteriberg;CH;KBSZCH22XXX;Y;Y;Y;Y;Y;Y
+77727;2026-12-02;N;;777271;777;2;;Schwyzer Kantonalbank;Mythen-Center;;6438;Ibach;CH;KBSZCH22XXX;Y;Y;Y;Y;Y;Y
+77728;2026-12-02;N;;777286;777;2;;Schwyzer Kantonalbank;Kantonsstrasse;102;8807;Freienbach;CH;KBSZCH22XXX;Y;Y;Y;Y;Y;Y
+77729;2026-12-02;N;;777294;777;2;;Schwyzer Kantonalbank;Seedamm-Center;;8808;Pfäffikon SZ;CH;KBSZCH22XXX;Y;Y;Y;Y;Y;Y
+77730;2026-12-02;N;;777303;777;2;;Schwyzer Kantonalbank;Dorfstrasse;10;6417;Sattel;CH;KBSZCH22XXX;Y;Y;Y;Y;Y;Y
+77731;2026-12-02;N;;777319;777;2;;Schwyzer Kantonalbank;Säntisstrasse;2;8856;Tuggen;CH;KBSZCH22XXX;Y;Y;Y;Y;Y;Y
+77732;2026-12-02;N;;777327;777;2;;Schwyzer Kantonalbank;Pfäffikonerstrasse;1;8834;Schindellegi;CH;KBSZCH22XXX;Y;Y;Y;Y;Y;Y
+77733;2026-12-02;N;;777335;777;2;;Schwyzer Kantonalbank;Zürcherstrasse;6;8852;Altendorf;CH;KBSZCH22XXX;Y;Y;Y;Y;Y;Y
+77734;2026-12-02;N;;777340;777;2;;Schwyzer Kantonalbank;Kreuzwiesmarkt;;8864;Reichenburg;CH;KBSZCH22XXX;Y;Y;Y;Y;Y;Y
+778;2026-12-02;N;;007781;778;1;;Luzerner Kantonalbank AG;Pilatusstrasse;12;6002;Luzern;CH;LUKBCH2260A;Y;Y;Y;Y;Y;Y
+77811;2026-12-02;N;;778111;778;2;;Luzerner Kantonalbank AG;Vorstadt;11;6130;Willisau;CH;LUKBCH2260A;Y;Y;Y;Y;Y;Y
+77812;2026-12-02;N;;778126;778;2;;Luzerner Kantonalbank AG;Hauptstrasse;31;6170;Schüpfheim;CH;LUKBCH2260A;Y;Y;Y;Y;Y;Y
+77813;2026-12-02;N;;778134;778;2;;Luzerner Kantonalbank AG;Oberstadt;7;6210;Sursee;CH;LUKBCH2260A;Y;Y;Y;Y;Y;Y
+77814;2026-12-02;N;;778142;778;2;;Luzerner Kantonalbank AG;Brauiplatz;2;6281;Hochdorf;CH;LUKBCH2260A;Y;Y;Y;Y;Y;Y
+77815;2026-12-02;N;;778158;778;2;;Luzerner Kantonalbank AG;Hauptstrasse;48;6260;Reiden;CH;LUKBCH2260A;Y;Y;Y;Y;Y;Y
+77816;2026-12-02;N;;778163;778;2;;Luzerner Kantonalbank AG;Gerliswilstrasse;4;6020;Emmenbrücke 1;CH;LUKBCH2260A;Y;Y;Y;Y;Y;Y
+77817;2026-12-02;N;;778179;778;2;;Luzerner Kantonalbank AG;Schachenstrasse;6;6011;Kriens;CH;LUKBCH2260A;Y;Y;Y;Y;Y;Y
+77818;2026-12-02;N;;778187;778;2;;Luzerner Kantonalbank AG;Gemeindehausplatz;3;6048;Horw;CH;LUKBCH2260A;Y;Y;Y;Y;Y;Y
+77819;2026-12-02;N;;778195;778;2;;Luzerner Kantonalbank AG;Zürichstrasse;12;6006;Luzern;CH;LUKBCH2260A;Y;Y;Y;Y;Y;Y
+77820;2026-12-02;N;;778205;778;2;;Luzerner Kantonalbank AG;Zentralstrasse;14;6031;Ebikon;CH;LUKBCH2260A;Y;Y;Y;Y;Y;Y
+77821;2026-12-02;N;;778210;778;2;;Luzerner Kantonalbank AG;Hauptstrasse;52;6045;Meggen;CH;LUKBCH2260A;Y;Y;Y;Y;Y;Y
+77823;2026-12-02;N;;778236;778;2;;Luzerner Kantonalbank AG;Fanghöfli;6;6014;Luzern;CH;LUKBCH2260A;Y;Y;Y;Y;Y;Y
+77824;2026-12-02;N;;778244;778;2;;Luzerner Kantonalbank AG;Menznauerstrasse;11;6110;Wolhusen;CH;LUKBCH2260A;Y;Y;Y;Y;Y;Y
+77825;2026-12-02;N;;778252;778;2;;Luzerner Kantonalbank AG;Fläcke;15;6215;Beromünster;CH;LUKBCH2260A;Y;Y;Y;Y;Y;Y
+77828;2026-12-02;N;;778289;778;2;;Luzerner Kantonalbank AG;Luzernerstrasse;8;6285;Hitzkirch;CH;LUKBCH2260A;Y;Y;Y;Y;Y;Y
+77829;2026-12-02;N;;778297;778;2;;Luzerner Kantonalbank AG;Stadtstrasse;2;6204;Sempach;CH;LUKBCH2260A;Y;Y;Y;Y;Y;Y
+77860;2026-12-02;N;;778606;778;2;;Luzerner Kantonalbank AG;Hellbühlerstrasse;10;6017;Ruswil;CH;LUKBCH2260A;Y;Y;Y;Y;Y;Y
+779;2026-12-02;N;;007796;779;1;;Nidwaldner Kantonalbank;Stansstaderstrasse;54;6371;Stans;CH;NIKACH22XXX;Y;Y;Y;Y;Y;Y
+780;2026-12-02;N;;007808;780;1;;Obwaldner Kantonalbank;Im Feld;2;6060;Sarnen;CH;OBWKCH22XXX;Y;Y;Y;Y;Y;Y
+781;2026-12-02;N;;007813;781;1;;St. Galler Kantonalbank AG;Postfach;;9001;St. Gallen;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+78102;2026-12-02;N;;781024;781;2;;St. Galler Kantonalbank AG;Neudorf;;9016;St. Gallen;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+78103;2026-12-02;N;;781032;781;2;;St. Galler Kantonalbank AG;Bruggen;;9014;St. Gallen;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+78111;2026-12-02;N;;781112;781;2;;St. Galler Kantonalbank AG;Postfach;;9450;Altstätten SG;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+78112;2026-12-02;N;;781128;781;2;;St. Galler Kantonalbank AG;Postfach;;7310;Bad Ragaz;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+78113;2026-12-02;N;;781133;781;2;;St. Galler Kantonalbank AG;Postfach;;9470;Buchs SG;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+78114;2026-12-02;N;;781149;781;2;;St. Galler Kantonalbank AG;Postfach;;9113;Degersheim;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+78115;2026-12-02;N;;781157;781;2;;St. Galler Kantonalbank AG;Postfach;;8887;Mels;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+78116;2026-12-02;N;;781165;781;2;;St. Galler Kantonalbank AG;Postfach;;8640;Rapperswil SG;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+78117;2026-12-02;N;;781170;781;2;;St. Galler Kantonalbank AG;Postfach;;9400;Rorschach;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+78118;2026-12-02;N;;781181;781;2;;St. Galler Kantonalbank AG;Postfach;;9630;Wattwil;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+78119;2026-12-02;N;;781196;781;2;;St. Galler Kantonalbank AG;Postfach;;9501;Wil SG 1;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+78120;2026-12-02;N;;781208;781;2;;St. Galler Kantonalbank AG;Postfach;;9230;Flawil;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+78121;2026-12-02;N;;781213;781;2;;St. Galler Kantonalbank AG;Postfach;;9473;Gams;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+78122;2026-12-02;N;;781229;781;2;;St. Galler Kantonalbank AG;Postfach;;9201;Gossau SG;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+78123;2026-12-02;N;;781237;781;2;;St. Galler Kantonalbank AG;Postfach;;9435;Heerbrugg;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+78124;2026-12-02;N;;781245;781;2;;St. Galler Kantonalbank AG;Postfach;;9424;Rheineck;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+78125;2026-12-02;N;;781250;781;2;;St. Galler Kantonalbank AG;Postfach;;9430;St. Margrethen SG;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+78126;2026-12-02;N;;781261;781;2;;St. Galler Kantonalbank AG;Postfach;;8730;Uznach;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+78127;2026-12-02;N;;781276;781;2;;St. Galler Kantonalbank AG;Postfach;;9240;Uzwil;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+78128;2026-12-02;N;;781284;781;2;;St. Galler Kantonalbank AG;Postfach;;8880;Walenstadt;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+78129;2026-12-02;N;;781292;781;2;;St. Galler Kantonalbank AG;Postfach;;9650;Nesslau;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+78130;2026-12-02;N;;781300;781;2;;St. Galler Kantonalbank AG;Postfach;;7320;Sargans;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+78131;2026-12-02;N;;781311;781;2;;St. Galler Kantonalbank AG;Postfach;;9403;Goldach;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+78132;2026-12-02;N;;781326;781;2;;St. Galler Kantonalbank AG;Postfach;;9642;Ebnat-Kappel;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+78158;2026-12-02;N;;781586;781;2;;St. Galler Kantonalbank AG;Zentrale;;9001;St. Gallen;CH;KBSGCH22XXX;Y;Y;Y;Y;Y;Y
+782;2026-12-02;N;;007829;782;1;;Schaffhauser Kantonalbank;Vorstadt;53;8201;Schaffhausen;CH;SHKBCH2SXXX;Y;Y;Y;Y;Y;Y
+78213;2026-12-02;N;;782139;782;2;;Schaffhauser Kantonalbank;Rathausplatz;4;8260;Stein am Rhein;CH;SHKBCH2SXXX;Y;Y;Y;Y;Y;Y
+784;2026-12-02;N;;007845;784;1;;Thurgauer Kantonalbank;Postfach;;8570;Weinfelden;CH;KBTGCH22XXX;Y;Y;Y;Y;Y;Y
+785;2026-12-02;N;;007850;785;1;;Urner Kantonalbank;Bahnhofplatz;1;6460;Altdorf;CH;URKNCH22XXX;Y;Y;Y;Y;Y;Y
+787;2026-12-02;N;;007876;787;1;;Zuger Kantonalbank;Postfach;;6301;Zug;CH;KBZGCH22XXX;Y;Y;Y;Y;Y;Y
+788;2026-12-02;N;;007884;788;1;;Banque Cantonale de Genève;Case postale 2251;;1211;Genève 2;CH;BCGECHGGXXX;Y;Y;Y;Y;Y;Y
+789;2026-12-02;N;;007892;789;1;;Banque Cantonale du Jura SA;Case postale 278;;2900;Porrentruy 2;CH;BCJUCH22XXX;Y;Y;Y;Y;Y;N
+78910;2026-12-02;N;;789108;789;2;;Banque Cantonale du Jura SA;Case postale;;2800;Delémont 1;CH;BCJUCH22XXX;Y;Y;Y;N;Y;N
+78920;2026-12-02;N;;789200;789;2;;Banque Cantonale du Jura SA;Case postale;;2350;Saignelégier;CH;BCJUCH22XXX;Y;Y;Y;N;Y;N
+790;2026-12-02;N;;007900;790;1;;Berner Kantonalbank AG;Bundesplatz;8;3001;Bern;CH;KBBECH22XXX;Y;Y;Y;Y;Y;N
+80000;2026-12-02;N;;800001;80000;1;;Raiffeisen Schweiz;Raiffeisenplatz;;9001;St. Gallen;CH;RAIFCH22XXX;Y;Y;N;Y;Y;Y
+80002;2026-12-02;N;;800024;80000;2;;Banque Raiffeisen Région Delémont;Place de la Gare;2;2800;Delémont;CH;RAIFCH22002;Y;Y;N;Y;Y;Y
+80005;2026-12-02;N;;800053;80000;2;;Raiffeisenbank St.Gallen;Vadianstrasse;17;9001;St.Gallen;CH;RAIFCH22005;Y;Y;N;Y;Y;Y
+80027;2026-12-02;N;;800276;80000;2;;Banque Raiffeisen  Ajoie;Rue du Jura;37;2900;Porrentruy;CH;RAIFCH22027;Y;Y;N;Y;Y;Y
+80037;2026-12-02;N;;800379;80000;2;;Banque Raiffeisen Clos du Doubs et Haute-Ajoie;Rue de l'Hôpital;5;2882;St-Ursanne;CH;RAIFCH22037;Y;Y;N;Y;Y;Y
+80051;2026-12-02;N;;800518;80000;2;;Banque Raiffeisen Grand Chasseral;Rue du Collège;32;2605;Sonceboz-Sombeval;CH;RAIFCH22051;Y;Y;N;Y;Y;Y
+80059;2026-12-02;N;;800594;80000;2;;Banque Raiffeisen Franches-Montagnes;Rue de l'Hôpital;8;2350;Saignelégier;CH;RAIFCH22059;Y;Y;N;Y;Y;Y
+80073;2026-12-02;N;;800731;80000;2;;Banque Raiffeisen du Val-Terbi;Route Principale;51;2824;Vicques;CH;RAIFCH22073;Y;Y;N;Y;Y;Y
+80094;2026-12-02;N;;800941;80000;2;;Raiffeisenbank Worblen-Emmental;Bahnhofstrasse;7;3507;Biglen;CH;RAIFCH22094;Y;Y;N;Y;Y;Y
+80097;2026-12-02;N;;800972;80000;2;;Raiffeisenbank Laufental-Thierstein;Bahnhofstrasse;17;4242;Laufen;CH;RAIFCH22097;Y;Y;N;Y;Y;Y
+80098;2026-12-02;N;;800988;80000;2;;Raiffeisenbank Gürbe;Dorfstrasse;11;3123;Belp;CH;RAIFCH22098;Y;Y;N;Y;Y;Y
+80102;2026-12-02;N;;801021;80000;2;;Banque Raiffeisen Sarine-Ouest;Route de Fribourg;4;1782;Belfaux;CH;RAIFCH22102;Y;Y;N;Y;Y;Y
+80105;2026-12-02;N;;801052;80000;2;;Banque Raiffeisen Région Marly-Cousimbert;Route de Montena;1;1728;Rossens FR;CH;RAIFCH22105;Y;Y;N;Y;Y;Y
+80129;2026-12-02;N;;801298;80000;2;;Banque Raiffeisen Moléson;Rue de l'Ancien Comté;27;1635;Tour-de-Trême, La;CH;RAIFCH22129;Y;Y;N;Y;Y;Y
+80139;2026-12-02;N;;801399;80000;2;;Banque Raiffeisen Broye Vully Lac;Vy d'Avenches;1;1564;Domdidier;CH;RAIFCH22139;Y;Y;N;Y;Y;Y
+80159;2026-12-02;N;;801593;80000;2;;Banque Raiffeisen Fribourg-Ouest;Route de Moncor;12;1752;Villars-sur-Glâne;CH;RAIFCH22159;Y;Y;N;Y;Y;Y
+80181;2026-12-02;N;;801813;80000;2;;Banque Raiffeisen Région Genève Rhône;Rue de Bernex;259A;1233;Bernex;CH;RAIFCH22181;Y;Y;N;Y;Y;Y
+80187;2026-12-02;N;;801876;80000;2;;Banque Raiffeisen Genève Lac;Avenue Krieg;15;1208;Genève;CH;RAIFCH22187;Y;Y;N;Y;Y;Y
+80210;2026-12-02;N;;802107;80000;2;;Banque Raiffeisen Villes et Vignobles genevois;Place Casa-Bamba;1;1219;Châtelaine;CH;RAIFCH22210;Y;Y;N;Y;Y;Y
+80215;2026-12-02;Y;80187;;;;;;;;;;;;;;;;;
+80237;2026-12-02;N;;802372;80000;2;;Banque Raiffeisen des Montagnes Neuchâteloises;Av. Léopold-Robert;11;2300;Chaux-de-Fonds, La;CH;RAIFCH22237;Y;Y;N;Y;Y;Y
+80241;2026-12-02;N;;802416;80000;2;;Banque Raiffeisen Neuchâtel et Vallées;Rue St-Honoré;5;2000;Neuchâtel;CH;RAIFCH22241;Y;Y;N;Y;Y;Y
+80272;2026-12-02;N;;802726;80000;2;;Banca Raiffeisen del Basso Mendrisiotto;Corso San Gottardo;54A;6830;Chiasso;CH;RAIFCH22272;Y;Y;N;Y;Y;Y
+80280;2026-12-02;N;;802805;80000;2;;Banca Raiffeisen Piano di Magadino;Via San Gottardo;67;6596;Gordola;CH;RAIFCH22280;Y;Y;N;Y;Y;Y
+80283;2026-12-02;N;;802836;80000;2;;Banca Raiffeisen Vedeggio Cassarate;Via Grumo;31;6929;Gravesano;CH;RAIFCH22283;Y;Y;N;Y;Y;Y
+80287;2026-12-02;N;;802873;80000;2;;Banca Raiffeisen Basso Ceresio;Via Cantonale;85;6818;Melano;CH;RAIFCH22287;Y;Y;N;Y;Y;Y
+80290;2026-12-02;N;;802902;80000;2;;Banca Raiffeisen Morbio-Vacallo;Via Asilo;3;6834;Morbio Inferiore;CH;RAIFCH22290;Y;Y;N;Y;Y;Y
+80317;2026-12-02;N;;803172;80000;2;;Banca Raiffeisen del Malcantone;Via Stazione;20;6987;Caslano;CH;RAIFCH22317;Y;Y;N;Y;Y;Y
+80333;2026-12-02;N;;803333;80000;2;;Banca Raiffeisen Losone Pedemonte Vallemaggia;Al Croséll;4;6673;Maggia;CH;RAIFCH22333;Y;Y;N;Y;Y;Y
+80340;2026-12-02;N;;803408;80000;2;;Banca Raiffeisen Mendrisio e Valle di Muggio;Via Lavizzari;19A;6850;Mendrisio;CH;RAIFCH22340;Y;Y;N;Y;Y;Y
+80344;2026-12-02;N;;803445;80000;2;;Banca Raiffeisen del Camoghè;Via della Posta;7;6512;Giubiasco;CH;RAIFCH22344;Y;Y;N;Y;Y;Y
+80350;2026-12-02;N;;803500;80000;2;;Banca Raiffeisen Tre Valli;Via A. Giovannini;4;6710;Biasca;CH;RAIFCH22350;Y;Y;N;Y;Y;Y
+80362;2026-12-02;N;;803621;80000;2;;Banca Raiffeisen Colline del Ceresio;Via San Gottardo;131;6942;Savosa;CH;RAIFCH22362;Y;Y;N;Y;Y;Y
+80365;2026-12-02;N;;803652;80000;2;;Banca Raiffeisen della Campagnadorna;Via Boff;2;6855;Stabio;CH;RAIFCH22365;Y;Y;N;Y;Y;Y
+80366;2026-12-02;Y;80283;;;;;;;;;;;;;;;;;
+80375;2026-12-02;N;;803755;80000;2;;Banca Raiffeisen Lugano;Via Pretorio;22;6900;Lugano;CH;RAIFCH22375;Y;Y;N;Y;Y;Y
+80379;2026-12-02;N;;803794;80000;2;;Banca Raiffeisen Locarno;Piazza Muraccio;6;6601;Locarno;CH;RAIFCH22379;Y;Y;N;Y;Y;Y
+80387;2026-12-02;N;;803874;80000;2;;Banca Raiffeisen Bellinzonese e Visagno;Via G. Jauch;1;6501;Bellinzona;CH;RAIFCH22387;Y;Y;N;Y;Y;Y
+80401;2026-12-02;N;;804011;80000;2;;Banque Raiffeisen Mont-Aubert Orbe;En Chamard;41 C;1442;Montagny-près-Yverdon;CH;RAIFCH22401;Y;Y;N;Y;Y;Y
+80414;2026-12-02;N;;804144;80000;2;;Banque Raiffeisen d'Assens;Place Victor Favre;1;1042;Assens;CH;RAIFCH22414;Y;Y;N;Y;Y;Y
+80430;2026-12-02;N;;804303;80000;2;;Banque Raiffeisen Alpes Riviera Chablais Vaudois;Rue Margencel;7;1860;Aigle;CH;RAIFCH22430;Y;Y;N;Y;Y;Y
+80434;2026-12-02;N;;804340;80000;2;;Banque Raiffeisen du Gros-de-Vaud;Route de Lausanne;1;1040;Echallens;CH;RAIFCH22434;Y;Y;N;Y;Y;Y
+80442;2026-12-02;N;;804420;80000;2;;Banque Raiffeisen Nyon-La Vallée;Avenue Alfred-Cortot;14;1260;Nyon;CH;RAIFCH22442;Y;Y;N;Y;Y;Y
+80445;2026-12-02;N;;804454;80000;2;;Banque Raiffeisen du Mont-Tendre;Route de Bière;3;1143;Apples;CH;RAIFCH22445;Y;Y;N;Y;Y;Y
+80447;2026-12-02;Y;80430;;;;;;;;;;;;;;;;;
+80451;2026-12-02;N;;804514;80000;2;;Banque Raiffeisen Lausanne Haute-Broye-Jorat;Voie du Chariot;7;1003;Lausanne;CH;RAIFCH22451;Y;Y;N;Y;Y;Y
+80454;2026-12-02;N;;804543;80000;2;;Banque Raiffeisen de Lavaux;Chemin de Publoz;11;1070;Puidoux;CH;RAIFCH22454;Y;Y;N;Y;Y;Y
+80460;2026-12-02;N;;804609;80000;2;;Banque Raiffeisen Morges Venoge;Rue du Centre;172;1025;St-Sulpice VD;CH;RAIFCH22460;Y;Y;N;Y;Y;Y
+80472;2026-12-02;N;;804724;80000;2;;Banque Raiffeisen d'Yverdon-les-Bains;Av. de la Gare;4;1401;Yverdon-les-Bains;CH;RAIFCH22472;Y;Y;N;Y;Y;Y
+80479;2026-12-02;N;;804790;80000;2;;Banque Raiffeisen de la Broye;Grand'Rue;20;1530;Payerne;CH;RAIFCH22479;Y;Y;N;Y;Y;Y
+80485;2026-12-02;N;;804857;80000;2;;Banque Raiffeisen de Gimel;La Chomaz;8;1188;Gimel;CH;RAIFCH22485;Y;Y;N;Y;Y;Y
+80496;2026-12-02;N;;804961;80000;2;;Raiffeisenbank Mischabel-Matterhorn;Bahnhofstrasse;13 - 15;3924;St. Niklaus VS;CH;RAIFCH22496;Y;Y;N;Y;Y;Y
+80521;2026-12-02;N;;805210;80000;2;;Raiffeisenbank Gampel-Raron;Bahnhofstrasse;49;3945;Gampel;CH;RAIFCH22521;Y;Y;N;Y;Y;Y
+80527;2026-12-02;N;;805273;80000;2;;Raiffeisenbank Region Leuk;Bahnhofstrasse;2;3952;Susten;CH;RAIFCH22527;Y;Y;N;Y;Y;Y
+80532;2026-12-02;N;;805323;80000;2;;Raiffeisenbank Belalp-Simplon;Kelchbachstrasse;18;3904;Naters;CH;RAIFCH22532;Y;Y;N;Y;Y;Y
+80539;2026-12-02;N;;805394;80000;2;;Raiffeisenbank Aletsch-Goms;Furkastrasse;469;3998;Reckingen VS;CH;RAIFCH22539;Y;Y;N;Y;Y;Y
+80553;2026-12-02;N;;805531;80000;2;;Raiffeisenbank Region Visp;Bahnhofstrasse;10;3930;Visp;CH;RAIFCH22553;Y;Y;N;Y;Y;Y
+80572;2026-12-02;N;;805725;80000;2;;Banque Raiffeisen Sion et Région;Avenue de la Gare;6;1950;Sion;CH;RAIFCH22572;Y;Y;N;Y;Y;Y
+80581;2026-12-02;N;;805816;80000;2;;Banque Raiffeisen Entremont;Route de Verbier;19;1934;Châble VS, Le;CH;RAIFCH22581;Y;Y;N;Y;Y;Y
+80588;2026-12-02;N;;805885;80000;2;;Banque Raiffeisen du Haut-Léman;Route du Léman;10;1895;Vionnaz;CH;RAIFCH22588;Y;Y;N;Y;Y;Y
+80595;2026-12-02;N;;805957;80000;2;;Banque Raiffeisen Martigny et Région;Rue de la Poste;7;1920;Martigny;CH;RAIFCH22595;Y;Y;N;Y;Y;Y
+80598;2026-12-02;N;;805981;80000;2;;Banque Raiffeisen de Sierre & Région;Place de la Gare;7;3960;Sierre/Siders;CH;RAIFCH22598;Y;Y;N;Y;Y;Y
+80606;2026-12-02;N;;806062;80000;2;;Banque Raiffeisen de Massongex-St-Maurice-Vérossaz;Route du Chablais;11;1869;Massongex;CH;RAIFCH22606;Y;Y;N;Y;Y;Y
+80611;2026-12-02;N;;806114;80000;2;;Banque Raiffeisen de Monthey;Avenue de la Gare;24;1870;Monthey 2;CH;RAIFCH22611;Y;Y;N;Y;Y;Y
+80615;2026-12-02;N;;806159;80000;2;;Banque Raiffeisen des Communes du Haut Plateau;Tsanveulle;15;3971;Chermignon;CH;RAIFCH22615;Y;Y;N;Y;Y;Y
+80626;2026-12-02;N;;806264;80000;2;;Banque Raiffeisen Vallée d'Illiez;Place du Village;5;1872;Troistorrents;CH;RAIFCH22626;Y;Y;N;Y;Y;Y
+80627;2026-12-02;Y;80626;;;;;;;;;;;;;;;;;
+80652;2026-12-02;N;;806529;80000;2;;Raiffeisenbank Böttstein;Hauptstrasse;18;5314;Kleindöttingen;CH;RAIFCH22652;Y;Y;N;Y;Y;Y
+80666;2026-12-02;N;;806663;80000;2;;Raiffeisenbank an der Limmat;Zürcherstrasse;64;8953;Dietikon;CH;RAIFCH22666;Y;Y;N;Y;Y;Y
+80673;2026-12-02;Y;80719;;;;;;;;;;;;;;;;;
+80690;2026-12-02;N;;806903;80000;2;;Raiffeisenbank Wasserschloss;Unterriedenstrasse;1;5412;Gebenstorf;CH;RAIFCH22690;Y;Y;N;Y;Y;Y
+80691;2026-12-02;N;;806919;80000;2;;Raiffeisenbank Regio Frick-Mettauertal;Hauptstrasse;35;5070;Frick;CH;RAIFCH22691;Y;Y;N;Y;Y;Y
+80696;2026-12-02;N;;806966;80000;2;;Raiffeisenbank Regio Laufenburg;Mitteldorf;2;5082;Kaisten;CH;RAIFCH22696;Y;Y;N;Y;Y;Y
+80698;2026-12-02;N;;806982;80000;2;;Raiffeisenbank Aarau-Lenzburg;Kasinostrasse;37;5000;Aarau;CH;RAIFCH22698;Y;Y;N;Y;Y;Y
+80700;2026-12-02;N;;807009;80000;2;;Raiffeisenbank Surbtal-Wehntal;Martkgasse;20;5304;Endingen;CH;RAIFCH22700;Y;Y;N;Y;Y;Y
+80701;2026-12-02;N;;807017;80000;2;;Raiffeisenbank Aare-Rhein;Schulweg;1;5316;Leuggern;CH;RAIFCH22701;Y;Y;N;Y;Y;Y
+80702;2026-12-02;N;;807025;80000;2;;Raiffeisenbank Kelleramt-Albis;Zürcherstrasse;7;8917;Oberlunkhofen;CH;RAIFCH22702;Y;Y;N;Y;Y;Y
+80704;2026-12-02;N;;807041;80000;2;;Raiffeisenbank Aare-Reuss;Lenzburgerstrasse;38;5507;Mellingen;CH;RAIFCH22704;Y;Y;N;Y;Y;Y
+80705;2026-12-02;N;;807056;80000;2;;Raiffeisenbank Reuss-Lindenberg;Rütistrasse;1;5634;Merenschwand;CH;RAIFCH22705;Y;Y;N;Y;Y;Y
+80706;2026-12-02;N;;807064;80000;2;;Raiffeisenbank Möhlin;Bachstrasse;4;4313;Möhlin;CH;RAIFCH22706;Y;Y;N;Y;Y;Y
+80719;2026-12-02;N;;807190;80000;2;;Raiffeisenbank Mutschellen;Schulstrasse;14;5621;Zufikon;CH;RAIFCH22719;Y;Y;N;Y;Y;Y
+80721;2026-12-02;N;;807212;80000;2;;Raiffeisenbank Region Zofingen;Vordere Hauptgasse;51;4800;Zofingen;CH;RAIFCH22721;Y;Y;N;Y;Y;Y
+80723;2026-12-02;N;;807233;80000;2;;Raiffeisenbank Reitnau-Rued;Turnhallenstrasse;435;5044;Schlossrued;CH;RAIFCH22723;Y;Y;N;Y;Y;Y
+80728;2026-12-02;N;;807281;80000;2;;Raiffeisenbank Oberfreiamt;Poststrasse;2;5630;Muri AG;CH;RAIFCH22728;Y;Y;N;Y;Y;Y
+80736;2026-12-02;N;;807361;80000;2;;Raiffeisenbank Villmergen;Dorfplatz;2;5612;Villmergen;CH;RAIFCH22736;Y;Y;N;Y;Y;Y
+80740;2026-12-02;N;;807400;80000;2;;Raiffeisenbank Lägern-Baregg;St. Bernhardstrasse;2;5430;Wettingen;CH;RAIFCH22740;Y;Y;N;Y;Y;Y
+80744;2026-12-02;N;;807442;80000;2;;Raiffeisenbank Wohlen;Stegmattweg;1;5610;Wohlen AG;CH;RAIFCH22744;Y;Y;N;Y;Y;Y
+80746;2026-12-02;N;;807463;80000;2;;Raiffeisenbank Siggenthal-Würenlingen;Gartenstrasse;34;5303;Würenlingen;CH;RAIFCH22746;Y;Y;N;Y;Y;Y
+80747;2026-12-02;N;;807479;80000;2;;Raiffeisenbank Würenlos;Schulstrasse;4;5436;Würenlos;CH;RAIFCH22747;Y;Y;N;Y;Y;Y
+80748;2026-12-02;N;;807487;80000;2;;Raiffeisenbank Wegenstettertal;Haldengasse;1;4314;Zeiningen;CH;RAIFCH22748;Y;Y;N;Y;Y;Y
+80749;2026-12-02;Y;80719;;;;;;;;;;;;;;;;;
+80773;2026-12-02;N;;807735;80000;2;;Raiffeisenbank Liestal-Oberbaselbiet;Rathausstrasse;58;4410;Liestal;CH;RAIFCH22773;Y;Y;N;Y;Y;Y
+80774;2026-12-02;N;;807740;80000;2;;Raiffeisenbank Leimental;Mühlemattstrasse ;22;4104;Oberwil BL;CH;RAIFCH22774;Y;Y;N;Y;Y;Y
+80775;2026-12-02;N;;807751;80000;2;;Raiffeisenbank Allschwil-Schönenbuch;Baslerstrasse;70;4123;Allschwil;CH;RAIFCH22775;Y;Y;N;Y;Y;Y
+80776;2026-12-02;N;;807766;80000;2;;Raiffeisenbank Regio Muttenz;Hauptstrasse;81;4132;Muttenz;CH;RAIFCH22776;Y;Y;N;Y;Y;Y
+80779;2026-12-02;N;;807798;80000;2;;Raiffeisenbank Aesch-Pfeffingen;Hauptstrasse;107;4147;Aesch BL;CH;RAIFCH22779;Y;Y;N;Y;Y;Y
+80780;2026-12-02;N;;807807;80000;2;;Raiffeisenbank Reinach BL;Hauptstrasse;9;4153;Reinach BL;CH;RAIFCH22780;Y;Y;N;Y;Y;Y
+80808;2026-12-02;N;;808081;80000;2;;Raiffeisen;Raiffeisenplatz;;9001;St. Gallen;CH;RAIFCH22XXX;Y;Y;Y;Y;Y;Y
+80811;2026-12-02;Y;80867;;;;;;;;;;;;;;;;;
+80816;2026-12-02;N;;808161;80000;2;;Raiffeisenbank Niedersimmental;Diemtigtalstrasse;22;3753;Oey;CH;RAIFCH22816;Y;Y;N;Y;Y;Y
+80817;2026-12-02;N;;808176;80000;2;;Raiffeisenbank Steffisburg;Höchhusweg;4;3612;Steffisburg;CH;RAIFCH22817;Y;Y;N;Y;Y;Y
+80819;2026-12-02;N;;808192;80000;2;;Raiffeisenbank Grauholz;Zentrum;32;3322;Urtenen-Schönbühl;CH;RAIFCH22819;Y;Y;N;Y;Y;Y
+80820;2026-12-02;N;;808200;80000;2;;Raiffeisenbank Frutigland;Marktplatz;;3714;Frutigen;CH;RAIFCH22820;Y;Y;N;Y;Y;Y
+80833;2026-12-02;Y;80862;;;;;;;;;;;;;;;;;
+80842;2026-12-02;N;;808423;80000;2;;Raiffeisenbank Jungfrau;Untere Bönigstr.;3;3800;Interlaken;CH;RAIFCH22842;Y;Y;N;Y;Y;Y
+80843;2026-12-02;N;;808439;80000;2;;Raiffeisenbank Region Haslital-Brienz;Hauptstrasse;1;3860;Meiringen;CH;RAIFCH22843;Y;Y;N;Y;Y;Y
+80856;2026-12-02;N;;808566;80000;2;;Raiffeisenbank Obersimmental-Saanenland;Farbgasse;6;3770;Zweisimmen;CH;RAIFCH22856;Y;Y;N;Y;Y;Y
+80860;2026-12-02;N;;808607;80000;2;;Raiffeisenbank Schwarzwasser;Dorfstrasse;3;3182;Ueberstorf;CH;RAIFCH22860;Y;Y;N;Y;Y;Y
+80862;2026-12-02;N;;808620;80000;2;;Raiffeisenbank Seeland;Bahnhofplatz;11;2502;Biel/Bienne;CH;RAIFCH22862;Y;Y;N;Y;Y;Y
+80867;2026-12-02;N;;808678;80000;2;;Raiffeisenbank Thunersee-Kiesental;Burgstrasse;20;3600;Thun;CH;RAIFCH22867;Y;Y;N;Y;Y;Y
+80875;2026-12-02;N;;808759;80000;2;;Raiffeisenbank Emmental;Dorfstrasse;1;3550;Langnau im Emmental;CH;RAIFCH22875;Y;Y;N;Y;Y;Y
+80882;2026-12-02;Y;80875;;;;;;;;;;;;;;;;;
+80888;2026-12-02;Y;80875;;;;;;;;;;;;;;;;;
+80895;2026-12-02;N;;808953;80000;2;;Raiffeisenbank Sense-Oberland;Dorfplatz;7;1735;Giffers;CH;RAIFCH22895;Y;Y;N;Y;Y;Y
+80896;2026-12-02;N;;808969;80000;2;;Raiffeisenbank See-Lac;St. Germanstrasse;5;3212;Gurmels;CH;RAIFCH22896;Y;Y;N;Y;Y;Y
+80901;2026-12-02;Y;80905;;;;;;;;;;;;;;;;;
+80905;2026-12-02;N;;809055;80000;2;;Raiffeisenbank Sensetal Freiburg-Ost / Sensetal Fribourg-Est;Bahnhofplatz;1;3186;Düdingen;CH;RAIFCH22905;Y;Y;N;Y;Y;Y
+80911;2026-12-02;N;;809119;80000;2;;Raiffeisenbank Dulliken-Starrkirch;Bahnhofstrasse;40;4657;Dulliken;CH;RAIFCH22911;Y;Y;N;Y;Y;Y
+80912;2026-12-02;N;;809127;80000;2;;Raiffeisenbank Gäu-Bipperamt;Kornhausplatz;2;4622;Egerkingen;CH;RAIFCH22912;Y;Y;N;Y;Y;Y
+80914;2026-12-02;N;;809140;80000;2;;Raiffeisenbank Aare-Langete;Breitenstrasse;2;4629;Fulenbach;CH;RAIFCH22914;Y;Y;N;Y;Y;Y
+80918;2026-12-02;N;;809182;80000;2;;Raiffeisenbank Mittelgösgen-Staffelegg;Hauptstrasse;34;5015;Erlinsbach SO;CH;RAIFCH22918;Y;Y;N;Y;Y;Y
+80930;2026-12-02;Y;80962;;;;;;;;;;;;;;;;;
+80938;2026-12-02;N;;809380;80000;2;;Raiffeisenbank Wasseramt-Buchsi;Hauptstrasse;37;4552;Derendingen;CH;RAIFCH22938;Y;Y;N;Y;Y;Y
+80939;2026-12-02;N;;809391;80000;2;;Raiffeisenbank Dornach;Amthausstrasse;12;4143;Dornach;CH;RAIFCH22939;Y;Y;N;Y;Y;Y
+80947;2026-12-02;N;;809472;80000;2;;Raiffeisenbank Untergäu;Eigasse;8;4614;Hägendorf;CH;RAIFCH22947;Y;Y;N;Y;Y;Y
+80962;2026-12-02;N;;809628;80000;2;;Raiffeisenbank Region Thal;Hauptstrasse;550;4717;Mümliswil;CH;RAIFCH22962;Y;Y;N;Y;Y;Y
+80965;2026-12-02;N;;809657;80000;2;;Raiffeisenbank am Eppenberg;Hauptstr.;17;5013;Niedergösgen;CH;RAIFCH22965;Y;Y;N;Y;Y;Y
+80970;2026-12-02;N;;809708;80000;2;;Raiffeisenbank Olten;Ringstrasse;15;4600;Olten;CH;RAIFCH22970;Y;Y;N;Y;Y;Y
+80971;2026-12-02;N;;809713;80000;2;;Raiffeisenbank Untere Emme;Hauptstr.;109;4565;Recherswil;CH;RAIFCH22971;Y;Y;N;Y;Y;Y
+80976;2026-12-02;N;;809761;80000;2;;Raiffeisenbank Weissenstein;Hauptgasse;67;4502;Solothurn;CH;RAIFCH22976;Y;Y;N;Y;Y;Y
+81011;2026-12-02;N;;810115;80000;2;;Raiffeisenbank Appenzeller Hinterland;Platz;7;9100;Herisau;CH;RAIFCH22A11;Y;Y;N;Y;Y;Y
+81012;2026-12-02;N;;810120;80000;2;;Raiffeisenbank Heiden;Werdstrasse;1;9410;Heiden;CH;RAIFCH22A12;Y;Y;N;Y;Y;Y
+81023;2026-12-02;N;;810238;80000;2;;Raiffeisenbank Appenzell;Hauptgasse;41;9050;Appenzell;CH;RAIFCH22A23;Y;Y;N;Y;Y;Y
+81031;2026-12-02;N;;810317;80000;2;;Raiffeisenbank Glarnerland;Im Dorf;4;8752;Näfels;CH;RAIFCH22A31;Y;Y;N;Y;Y;Y
+81045;2026-12-02;N;;810453;80000;2;;Raiffeisenbank Bündner Rheintal;Bahnhofplatz;6;7001;Chur;CH;RAIFCH22A45;Y;Y;N;Y;Y;Y
+81054;2026-12-02;N;;810549;80000;2;;Banca Raiffeisen del Moesano;Strada di Magistri;10;6535;Roveredo GR;CH;RAIFCH22A54;Y;Y;N;Y;Y;Y
+81063;2026-12-02;N;;810637;80000;2;;Raiffeisenbank Mittelbünden;Italienische Strasse;54;7408;Cazis;CH;RAIFCH22A63;Y;Y;N;Y;Y;Y
+81072;2026-12-02;N;;810726;80000;2;;Raiffeisenbank Cadi;Via Cons;1;7180;Disentis/Mustér;CH;RAIFCH22A72;Y;Y;N;Y;Y;Y
+81073;2026-12-02;N;;810734;80000;2;;Raiffeisenbank Surselva;Glennerstrasse;7;7130;Ilanz;CH;RAIFCH22A73;Y;Y;N;Y;Y;Y
+81084;2026-12-02;N;;810844;80000;2;;Raiffeisenbank Prättigau-Davos;Promenade;74 A;7270;Davos Platz;CH;RAIFCH22A84;Y;Y;N;Y;Y;Y
+81103;2026-12-02;N;;811038;80000;2;;Banca Raiffeisen Valposchiavo;Via da Spultri;20;7742;Poschiavo;CH;RAIFCH22B03;Y;Y;N;Y;Y;Y
+81144;2026-12-02;N;;811445;80000;2;;Raiffeisenbank Engiadina Val Müstair;Plaz;86;7530;Zernez;CH;RAIFCH22B44;Y;Y;N;Y;Y;Y
+81165;2026-12-02;N;;811652;80000;2;;Raiffeisenbank Pilatus;Luzernerstrasse;4/6;6010;Kriens;CH;RAIFCH22B65;Y;Y;N;Y;Y;Y
+81168;2026-12-02;N;;811689;80000;2;;Raiffeisenbank Adligenswil-Udligenswil-Meggen;Dorfstrasse;2;6043;Adligenswil;CH;RAIFCH22B68;Y;Y;N;Y;Y;Y
+81169;2026-12-02;N;;811697;80000;2;;Raiffeisenbank Hitzkirchertal;Bahnhofstrasse;12;6285;Hitzkirch;CH;RAIFCH22B69;Y;Y;N;Y;Y;Y
+81170;2026-12-02;N;;811702;80000;2;;Raiffeisenbank Beromünster;Oberdorf;3;6215;Beromünster;CH;RAIFCH22B70;Y;Y;N;Y;Y;Y
+81177;2026-12-02;N;;811771;80000;2;;Raiffeisenbank Emmen;Gerliswilstrasse;95;6020;Emmenbrücke;CH;RAIFCH22B77;Y;Y;N;Y;Y;Y
+81179;2026-12-02;N;;811794;80000;2;;Raiffeisenbank im Entlebuch;Hauptstrasse;113;6182;Escholzmatt;CH;RAIFCH22B79;Y;Y;N;Y;Y;Y
+81186;2026-12-02;N;;811866;80000;2;;Raiffeisenbank Horw;Kantonsstrasse;104;6048;Horw;CH;RAIFCH22B86;Y;Y;N;Y;Y;Y
+81187;2026-12-02;N;;811874;80000;2;;Raiffeisenbank Oberseetal;Hauptstrasse;7;6280;Hochdorf;CH;RAIFCH22B87;Y;Y;N;Y;Y;Y
+81194;2026-12-02;N;;811946;80000;2;;Raiffeisenbank Menznau-Wolhusen;Unterdorfstrasse;4;6122;Menznau;CH;RAIFCH22B94;Y;Y;N;Y;Y;Y
+81196;2026-12-02;N;;811962;80000;2;;Raiffeisenbank Sempachersee-Rottal Süd;Zentrum Sagi;;6207;Nottwil;CH;RAIFCH22B96;Y;Y;N;Y;Y;Y
+81203;2026-12-02;N;;812034;80000;2;;Raiffeisenbank Luzern;Bahnhofstrasse;5;6003;Luzern;CH;RAIFCH22C03;Y;Y;N;Y;Y;Y
+81204;2026-12-02;N;;812042;80000;2;;Raiffeisenbank Rothenburg;Stationsstrasse;7;6023;Rothenburg;CH;RAIFCH22C04;Y;Y;N;Y;Y;Y
+81211;2026-12-02;N;;812110;80000;2;;Raiffeisenbank Luzerner Hinterland;Mohrenplatz;10;6130;Willisau;CH;RAIFCH22C11;Y;Y;N;Y;Y;Y
+81212;2026-12-02;N;;812121;80000;2;;Raiffeisenbank Ettiswil;Dorf;7;6218;Ettiswil;CH;RAIFCH22C12;Y;Y;N;Y;Y;Y
+81214;2026-12-02;N;;812144;80000;2;;Raiffeisenbank Luzerner Landschaft Nordwest;Dorfchärn;2;6247;Schötz;CH;RAIFCH22C14;Y;Y;N;Y;Y;Y
+81223;2026-12-02;N;;812239;80000;2;;Raiffeisenbank Nidwalden;Riedenmatt;1;6370;Stans;CH;RAIFCH22C23;Y;Y;N;Y;Y;Y
+81232;2026-12-02;N;;812327;80000;2;;Raiffeisenbank Obwalden;Brünigstrasse;97;6072;Sachseln;CH;RAIFCH22C32;Y;Y;N;Y;Y;Y
+81241;2026-12-02;N;;812415;80000;2;;Raiffeisenbank Regio St. Gallen West;Sonnenbergstrasse;8;9030;Abtwil SG;CH;RAIFCH22C41;Y;Y;N;Y;Y;Y
+81251;2026-12-02;N;;812514;80000;2;;Raiffeisenbank Werdenberg;Bahnhofstrasse;50;9470;Buchs;CH;RAIFCH22C51;Y;Y;N;Y;Y;Y
+81256;2026-12-02;N;;812567;80000;2;;Raiffeisenbank Benken;Dorfplatz;1;8717;Benken SG;CH;RAIFCH22C56;Y;Y;N;Y;Y;Y
+81259;2026-12-02;N;;812591;80000;2;;Raiffeisenbank Bernhardzell;St. Gallerstr.;31;9304;Bernhardzell;CH;RAIFCH22C59;Y;Y;N;Y;Y;Y
+81261;2026-12-02;N;;812617;80000;2;;Raiffeisenbank Regio Unteres Toggenburg & Neckertal;Landstrasse;13;9606;Bütschwil;CH;RAIFCH22C61;Y;Y;N;Y;Y;Y
+81262;2026-12-02;N;;812625;80000;2;;Raiffeisenbank Diepoldsau-Schmitter;Vordere Kirchstrasse;2;9444;Diepoldsau;CH;RAIFCH22C62;Y;Y;N;Y;Y;Y
+81271;2026-12-02;N;;812716;80000;2;;Raiffeisenbank Gossau-Andwil-Niederwil;Herisauerstrasse;25;9200;Gossau SG;CH;RAIFCH22C71;Y;Y;N;Y;Y;Y
+81274;2026-12-02;N;;812748;80000;2;;Raiffeisenbank Rapperswil-Jona;St. Gallerstrasse;51;8645;Jona;CH;RAIFCH22C74;Y;Y;N;Y;Y;Y
+81281;2026-12-02;N;;812812;80000;2;;Raiffeisenbank Sarganserland;Oberdorfstrasse;11;8887;Mels;CH;RAIFCH22C81;Y;Y;N;Y;Y;Y
+81284;2026-12-02;N;;812849;80000;2;;Raiffeisenbank Mörschwil;Schulstrasse;1;9402;Mörschwil;CH;RAIFCH22C84;Y;Y;N;Y;Y;Y
+81287;2026-12-02;N;;812870;80000;2;;Raiffeisenbank Obertoggenburg;Bahnhofstrasse;8;9650;Nesslau;CH;RAIFCH22C87;Y;Y;N;Y;Y;Y
+81289;2026-12-02;Y;81291;;;;;;;;;;;;;;;;;
+81291;2026-12-02;N;;812913;80000;2;;Raiffeisenbank Regio Uzwil;Neudorf;8;9245;Oberbüren;CH;RAIFCH22C91;Y;Y;N;Y;Y;Y
+81295;2026-12-02;N;;812950;80000;2;;Raiffeisenbank Unteres Rheintal;Berneckerstrasse;3;9434;Au SG;CH;RAIFCH22C95;Y;Y;N;Y;Y;Y
+81296;2026-12-02;N;;812961;80000;2;;Raiffeisenbank Region Rorschach;Hauptstrasse;25;9400;Rorschach;CH;RAIFCH22C96;Y;Y;N;Y;Y;Y
+81297;2026-12-02;N;;812976;80000;2;;Raiffeisenbank Oberes Rheintal;Churerstrasse;1;9450;Altstätten SG;CH;RAIFCH22C97;Y;Y;N;Y;Y;Y
+81298;2026-12-02;N;;812984;80000;2;;Raiffeisenbank am Ricken;Rössligass;3;8733;Eschenbach SG;CH;RAIFCH22C98;Y;Y;N;Y;Y;Y
+81302;2026-12-02;N;;813029;80000;2;;Raiffeisenbank Schänis-Amden;Oberdorf;7;8718;Schänis;CH;RAIFCH22D02;Y;Y;N;Y;Y;Y
+81304;2026-12-02;N;;813045;80000;2;;Raiffeisenbank Sennwald;Äugstisriet;7;9466;Sennwald;CH;RAIFCH22D04;Y;Y;N;Y;Y;Y
+81307;2026-12-02;N;;813076;80000;2;;Raiffeisenbank Regio Arbon;St. Gallerstrasse;20;9320;Arbon;CH;RAIFCH22D07;Y;Y;N;Y;Y;Y
+81313;2026-12-02;N;;813134;80000;2;;Raiffeisenbank Waldkirch;Arneggerstr.;2;9205;Waldkirch;CH;RAIFCH22D13;Y;Y;N;Y;Y;Y
+81314;2026-12-02;N;;813142;80000;2;;Raiffeisenbank Walenstadt;Bahnhofstasse;9;8880;Walenstadt;CH;RAIFCH22D14;Y;Y;N;Y;Y;Y
+81317;2026-12-02;N;;813179;80000;2;;Raiffeisenbank Mittleres Toggenburg;Poststrasse;27;9630;Wattwil;CH;RAIFCH22D17;Y;Y;N;Y;Y;Y
+81319;2026-12-02;N;;813195;80000;2;;Raiffeisenbank Mittelrheintal;Poststrasse;1;9443;Widnau;CH;RAIFCH22D19;Y;Y;N;Y;Y;Y
+81320;2026-12-02;N;;813205;80000;2;;Raiffeisenbank Wil und Umgebung;Bronschhoferstrasse;11;9500;Wil SG;CH;RAIFCH22D20;Y;Y;N;Y;Y;Y
+81323;2026-12-02;N;;813236;80000;2;;Raiffeisenbank Wittenbach-Häggenschwil;Im Zentrum;1;9300;Wittenbach;CH;RAIFCH22D23;Y;Y;N;Y;Y;Y
+81324;2026-12-02;N;;813244;80000;2;;Raiffeisenbank Marbach-Rebstein;Staatstr.;17a;9437;Marbach SG;CH;RAIFCH22D24;Y;Y;N;Y;Y;Y
+81325;2026-12-02;N;;813252;80000;2;;Raiffeisenbank Flawil-Degersheim-Mogelsberg-Oberuzwil;Magdenauerstrasse;1;9230;Flawil;CH;RAIFCH22D25;Y;Y;N;Y;Y;Y
+81344;2026-12-02;N;;813440;80000;2;;Raiffeisenbank Schaffhausen;Bahnhofstrasse;30;8200;Schaffhausen;CH;RAIFCH22D44;Y;Y;N;Y;Y;Y
+81351;2026-12-02;N;;813515;80000;2;;Raiffeisenbank Rigi;Postplatz;5;6430;Schwyz;CH;RAIFCH22D51;Y;Y;N;Y;Y;Y
+81356;2026-12-02;N;;813562;80000;2;;Raiffeisenbank Region linker Zürichsee;Churerstrasse;42;8808;Pfäffikon SZ;CH;RAIFCH22D56;Y;Y;N;Y;Y;Y
+81360;2026-12-02;N;;813606;80000;2;;Raiffeisenbank Muotathal;Hauptstrasse;48;6436;Muotathal;CH;RAIFCH22D60;Y;Y;N;Y;Y;Y
+81361;2026-12-02;N;;813614;80000;2;;Raiffeisenbank Einsiedeln-Ybrig;Hauptstrasse;19;8840;Einsiedeln;CH;RAIFCH22D61;Y;Y;N;Y;Y;Y
+81371;2026-12-02;N;;813717;80000;2;;Raiffeisenbank Regio Altnau;Bahnhofstrasse;14;8595;Altnau;CH;RAIFCH22D71;Y;Y;N;Y;Y;Y
+81377;2026-12-02;N;;813772;80000;2;;Raiffeisenbank Aadorf;Gemeindeplatz;3;8355;Aadorf;CH;RAIFCH22D77;Y;Y;N;Y;Y;Y
+81378;2026-12-02;N;;813788;80000;2;;Raiffeisenbank am Bichelsee;Tösstalstrasse;64;8488;Turbenthal;CH;RAIFCH22D78;Y;Y;N;Y;Y;Y
+81380;2026-12-02;N;;813801;80000;2;;Raiffeisenbank Mittelthurgau;Bahnhofstrasse;12;8570;Weinfelden;CH;RAIFCH22D80;Y;Y;N;Y;Y;Y
+81382;2026-12-02;N;;813824;80000;2;;Raiffeisenbank Untersee-Rhein;Frauenfelderstrasse;4;8264;Eschenz;CH;RAIFCH22D82;Y;Y;N;Y;Y;Y
+81384;2026-12-02;N;;813848;80000;2;;Raiffeisenbank Frauenfeld;Zürcherstrasse;162;8501;Frauenfeld;CH;RAIFCH22D84;Y;Y;N;Y;Y;Y
+81398;2026-12-02;N;;813981;80000;2;;Raiffeisenbank Neukirch-Romanshorn;Amriswilerstrasse;2a;9315;Neukirch (Egnach);CH;RAIFCH22D98;Y;Y;N;Y;Y;Y
+81401;2026-12-02;N;;814015;80000;2;;Raiffeisenbank Seerücken;Hauptstrasse;35;8505;Pfyn;CH;RAIFCH22E01;Y;Y;N;Y;Y;Y
+81402;2026-12-02;N;;814020;80000;2;;Raiffeisenbank Regio Sirnach;Wilerstrasse;4;8370;Sirnach;CH;RAIFCH22E02;Y;Y;N;Y;Y;Y
+81412;2026-12-02;N;;814122;80000;2;;Raiffeisenbank Tägerwilen;Hauptstrasse;67;8274;Tägerwilen;CH;RAIFCH22E12;Y;Y;N;Y;Y;Y
+81414;2026-12-02;N;;814143;80000;2;;Raiffeisenbank Münchwilen-Tobel;Hauptstrasse;10;9555;Tobel;CH;RAIFCH22E14;Y;Y;N;Y;Y;Y
+81416;2026-12-02;N;;814167;80000;2;;Raiffeisenbank Wängi-Matzingen;Aadorferstrasse;1;9545;Wängi;CH;RAIFCH22E16;Y;Y;N;Y;Y;Y
+81417;2026-12-02;N;;814175;80000;2;;Raiffeisenbank Amriswil Bischofszell;Kirchstrasse;13;8580;Amriswil;CH;RAIFCH22E17;Y;Y;N;Y;Y;Y
+81431;2026-12-02;N;;814316;80000;2;;Raiffeisenbank Urnerland;Lehnplatz;20;6460;Altdorf UR;CH;RAIFCH22E31;Y;Y;N;Y;Y;Y
+81432;2026-12-02;N;;814324;80000;2;;Raiffeisenbank Schächental;Klausenstrasse;146;6463;Bürglen UR;CH;RAIFCH22E32;Y;Y;N;Y;Y;Y
+81454;2026-12-02;N;;814545;80000;2;;Raiffeisenbank Zug;Rathausstrasse;10;6341;Baar;CH;RAIFCH22E54;Y;Y;N;Y;Y;Y
+81455;2026-12-02;N;;814550;80000;2;;Raiffeisenbank Cham-Steinhausen;Sinserstrasse;1;6330;Cham;CH;RAIFCH22E55;Y;Y;N;Y;Y;Y
+81456;2026-12-02;N;;814561;80000;2;;Raiffeisenbank Hünenberg-Risch;Luzernerstrasse;2;6343;Rotkreuz;CH;RAIFCH22E56;Y;Y;N;Y;Y;Y
+81457;2026-12-02;N;;814576;80000;2;;Raiffeisenbank Menzingen-Neuheim;Neudorfstrasse;4;6313;Menzingen;CH;RAIFCH22E57;Y;Y;N;Y;Y;Y
+81459;2026-12-02;N;;814592;80000;2;;Raiffeisenbank Region Ägerital-Sattel;Zugerstrasse;24;6314;Unterägeri;CH;RAIFCH22E59;Y;Y;N;Y;Y;Y
+81460;2026-12-02;Y;81456;;;;;;;;;;;;;;;;;
+81471;2026-12-02;N;;814710;80000;2;;Raiffeisenbank Zürcher Oberland;Bahnhofstrasse;2;8610;Uster;CH;RAIFCH22E71;Y;Y;N;Y;Y;Y
+81474;2026-12-02;N;;814744;80000;2;;Raiffeisenbank Zürich Flughafen;Flughafenstrasse;1;8302;Kloten;CH;RAIFCH22E74;Y;Y;N;Y;Y;Y
+81475;2026-12-02;N;;814752;80000;2;;Raiffeisenbank Züri-Unterland;Bahnhofstrasse;15;8180;Bülach;CH;RAIFCH22E75;Y;Y;N;Y;Y;Y
+81477;2026-12-02;N;;814773;80000;2;;Raiffeisenbank Region Glatt;Bahnhofstrasse;1;8304;Wallisellen;CH;RAIFCH22E77;Y;Y;N;Y;Y;Y
+81479;2026-12-02;N;;814797;80000;2;;Raiffeisenbank Weinland;Thurtalstrasse;4;8450;Andelfingen;CH;RAIFCH22E79;Y;Y;N;Y;Y;Y
+81481;2026-12-02;N;;814818;80000;2;;Raiffeisenbank rechter Zürichsee;Bahnhofstrasse;20;8708;Männedorf;CH;RAIFCH22E81;Y;Y;N;Y;Y;Y
+81485;2026-12-02;N;;814855;80000;2;;Raiffeisenbank Winterthur;Bahnhofplatz;15;8401;Winterthur;CH;RAIFCH22E85;Y;Y;N;Y;Y;Y
+81486;2026-12-02;N;;814860;80000;2;;Raiffeisenbank Basel;St. Jakobs-Strasse;7;4052;Basel;CH;RAIFCH22E86;Y;Y;N;Y;Y;Y
+81487;2026-12-02;N;;814871;80000;2;;Raiffeisenbank Zürich;Limmatquai;68;8001;Zürich;CH;RAIFCH22E87;Y;Y;N;Y;Y;Y
+81488;2026-12-02;N;;814886;80000;2;;Raiffeisenbank Bern;Waisenhausplatz;26;3011;Bern;CH;RAIFCH22E88;Y;Y;N;Y;Y;Y
+81490;2026-12-02;N;;814903;80000;2;;Raiffeisenbank Thalwil;Gotthardstrasse;20/22;8800;Thalwil;CH;RAIFCH22E90;Y;Y;N;Y;Y;Y
+81491;2026-12-02;N;;814919;80000;2;;RAIFFEISEN SCHWEIZ, FIRMENKUNDEN;Raiffeisenplatz;4;9001;St. Gallen;CH;RAIFCH22E91;Y;Y;N;Y;Y;Y
+82007;2026-12-02;N;;820078;82007;1;;Union Bancaire Privée (Europe) SA;Route d'Arlon;287-289;1150;Luxembourg;LU;DBSALULLFND;N;N;N;Y;N;N
+82008;2026-12-02;N;;820083;82008;1;;Mirabaud & Cie (Europe) SA;Avenue de la Liberté;25;1931;Luxembourg;LU;MIRALULLXXX;N;N;N;Y;N;N
+82018;2026-12-02;N;;820180;82018;1;;Starling Bank Limited;5th Floor, 1 Duval Square;;E1 6PW;London;GB;SRLGGB3LXXX;N;N;N;Y;N;N
+8235;2026-12-02;N;;082359;8235;1;;Banco Santander International SA;Case postale 1256;;1211;Genève 1;CH;BSCHCHGGXXX;Y;Y;N;N;N;N
+8236;2026-12-02;N;;082367;8236;1;;Nexent Bank (Suisse) SA;Rue du Rhône;80;1204;Genève;CH;FSUICHGGXXX;Y;Y;Y;Y;N;N
+8238;2026-12-02;N;;082380;8238;1;;Investec Bank (Switzerland) AG;Bahnhofstrasse;75;8001;Zürich;CH;IVESCHZZXXX;Y;N;N;Y;N;N
+8243;2026-12-02;N;;082430;8243;1;;Crédit Agricole next Bank (Suisse) SA;Esplanade de Pont-Rouge;4-6;1212;Grand-Lancy;CH;AGRICHGXXXX;Y;Y;Y;Y;Y;N
+8245;2026-12-02;N;;082456;8245;1;;Banque Richelieu (Schweiz) AG;Bellerivestrasse;17;8008;Zürich;CH;ANPRCH22XXX;Y;Y;Y;Y;N;N
+8246;2026-12-02;Y;8721;;;;;;;;;;;;;;;;;
+8248;2026-12-02;N;;082488;8248;1;;Van Lanschot Kempen (Schweiz) AG;Mittelstrasse;10;8034;Zürich;CH;FVLBCHZZXXX;Y;Y;Y;Y;Y;Y
+8252;2026-12-02;N;;082524;8252;1;;Banca Popolare di Sondrio (Suisse) SA;Casella postale 5832;;6901;Lugano 1;CH;POSOCH22XXX;Y;Y;Y;Y;Y;Y
+8268;2026-12-02;N;;082681;8268;1;;Banque Internationale à Luxembourg (Suisse) SA;Bahnhofstrasse;20;8001;Zürich;CH;BILSCHZZXXX;Y;Y;Y;Y;Y;N
+8270;2026-12-02;N;;082708;8270;1;;BBVA SA;Selnaustrasse;32/36;8021;Zürich;CH;BBVACHZZXXX;Y;Y;Y;Y;N;N
+8278;2026-12-02;N;;082784;8278;1;;Goldman Sachs Bank AG;Claridenstrasse;22;8022;Zürich;CH;GOLDCHZZXXX;Y;N;N;N;N;N
+8288;2026-12-02;N;;082887;8288;1;;Frankfurter Bankgesellschaft (Schweiz) AG;Börsenstrasse;16;8022;Zürich;CH;FBGSCHZZXXX;Y;Y;Y;Y;Y;Y
+8289;2026-12-02;N;;082895;8289;1;;ODDO BHF (Schweiz) AG;Gartenstrasse;14;8002;Zürich;CH;BHFBCHZZXXX;Y;Y;Y;Y;Y;Y
+8296;2026-12-02;N;;082968;8296;1;;Cembra Money Bank AG;Bändliweg;20;8048;Zürich;CH;CMBNCHZHXXX;Y;Y;Y;N;Y;N
+82961;2026-12-02;N;;829614;8296;2;;Cembra Money Bank SA;Rue de la Banque;1;1701;Fribourg;CH;CMBNCHZHXXX;Y;Y;Y;N;Y;N
+82962;2026-12-02;N;;829622;8296;2;;Cembra Money Bank SA;Rue du Cendrier;17;1201;Genève;CH;CMBNCHZHXXX;Y;Y;Y;N;Y;N
+82963;2026-12-02;N;;829638;8296;2;;Cembra Money Bank AG;Freie Strasse;39;4001;Basel;CH;CMBNCHZHXXX;Y;Y;Y;N;Y;N
+82964;2026-12-02;N;;829643;8296;2;;Cembra Money Bank AG;Oberer Graben;3;9004;St. Gallen;CH;CMBNCHZHXXX;Y;Y;Y;N;Y;N
+82965;2026-12-02;N;;829659;8296;2;;Cembra Money Bank AG;Bahnhofstrasse;8;5001;Aarau;CH;CMBNCHZHXXX;Y;Y;Y;N;Y;N
+82966;2026-12-02;N;;829667;8296;2;;Cembra Money Bank AG;Schwanengasse;1;3001;Bern;CH;CMBNCHZHXXX;Y;Y;Y;N;Y;N
+82967;2026-12-02;N;;829675;8296;2;;Cembra Money Bank AG;Weggisgasse 1 / Falkenplatz;;6000;Luzern 5;CH;CMBNCHZHXXX;Y;Y;Y;N;Y;N
+82968;2026-12-02;N;;829680;8296;2;;Cembra Money Bank SA;Avenue Ruchonnet;1;1003;Lausanne;CH;CMBNCHZHXXX;Y;Y;Y;N;Y;N
+82969;2026-12-02;N;;829691;8296;2;;Cembra Money Bank SA;Faubourg de l'Hôpital;1;2001;Neuchâtel;CH;CMBNCHZHXXX;Y;Y;Y;N;Y;N
+82971;2026-12-02;N;;829717;8296;2;;Cembra Money Bank AG;Dufourstrasse;12;2500;Biel/Bienne 3;CH;CMBNCHZHXXX;Y;Y;Y;N;Y;N
+82972;2026-12-02;N;;829725;8296;2;;Cembra Money Bank SA;Avenue Léopold-Robert;25;2301;Chaux-de-Fonds, La;CH;CMBNCHZHXXX;Y;Y;Y;N;Y;N
+82973;2026-12-02;N;;829730;8296;2;;Cembra Money Bank AG;Hauptbahnhofstrasse;12;4501;Solothurn;CH;CMBNCHZHXXX;Y;Y;Y;N;Y;N
+82975;2026-12-02;N;;829756;8296;2;;Cembra Money Bank SA;Via E. Bossi;1;6901;Lugano;CH;CMBNCHZHXXX;Y;Y;Y;N;Y;N
+82976;2026-12-02;N;;829764;8296;2;;Cembra Money Bank SA;Avenue des Mayennets;5;1951;Sion/Sitten;CH;CMBNCHZHXXX;Y;Y;Y;N;Y;N
+82977;2026-12-02;N;;829772;8296;2;;Cembra Money Bank AG;Schmidgasse;7;8401;Winterthur;CH;CMBNCHZHXXX;Y;Y;Y;N;Y;N
+82979;2026-12-02;N;;829793;8296;2;;Cembra Money Bank AG;Bahnhofstrasse;14;5401;Baden;CH;CMBNCHZHXXX;Y;Y;Y;N;Y;N
+82981;2026-12-02;N;;829816;8296;2;;Cembra Money Bank AG;Jurastrasse;19;4601;Olten;CH;CMBNCHZHXXX;Y;Y;Y;N;Y;N
+82983;2026-12-02;N;;829832;8296;2;;Cembra Money Bank AG;Schaffhauserstrasse;315;8050;Zürich;CH;CMBNCHZHXXX;Y;Y;Y;N;Y;N
+82984;2026-12-02;N;;829848;8296;2;;Cembra Money Bank AG;Alexanderstrasse;18;7001;Chur;CH;CMBNCHZHXXX;Y;Y;Y;N;Y;N
+82986;2026-12-02;N;;829869;8296;2;;Cembra Money Bank SA;Rue Igor Stravinsky;2;1820;Montreux 2;CH;CMBNCHZHXXX;Y;Y;Y;N;Y;N
+82998;2026-12-02;N;;829981;8296;2;;Cembra Money Bank AG;Bändliweg;20;8048;Zürich;CH;CMBNCHZHXXX;Y;Y;Y;N;Y;N
+8300;2026-12-02;N;;083001;8300;1;;Spar- und Leihkasse Wynigen AG;Postfach 180;;3472;Wynigen;CH;SLWYCH21XXX;Y;Y;Y;N;Y;N
+83002;2026-12-02;N;;830021;83002;1;;Bank von Roll AG;Bleicherweg;37;8027;Zürich;CH;VRLLCHZZXXX;Y;Y;Y;Y;Y;Y
+83003;2026-12-02;N;;830036;83003;1;;SIX x-clear AG;Pfingstweidstrasse;110;8005;Zürich;CH;CLRXCHZZXXX;Y;Y;N;N;N;N
+83004;2026-12-02;N;;830044;83004;1;;Allianz Suisse Versicherungs-Ges. AG (geb. Vermögen);Richtiplatz;1;8304;Wallisellen;CH;;Y;Y;N;N;N;N
+83006;2026-12-02;N;;830068;83006;1;;Industrial and Commercial Bank of China Limited;Nüschelerstrasse;1;8001;Zürich;CH;ICBKCHZZXXX;Y;Y;Y;N;N;N
+83007;2026-12-02;N;;830073;83007;1;;JL Securities SA;Rue du Rhône;60;1204;Genève;CH;JLSECHGGXXX;Y;Y;N;Y;N;N
+83008;2026-12-02;N;;830089;83008;1;;Fidurhône SA;Rue Muzy;8;1207;Genéve;CH;FIDHCHGGXXX;Y;Y;N;Y;N;N
+83009;2026-12-02;N;;830097;83009;1;;Helvetia Schweizerische Versicherungsgesellschaft AG;Dufourstrasse;40;9001;St. Gallen;CH;HELNCH22XXX;Y;Y;N;N;N;N
+83010;2026-12-02;N;;830102;83010;1;;Allianz Suisse Lebensvers.-Ges. AG (geb. Vermögen KL);Richtiplatz;1;8304;Wallisellen;CH;;Y;Y;N;N;N;N
+83011;2026-12-02;N;;830118;83011;1;;Privatbank Bellerive AG;Postfach;;8034;Zürich;CH;PRBECHZZXXX;Y;Y;Y;Y;Y;Y
+83012;2026-12-02;N;;830123;83012;1;;LGT Bank AG, Zweigniederlassung Österreich;Bankgasse;9;1010;Wien;AT;BLFLATWWXXX;N;N;N;Y;N;N
+83013;2026-12-02;N;;830139;83013;1;;Hottinger, Gaultier & Partners AG;Hottingerstrasse;21;8024;Zürich;CH;JHOTCHZZXXX;Y;Y;Y;Y;N;N
+83014;2026-12-02;N;;830147;83014;1;;Sygnum Bank AG;Uetlibergstrasse;134A;8045;Zürich;CH;SYGNCHZZXXX;Y;Y;Y;Y;Y;Y
+83016;2026-12-02;N;;830160;83016;1;;AXA Versicherungen AG;General Guisan-Strasse;40;8400;Winterthur;CH;AXIPCHZZWIN;Y;Y;N;N;N;N
+83017;2026-12-02;N;;830171;83017;1;;SIX SIS AG (ex SIX Digital Exchange AG);Pfingstweidstrasse;110;8005;Zürich;CH;SDXXCHZHXXX;Y;N;N;Y;N;N
+83018;2026-12-02;N;;830186;83018;1;;AMINA Bank AG;Kolinplatz;15;6300;Zug;CH;SCRYCH22XXX;Y;Y;Y;Y;Y;Y
+83019;2026-12-02;N;;830194;83019;1;;Yapeal AG;Gartenstrasse;14;8002;Zürich;CH;YAPECHZ2XXX;Y;Y;Y;N;N;N
+83020;2026-12-02;N;;830203;83020;1;;Barclays Capital, Zurich Branch of Barclays Bank PLC, London;Beethovenstrasse;19;8002;Zürich;CH;;Y;N;N;N;N;N
+83021;2026-12-02;N;;830219;83021;1;;Cité Gestion SA;Rue de la Cité;15-17;1204;Genève;CH;CITECHGGXXX;Y;Y;Y;Y;Y;N
+83022;2026-12-02;N;;830227;83022;1;;ISP Securities Ltd;Bellerivestrasse;45;8034;Zürich;CH;PLESCHZZXXX;Y;Y;N;Y;N;N
+83024;2026-12-02;N;;830240;83024;1;;Swiss Life AG (EV, geb. Vermögen);General-Guisan-Quai;40;8022;Zürich;CH;SLAMCHZZEV0;Y;Y;N;N;N;N
+83025;2026-12-02;N;;830251;83025;1;;Swiss Life AG (freies Vermögen);General-Guisan-Quai;40;8022;Zürich;CH;SLAMCHZZNZ0;Y;Y;N;N;N;N
+83026;2026-12-02;N;;830266;83026;1;;AXA Leben AG (Einzel, geb. Vermögen);General Guisan-Strasse;40;8400;Winterthur;CH;AXIPCHZZWLE;Y;Y;N;N;N;N
+83027;2026-12-02;N;;830274;83027;1;;Helvetia Schweizerische Lebensvers.- Ges. AG, (KL GV BAL);Aeschengraben;21;4051;Basel;CH;BAAMCHBBBKL;Y;Y;N;N;N;N
+83028;2026-12-02;N;;830282;83028;1;;Helvetia Schweizerische Lebensvers.- Ges. AG, (EL GV BAL);Aeschengraben;21;4051;Basel;CH;BAAMCHBBBEL;Y;Y;N;N;N;N
+83030;2026-12-02;N;;830307;83030;1;;Allianz Suisse Lebensvers.-Ges. AG (geb. Vermögen EL);Richtiplatz;1;8304;Wallisellen;CH;;Y;Y;N;N;N;N
+83031;2026-12-02;N;;830315;83031;1;;Swisscanto Fondsleitung AG, handelnd für SUVA EAF;Bahnhofstrasse;9;8001;Zürich;CH;SWIPCHZHXXX;Y;N;N;N;N;N
+83032;2026-12-02;N;;830320;83032;1;;Zürich Versicherungs.-Ges. AG gebundenes Vermögen;Mythenquai;2;8002;Zürich;CH;ZURICHZFZNT;Y;Y;N;N;N;N
+83033;2026-12-02;N;;830331;83033;1;;Zürich Lebensvers.-Ges. AG Group Life geb. Vermögen;Mythenquai;2;8002;Zürich;CH;ZURICHZFZKT;Y;Y;N;N;N;N
+83034;2026-12-02;N;;830346;83034;1;;Zürich Lebensvers.-Ges. AG Individual Life geb. Vermögen;Mythenquai;2;8002;Zürich;CH;ZURICHZFZLT;Y;Y;N;N;N;N
+83035;2026-12-02;N;;830354;83035;1;;Taurus SA;Place Ruth-Bösiger;6;1201;Genève;CH;TARSCHGGXXX;Y;Y;N;Y;N;N
+83037;2026-12-02;N;;830378;83037;1;;Vaudoise Générale, Compagnie d'Assurances SA (geb. Vermögen);Avenue de Cour;41;1007;Lausanne;CH;;Y;Y;N;N;N;N
+83039;2026-12-02;N;;830399;83039;1;;Alpian SA;Quai du Seujet;18;1201;Genève;CH;APNACHGGXXX;Y;Y;Y;Y;N;N
+83040;2026-12-02;N;;830406;83040;1;;Kendra Securities House SA;Place Saint-Gervais;1;1201;Geneva;CH;KSEHCHGGXXX;Y;Y;N;Y;N;N
+83041;2026-12-02;N;;830414;83041;1;;Bivial AG;Industriestrasse;24;6300;Zug;CH;KLARCH22XXX;Y;Y;Y;Y;N;N
+83042;2026-12-02;N;;830422;83042;1;;MG Finance SA;Av. du Général Guisan;46A;1009;Pully;CH;;Y;Y;N;N;N;N
+83045;2026-12-02;N;;830459;83045;1;;Bank of China Limited, GenevaBranch;Rue de la Tour de l'île;1;1204;Geneva;CH;BKCHCHGEXXX;Y;Y;Y;N;N;N
+83046;2026-12-02;N;;830467;83046;1;;BG (Suisse) Private Bank SA;Piazza Riforma;3;6900;Lugano;CH;BGPBCH22XXX;Y;Y;Y;Y;Y;Y
+83047;2026-12-02;N;;830475;83047;1;;Amnis Europe AG;Gewerbeweg;15;9490;Vaduz;LI;AMNSLI22XXX;Y;Y;Y;N;N;N
+83049;2026-12-02;N;;830491;83049;1;;Banking Circle (Liechtenstein) AG;Industriering;40;9491;RUGGELL;LI;BCIRLI22XXX;Y;Y;Y;N;N;N
+83050;2026-12-02;N;;830509;83050;1;;Relio AG;Schiffbaustrasse;7;8005;Zürich;CH;REOICHZ2XXX;Y;Y;Y;N;N;N
+83051;2026-12-02;N;;830517;83051;1;;SR Saphirstein AG;Bellerivestrasse;245;8008;Zürich;CH;SAHHCHZ2XXX;Y;Y;Y;Y;N;N
+83054;2026-12-02;N;;830541;83054;1;;Helvetia Schweizerische Lebensvers.- Ges. AG (EL GV);St Alban Anlage;26;4052;Basel;CH;HELNCH22XXX;Y;Y;N;N;N;N
+83055;2026-12-02;N;;830556;83055;1;;Helvetia Schweizerische Lebensvers.- Ges. AG (KL GV);St Alban Anlage;26;4052;Basel;CH;HELNCH22XXX;Y;Y;N;N;N;N
+83056;2026-12-02;N;;830564;83056;1;;Helveticor AG;Lerzenstrasse;14;8953;Dietikon;CH;;Y;Y;N;N;N;N
+83057;2026-12-02;N;;830572;83057;1;;Union Securities Switzerland SA;Cours de Rive;11;1204;Geneva;CH;;Y;Y;N;N;N;N
+83058;2026-12-02;N;;830588;83058;1;;Swiss Life Asset Management AG, handelnd für SLF (CH) MM CHF;General-Guisan-Quai;40;8022;Zürich;CH;SLAMCHZZFMM;Y;Y;N;N;N;N
+83059;2026-12-02;N;;830593;83059;1;;finpension AG;Inseliquai;12B;6005;Luzern;CH;FNPICH22XXX;Y;Y;N;N;N;N
+83061;2026-12-02;N;;830616;83061;1;;Celsion Bank AG;Austrasse;77;9490;Vaduz;LI;CLNCLI22XXX;Y;Y;N;N;N;N
+83064;2026-12-02;N;;830648;83064;1;;Audax Solutions AG;Bleicherweg;7;8002;Zürich;CH;AUDUCHZ2XXX;Y;Y;Y;N;N;N
+83066;2026-12-02;N;;830669;83066;1;;BIVIAL AG;Industriestrasse;24;6300;Zug;CH;BVVACH22XXX;Y;Y;N;Y;N;N
+8307;2026-12-02;N;;083077;8307;1;;Hypothekarbank Lenzburg AG;Bahnhofstrasse;2;5600;Lenzburg 1;CH;HYPLCH22XXX;Y;Y;Y;Y;Y;Y
+8309;2026-12-02;N;;083090;8309;1;;Banque SYZ SA;Quai des Bergues;1;1201;Geneva;CH;SYCOCHGGXXX;Y;Y;Y;Y;N;N
+8326;2026-12-02;N;;083261;8326;1;;Caisse d'Epargne de Nyon société coopérative;Rue St-Jean;11;1260;Nyon;CH;CAGYCH21XXX;Y;Y;Y;Y;Y;N
+8327;2026-12-02;N;;083276;8327;1;;Caisse d'Epargne d'Aubonne Sociéte coopérative;Rue de l'Hôtel-de-Ville;21;1170;Aubonne;CH;RBABCH22CEA;Y;Y;Y;Y;Y;Y
+8329;2026-12-02;N;;083292;8329;1;;Ersparniskasse Speicher;Hauptstrasse;21;9042;Speicher;CH;ERSCCH21XXX;Y;Y;Y;N;Y;N
+8334;2026-12-02;N;;083342;8334;1;;Baloise Bank AG;Amthausplatz;4;4500;Solothurn;CH;KBSOCH22XXX;Y;Y;Y;Y;Y;Y
+8335;2026-12-02;N;;083358;8335;1;;LGT Bank (Schweiz) AG;Lange Gasse;15;4002;Basel;CH;BLFLCHBBXXX;Y;Y;Y;Y;Y;Y
+8346;2026-12-02;N;;083468;8346;1;;Banque Algérienne du Commerce Extérieur SA;Talacker;35;8001;Zürich;CH;AEXTCHZZXXX;Y;Y;Y;Y;Y;Y
+8348;2026-12-02;N;;083489;8348;1;;Caisse d'Epargne et de Crédit Mutuel de Chermignon;Case postale 14;;3971;Chermignon;CH;CDEMCH21XXX;Y;Y;N;N;Y;N
+8349;2026-12-02;N;;083497;8349;1;;Caisse d'Epargne Riviera, société coopérative;Avenue Paul-Ceresole;3;1800;Vevey 1;CH;CDDVCH21XXX;Y;Y;Y;Y;Y;Y
+8351;2026-12-02;N;;083518;8351;1;;SOS Cash & Value SA;Route de Tabary;1;1904;Vernayaz;CH;;Y;Y;N;N;N;N
+8352;2026-12-02;N;;083523;8352;1;;Loomis Schweiz SA;Peter Merian-Strasse;50;4052;Basel;CH;VIMMCHZZXXX;Y;Y;N;N;N;N
+8373;2026-12-02;N;;083731;8373;1;;China Construction Bank Corporation, Beijing, Swiss Branch;Beethovenstrasse;33;8002;Zürich;CH;PCBCCHZZXXX;Y;Y;Y;Y;N;N
+8374;2026-12-02;N;;083746;8374;1;;CACEIS Bank, Montrouge, succursale de Nyon / Suisse;Route de Signy;35;1260;Nyon;CH;ISAECH2NXXX;Y;Y;Y;N;N;N
+8377;2026-12-02;N;;083778;8377;1;;Vontobel Swiss Financial Advisers AG;Gotthardstrasse;43;8022;Zürich;CH;VSFACHZZXXX;Y;Y;Y;N;N;N
+8378;2026-12-02;N;;083783;8378;1;;NPB Neue Privat Bank AG;Limmatquai 1 / am Bellevue;;8024;Zürich;CH;NEPICHZZXXX;Y;Y;Y;N;Y;N
+8379;2026-12-02;N;;083799;8379;1;;QNB (Suisse) SA;Quai du Mont-Blanc;1;1201;Genève;CH;QNBACHGGXXX;Y;Y;Y;Y;N;N
+8380;2026-12-02;N;;083806;8380;1;;J.P. Morgan (Suisse) SA;Rue de la Confédération;8;1204;Genève;CH;MGTCCHGGXXX;Y;Y;Y;N;N;N
+83838;2026-12-02;N;;838380;230;2;;UBS Switzerland AG;Bahnhofstrasse;45;8098;Zürich;CH;UBSWCHZH80A;Y;Y;Y;Y;Y;Y
+8384;2026-12-02;N;;083843;8384;1;;Intesa Sanpaolo Wealth Management SA;Rue du Rhône;4;1204;Genève;CH;REYLCHGGXXX;Y;Y;Y;Y;Y;Y
+8385;2026-12-02;N;;083859;8385;1;;NBK Banque Privée (Suisse) SA;Rue de la Corraterie;5;1204;Genève;CH;NBOKCHGGXXX;Y;Y;Y;Y;N;N
+8387;2026-12-02;N;;083875;8387;1;;ING Bank N.V., Amsterdam, succursale de Lancy/Genève;Avenue de Morgines;10;1213;Petit-Lancy;CH;BBRUCHGTXXX;Y;Y;Y;N;Y;N
+8388;2026-12-02;N;;083880;8388;1;;Banque Eric Sturdza SA;Rue du Rhône;112;1211;Genève 3;CH;BABRCHGGXXX;Y;Y;Y;Y;N;N
+8389;2026-12-02;N;;083891;8389;1;;Bezirks-Sparkasse Dielsdorf Genossenschaft;Bahnhofstrasse;29;8157;Dielsdorf;CH;RBABCH22BSD;Y;Y;Y;Y;Y;Y
+8390;2026-12-02;N;;083909;8390;1;;Alternative Bank Schweiz AG;Amthausquai;21;4600;Olten;CH;ABSOCH22XXX;Y;Y;Y;Y;Y;N
+8391;2026-12-02;N;;083917;8391;1;;WIR Bank Genossenschaft;Auberg;1;4002;Basel;CH;WIRBCHBBXXX;Y;Y;Y;Y;Y;Y
+8392;2026-12-02;N;;083925;8392;1;;Freie Gemeinschaftsbank Genossenschaft;Meret Oppenheim-Strasse;10;4002;Basel;CH;FRGGCHB1XXX;Y;Y;Y;Y;Y;N
+8393;2026-12-02;N;;083930;8393;1;;Bank EKI Genossenschaft;Rosenstrasse;1;3800;Interlaken;CH;RBABCH22EKI;Y;Y;Y;Y;Y;Y
+8394;2026-12-02;N;;083941;8394;1;;Bank EEK AG;Amthausgasse 14 / Marktgasse;19;3001;Bern;CH;RBABCH22EEK;Y;Y;Y;Y;Y;Y
+8395;2026-12-02;N;;083956;8395;1;;Spar- und Leihkasse Bucheggberg;Hauptstrasse;4;4584;Lüterswil;CH;RBABCH22SLB;Y;Y;Y;Y;Y;Y
+8396;2026-12-02;N;;083964;8396;1;;Spar + Leihkasse Gürbetal AG;Dorfstrasse;19;3127;Mühlethurnen;CH;SLGUCH2MXXX;Y;Y;Y;Y;Y;N
+8397;2026-12-02;N;;083972;8397;1;;DC Bank AG;Schauplatzgasse;21;3001;Bern;CH;RBABCH22DCB;Y;Y;Y;Y;Y;Y
+8398;2026-12-02;N;;083988;8398;1;;VZ Depotbank AG;Innere Güterstrasse;2;6300;Zug;CH;VZDBCHZZXXX;Y;Y;Y;Y;Y;Y
+8401;2026-12-02;N;;084010;8401;1;;Migros Bank AG;Postfach;;8010;Zürich;CH;MIGRCHZZXXX;Y;Y;Y;Y;Y;Y
+8440;2026-12-02;N;;084406;8440;1;;Bank Cler AG;Postfach;;4002;Basel;CH;BCLRCHBBXXX;Y;Y;Y;Y;Y;Y
+8441;2026-12-02;N;;084414;8440;2;;Bank Cler AG;Gundeldingen;;4018;Basel;CH;BCLRCHBBXXX;Y;Y;Y;Y;Y;Y
+8442;2026-12-02;N;;084422;8440;2;;Bank Cler AG;Kleinbasel;;4005;Basel;CH;BCLRCHBBXXX;Y;Y;Y;Y;Y;Y
+8443;2026-12-02;N;;084438;8440;2;;Bank Cler AG;Postfach;;3001;Bern;CH;BCLRCHBBXXX;Y;Y;Y;Y;Y;Y
+8444;2026-12-02;N;;084443;8440;2;;Bank Cler AG;Postfach;;2501;Biel/Bienne;CH;BCLRCHBBXXX;Y;Y;Y;Y;Y;Y
+8445;2026-12-02;N;;084459;8440;2;;Bank Cler AG;Neumarkt;2;5201;Brugg AG;CH;BCLRCHBBXXX;Y;Y;Y;Y;Y;Y
+8446;2026-12-02;N;;084467;8440;2;;Bank Cler AG;Case postale;;2001;Neuchâtel;CH;BCLRCHBBXXX;Y;Y;Y;Y;Y;Y
+8447;2026-12-02;N;;084475;8440;2;;Bank Cler AG;Case postale;;1204;Genève 3;CH;BCLRCHBBXXX;Y;Y;Y;Y;Y;Y
+8448;2026-12-02;N;;084480;8440;2;;Bank Cler AG;Case postale 5783;;1002;Lausanne;CH;BCLRCHBBXXX;Y;Y;Y;Y;Y;Y
+8449;2026-12-02;N;;084491;8440;2;;Bank Cler AG;Casella postale;;6901;Lugano;CH;BCLRCHBBXXX;Y;Y;Y;Y;Y;Y
+8450;2026-12-02;N;;084509;8440;2;;Bank Cler AG;Postfach;;6002;Luzern;CH;BCLRCHBBXXX;Y;Y;Y;Y;Y;Y
+8451;2026-12-02;N;;084517;8440;2;;Bank Cler AG;Postfach;;4600;Olten;CH;BCLRCHBBXXX;Y;Y;Y;Y;Y;Y
+8452;2026-12-02;N;;084525;8440;2;;Bank Cler AG;Postfach;;8201;Schaffhausen;CH;BCLRCHBBXXX;Y;Y;Y;Y;Y;Y
+8453;2026-12-02;N;;084530;8440;2;;Bank Cler AG;Uraniastrasse;6;8021;Zürich;CH;BCLRCHBBXXX;Y;Y;Y;Y;Y;Y
+8454;2026-12-02;N;;084541;8440;2;;Bank Cler AG;Oerlikon;;8050;Zürich;CH;BCLRCHBBXXX;Y;Y;Y;Y;Y;Y
+8455;2026-12-02;N;;084556;8440;2;;Bank Cler AG;Casella postale;;6501;Bellinzona;CH;BCLRCHBBXXX;Y;Y;Y;Y;Y;Y
+8456;2026-12-02;N;;084564;8440;2;;Bank Cler AG;Postfach;;9001;St. Gallen;CH;BCLRCHBBXXX;Y;Y;Y;Y;Y;Y
+8457;2026-12-02;N;;084572;8440;2;;Bank Cler AG;Rue de Romont;35;1701;Fribourg;CH;BCLRCHBBXXX;Y;Y;Y;Y;Y;Y
+8490;2026-12-02;N;;084900;8490;1;;Cornèr Banca SA;Via Canova;16;6901;Lugano;CH;CBLUCH22XXX;Y;Y;Y;Y;Y;Y
+8495;2026-12-02;N;;084958;8495;1;;Banca Credinvest SA;Via G. Cattori;14;6902;Lugano;CH;BCRECH22XXX;Y;Y;Y;Y;Y;Y
+8496;2026-12-02;N;;084963;8496;1;;Banca Aletti & C. (Suisse) SA;Via Massimiliano Magatti;6;6900;Lugano;CH;VRBPCH22XXX;Y;N;N;N;N;N
+8497;2026-12-02;N;;084979;8497;1;;SAXO BANK (SCHWEIZ) AG;The Circle;38;8302;Kloten;CH;SAXOCHZHXXX;Y;Y;Y;Y;N;N
+8498;2026-12-02;N;;084987;8498;1;;Axion SWISS Bank SA;Viale Stefano Franscini;22;6900;Lugano;CH;UNCECH22XXX;Y;Y;Y;N;Y;N
+8499;2026-12-02;N;;084995;8499;1;;FAB Private Bank (Suisse) SA;Quai de l'Ile;5;1211;Geneva 1;CH;NBPSCHGGXXX;Y;Y;Y;N;Y;N
+8509;2026-12-02;N;;085098;8509;1;;Mercantil Bank (Schweiz) AG;Kasernenstrasse;1;8036;Zürich;CH;BAMRCHZZXXX;Y;Y;Y;N;N;N
+8515;2026-12-02;N;;085154;8515;1;;Bank Julius Bär & Co AG;Bahnhofstrasse;36;8010;Zürich;CH;BAERCHZZXXX;Y;Y;Y;Y;Y;N
+8518;2026-12-02;N;;085183;8518;1;;Bank Gantrisch Genossenschaft;Bahnhofstrasse;2;3150;Schwarzenburg;CH;RBABCH22BGA;Y;Y;Y;Y;Y;Y
+8519;2026-12-02;N;;085199;8519;1;;Ersparniskasse Rüeggisberg Genossenschaft;Dorfstrasse;19;3088;Rüeggisberg;CH;RBABCH22EKR;Y;Y;Y;Y;Y;Y
+8521;2026-12-02;N;;085214;8521;1;;BBO Bank Brienz Oberhasli AG;Hauptstrasse;115;3855;Brienz;CH;RBABCH22BBO;Y;Y;Y;Y;Y;Y
+8522;2026-12-02;N;;085222;8522;1;;Società Bancaria Ticinese;Casella postale 2062;;6501;Bellinzona;CH;SBTICH22XXX;Y;Y;N;N;Y;N
+8525;2026-12-02;N;;085259;8525;1;;BTV Vier Länder Bank AG Innsbruck, Zweigniederlassung Staad;Hauptstrasse;19;9422;Staad SG;CH;BTVACH22XXX;Y;Y;Y;Y;Y;Y
+8533;2026-12-02;N;;085330;8533;1;;SELVI & Cie SA;Rue du Grütli;4;1211;Genève 11;CH;SELVCHGGXXX;Y;Y;N;Y;N;N
+8534;2026-12-02;N;;085341;8534;1;;VP Bank (Schweiz) AG;Talstrasse;59;8001;Zürich;CH;VPBVCHZHXXX;Y;Y;Y;Y;Y;Y
+8537;2026-12-02;N;;085372;8537;1;;Banque Internationale de Commerce-BRED (Suisse) SA;Boulevard du Théatre;8;1204;Genève;CH;BICFCHGGXXX;Y;N;N;N;N;N
+8539;2026-12-02;N;;085393;8539;1;;Bergos AG;Postfach 186;;8034;Zürich;CH;BEGOCHZZXXX;Y;Y;Y;Y;Y;Y
+8540;2026-12-02;N;;085401;8540;1;;BANQUE BANORIENT (SUISSE) SA;Rue Rodolphe Toepffer;1;1206;Genève;CH;BLOMCHGGXXX;Y;Y;Y;Y;N;N
+8543;2026-12-02;N;;085432;8543;1;;Scobag Privatbank AG;Postfach;;4010;Basel;CH;SCOPCHBBXXX;Y;Y;Y;Y;Y;N
+8548;2026-12-02;N;;085485;8548;1;;Hyposwiss Private Bank Genève SA;Rue du Général-Dufour;3;1211;Genève 1;CH;CCIECHGGXXX;Y;Y;Y;Y;Y;Y
+8553;2026-12-02;N;;085533;8553;1;;BZ Bank Aktiengesellschaft;Egglirain;15;8832;Wilen b. Wollerau;CH;BZBKCH2WXXX;Y;Y;Y;N;Y;N
+8564;2026-12-02;N;;085645;8564;1;;Privatbank Von Graffenried AG;Spitalgasse;3;3011;Bern;CH;GRAFCH22XXX;Y;Y;N;N;N;N
+8565;2026-12-02;N;;085650;8565;1;;Dreyfus Söhne & Cie AG, Banquiers;Aeschenvorstadt;16;4002;Basel;CH;DREYCHBBXXX;Y;Y;Y;Y;Y;Y
+8570;2026-12-02;N;;085700;8570;1;;Banque Bonhôte & Cie SA;Quai Ostervald;2;2001;Neuchâtel;CH;BONHCH22XXX;Y;Y;Y;Y;Y;Y
+8571;2026-12-02;N;;085711;8571;1;;Edmond de Rothschild (Suisse) S.A;Avenue de I'Etang;62b;1219;Châtelaine;CH;PRIBCHGGXXX;Y;Y;Y;Y;Y;Y
+8572;2026-12-02;N;;085726;8572;1;;Trafina Privatbank AG;Rennweg;50;4020;Basel;CH;TRAPCHBBXXX;Y;Y;Y;Y;Y;N
+8573;2026-12-02;N;;085734;8573;1;;Maerki, Baumann & Co. AG;Dreikönigstrasse;6;8022;Zürich;CH;MAEBCHZZXXX;Y;Y;Y;Y;Y;Y
+8574;2026-12-02;N;;085742;8574;1;;Banque Des Monts Blancs SA;Rue du Mont Blanc;3;1211;Genève;CH;MEDSCHGGXXX;Y;Y;N;Y;N;N
+8582;2026-12-02;Y;8657;;;;;;;;;;;;;;;;;
+8584;2026-12-02;N;;085844;8584;1;;Banca del Ceresio SA;Casella postale 2860;;6901;Lugano;CH;BACECH22XXX;Y;Y;Y;Y;Y;Y
+8609;2026-12-02;N;;086091;8609;1;;Banca Zarattini & Co. SA;Via Sarafino Balestra;17;6900;Lugano;CH;EUBACH22XXX;Y;Y;Y;Y;N;N
+8615;2026-12-02;N;;086156;8615;1;;DZ PRIVATBANK (Schweiz) AG;Münsterhof;12;8022;Zürich;CH;GENOCHZZXXX;Y;Y;Y;Y;Y;Y
+8616;2026-12-02;N;;086164;8616;1;;EFG Bank European Financial Group SA;Quai du Seujet;24;1211;Genève 2;CH;EFGBCHGGXXX;Y;Y;Y;N;Y;N
+8619;2026-12-02;N;;086193;8619;1;;Nomura Bank (Switzerland) Ltd;Postfach;;8021;Zürich;CH;NBSZCHZZXXX;Y;N;N;N;N;N
+8624;2026-12-02;N;;086248;8624;1;;Banque Audi (Suisse) SA;Case postale 384;;1211;Genève 12;CH;AUDSCHGGXXX;Y;Y;Y;N;Y;N
+8629;2026-12-02;N;;086290;8629;1;;Banque de Commerce et de Placements SA;Rue de la Fontaine;1;1211;Genève 3;CH;BPCPCHGGXXX;Y;Y;Y;Y;Y;Y
+8634;2026-12-02;N;;086349;8634;1;;Schroder & Co Bank AG;Central;2;8021;Zürich;CH;BJHSCHZZXXX;Y;N;N;Y;N;N
+8635;2026-12-02;N;;086357;8635;1;;JPMorgan Chase Bank, National Association, Columbus;Dreikönigstrasse;37;8027;Zürich;CH;CHASCHGXXXX;Y;Y;Y;N;Y;N
+8638;2026-12-02;N;;086381;8638;1;;Citibank (Switzerland) AG;Prime Tower / Hardstrasse;201;8010;Zürich;CH;CBSWCHZZXXX;Y;N;N;N;N;N
+8657;2026-12-02;N;;086579;8657;1;;Union Bancaire Privée, UBP SA;Case postale 1320;;1211;Genève 1;CH;UBPGCHGGXXX;Y;Y;Y;Y;Y;Y
+8659;2026-12-02;N;;086595;8659;1;;Deutsche Bank (Suisse) S.A.;Place des Bergues;3;1201;Genève 1;CH;DEUTCHGGXXX;Y;Y;N;Y;Y;Y
+8660;2026-12-02;N;;086605;8660;1;;GPB (Schweiz) AG;Zollikerstrasse;183;8032;Zürich;CH;RKBZCHZZXXX;Y;Y;N;N;N;N
+8661;2026-12-02;N;;086610;8661;1;;Rothschild & Co Bank AG;Postfach;;8034;Zürich;CH;ROTACHZZXXX;Y;Y;Y;Y;Y;Y
+8663;2026-12-02;N;;086636;8663;1;;PKB PRIVATE BANK SA;Via Serafina Balestra;1;6900;Lugano;CH;PKBSCH22XXX;Y;Y;Y;Y;Y;Y
+8664;2026-12-02;N;;086644;8663;2;;PKB PRIVATBANK AG;Tödistrasse;47;8022;Zürich;CH;PKBSCH2269A;Y;Y;Y;Y;Y;Y
+8665;2026-12-02;N;;086652;8663;2;;PKB PRIVATBANK SA;Charles Galland;12;1206;Genève;CH;PKBSCH2212A;Y;Y;Y;Y;Y;Y
+8666;2026-12-02;N;;086668;8666;1;;Banca del Sempione SA;Via Peri;5;6901;Lugano 1;CH;BASECH22XXX;Y;Y;Y;Y;Y;N
+8667;2026-12-02;N;;086673;8667;1;;EFG Bank AG;Bleicherweg;8;8022;Zürich;CH;EFGBCHZZXXX;Y;Y;Y;Y;Y;Y
+8686;2026-12-02;N;;086866;8686;1;;BNP PARIBAS, Paris, succursale de Lancy/Genève;Esplanade de Pont-Rouge;9a;1212;Grand-Lancy;CH;BPPBCHGGXXX;Y;Y;Y;Y;Y;Y
+8689;2026-12-02;N;;086898;8689;1;;HSBC Private Bank (Suisse) SA;Quai Général-Guisan;2;1211;Genève 1;CH;BLICCHGGXXX;Y;Y;Y;Y;Y;N
+8700;2026-12-02;N;;087000;8700;1;;Citibank N.A., Sioux Falls;Bleicherweg;10;8010;Zürich;CH;CITICHZZXXX;Y;N;N;N;N;N
+8701;2026-12-02;N;;087011;8701;1;;HSBC Bank plc, London, Zweigniederlassung Zürich;Bederstrasse;49;8002;Zürich;CH;HSBCCHZZXXX;Y;Y;Y;Y;Y;Y
+8702;2026-12-02;N;;087026;8702;1;;Leonteq Securities AG;Europaallee;39;8004;Zürich;CH;EFGFCHZZXXX;Y;N;N;N;N;N
+8703;2026-12-02;N;;087034;8703;1;;bank zweiplus ag;Buckhauserstrasse;22;8048;Zürich;CH;BZPLCHZZXXX;Y;Y;Y;Y;Y;Y
+8704;2026-12-02;N;;087042;8704;1;;AEK BANK 1826 Genossenschaft;Hofstettenstrasse;2;3601;Thun;CH;AEKTCH22XXX;Y;Y;Y;Y;Y;Y
+8705;2026-12-02;N;;087058;8705;1;;Société Générale;Talacker;50;8021;Zürich;CH;SGABCHZZXXX;Y;Y;Y;Y;Y;Y
+8710;2026-12-02;N;;087105;8710;1;;Bank CIC (SCHWEIZ) AG;Marktplatz;13;4001;Basel;CH;CIALCHBBXXX;Y;Y;Y;Y;Y;Y
+87105;2026-12-02;N;;871050;8710;2;;Bank CIC (SCHWEIZ) AG;CIC-Group;;4001;Basel;CH;CIALCHBBXXX;Y;Y;Y;N;Y;N
+8719;2026-12-02;N;;087197;8719;1;;Arab Bank (Switzerland) Ltd.;Place de Longemalle;10-12;1204;Genève;CH;ARBSCHZZXXX;Y;Y;Y;Y;Y;N
+8721;2026-12-02;N;;087218;8721;1;;Gonet & Cie SA;Boulevard du Théâtre;6;1211;Genève 11;CH;GONECHGGXXX;Y;Y;Y;Y;Y;Y
+8726;2026-12-02;N;;087260;8726;1;;Bank of America Europe DAC, Dublin, Zurich Branch;Stockerhof, Stockerstrasse;23;8002;Zürich;CH;BOFACH2XXXX;Y;Y;Y;N;Y;N
+8727;2026-12-02;N;;087271;8727;1;;Banque Cramer & Cie SA;Avenue de Miremont;22;1211;Genève 12;CH;CRAMCHGGXXX;Y;Y;Y;Y;Y;Y
+8731;2026-12-02;N;;087319;8731;1;;LLB (Schweiz) AG;Zürcherstrasse;3;8730;Uznach;CH;LINSCH23XXX;Y;Y;Y;Y;Y;Y
+8733;2026-12-02;N;;087335;8733;1;;Bank Thalwil Genossenschaft;Gotthardstrasse;14;8800;Thalwil;CH;RBABCH22BKT;Y;Y;Y;Y;Y;Y
+8735;2026-12-02;N;;087351;8735;1;;Barclays Bank (Suisse) SA;Chemin de Grange-Canal;18-20;1211;Genève 3;CH;BARCCHGGXXX;Y;Y;Y;Y;Y;Y
+8737;2026-12-02;Y;8741;;;;;;;;;;;;;;;;;
+8740;2026-12-02;N;;087407;8741;2;;CA Indosuez (Switzerland) SA;Chemin de Bérée;46-48;1010;Lausanne;CH;AGRICHGGXXX;Y;Y;Y;Y;Y;Y
+8741;2026-12-02;N;;087415;8741;1;;CA Indosuez (Switzerland) SA;Quai Général Guisan;4;1211;Genève 11;CH;AGRICHGGXXX;Y;Y;Y;Y;Y;Y
+8742;2026-12-02;N;;087420;8741;2;;CA Indosuez (Switzerland) SA;Via F. Pelli;3;6901;Lugano;CH;AGRICHGGXXX;Y;Y;Y;Y;Y;Y
+8743;2026-12-02;N;;087431;8741;2;;CA Indosuez (Switzerland) SA;Lintheschergasse;15;8021;Zürich;CH;AGRICHGGXXX;Y;Y;Y;Y;Y;Y
+8750;2026-12-02;N;;087506;8750;1;;Bank J. Safra Sarasin AG;Elisabethenstrasse;62;4002;Basel;CH;SARACHBBXXX;Y;Y;Y;Y;Y;Y
+8751;2026-12-02;N;;087514;8750;2;;Bank J. Safra Sarasin AG;Bleicherweg 1 / Paradeplatz;;8022;Zürich;CH;SARACHBBXXX;Y;Y;Y;Y;Y;Y
+8752;2026-12-02;N;;087522;8750;2;;Bank J. Safra Sarasin AG;(ex Direkt Anlage Bank);;4002;Basel;CH;SARACHBBXXX;Y;Y;Y;N;Y;N
+8755;2026-12-02;N;;087559;8755;1;;Banque Pictet & Cie SA;Route des Acacias;60;1211;Genève 73;CH;PICTCHGGXXX;Y;Y;Y;Y;Y;Y
+8756;2026-12-02;N;;087567;8756;1;;Baumann & Cie KmG;St. Jakobs-Strasse;46;4002;Basel;CH;BAUMCHBBXXX;Y;Y;Y;Y;Y;N
+8757;2026-12-02;N;;087575;8757;1;;Bank Vontobel AG;Gotthardstrasse;43;8022;Zürich;CH;VONTCHZZXXX;Y;Y;Y;Y;Y;Y
+8760;2026-12-02;N;;087609;8760;1;;Banque Lombard Odier & Cie SA;Chemin Messidor;1;1293;Bellevue;CH;LOCYCHGGXXX;Y;Y;Y;Y;Y;Y
+8761;2026-12-02;N;;087617;8761;1;;Reichmuth & Co.;Rütligasse;1;6000;Luzern 7;CH;REICCH22XXX;Y;Y;Y;Y;N;N
+8762;2026-12-02;N;;087625;8762;1;;CBH - Compagnie Bancaire Helvétique SA;Boulevard Emile-Jaques-Dalcroze;7;1211;Genève 3;CH;BSSACHGGXXX;Y;Y;Y;Y;Y;N
+8767;2026-12-02;N;;087672;8767;1;;Bordier & Cie SCmA;Case postale 5515;;1211;Genève 11;CH;BORDCHGGXXX;Y;Y;Y;Y;Y;Y
+8770;2026-12-02;N;;087701;8770;1;;Mirabaud & Cie SA;Boulevard Georges-Favon;29;1211;Genève 11;CH;MIRACHGGXXX;Y;Y;Y;Y;Y;Y
+8775;2026-12-02;N;;087753;8775;1;;E. Gutzwiller & Cie Banquiers;Postfach 1216;;4001;Basel;CH;GUTZCHBBXXX;Y;Y;Y;Y;Y;Y
+8777;2026-12-02;N;;087777;8777;1;;Piguet Galland & Cie SA;Rue de la Plaine;14;1401;Yverdon-les-Bains;CH;PIGUCH22XXX;Y;Y;Y;Y;Y;Y
+8779;2026-12-02;N;;087790;8779;1;;Rahn+Bodmer Co.;Münstergasse;2;8001;Zürich;CH;RAHNCHZZXXX;Y;Y;Y;Y;Y;N
+8780;2026-12-02;N;;087804;8780;1;;Deutsche Bank AG Zürich Branch;Postfach 3604 / Uraniastrasse;9;8021;Zürich;CH;DEUTCHZZXXX;Y;Y;Y;N;Y;N
+87801;2026-12-02;N;;878019;8780;2;;Deutsche Bank AG Zürich Branch;Postfach 3604 / Uraniastrasse;9;8021;Zürich;CH;DEUTCHZZXXX;Y;Y;Y;N;Y;N
+87802;2026-12-02;N;;878027;8780;2;;Deutsche Bank AG Zürich Branch;Postfach 3604 / Uraniastrasse;9;8021;Zürich;CH;DEUTCHZZXXX;Y;Y;Y;N;Y;N
+8781;2026-12-02;N;;087812;8781;1;;Swissquote Bank SA;Chemin de la Crétaux;33;1196;Gland;CH;SWQBCHZZXXX;Y;Y;Y;Y;Y;Y
+8784;2026-12-02;N;;087849;8784;1;;Spar- und Leihkasse Frutigen AG;Dorfstrasse;15;3714;Frutigen;CH;RBABCH22SLF;Y;Y;Y;Y;Y;Y
+8785;2026-12-02;N;;087857;8785;1;;Regiobank Solothurn AG;Westbahnhofstrasse;11;4502;Solothurn;CH;RSOSCH22XXX;Y;Y;Y;Y;Y;Y
+8787;2026-12-02;N;;087870;8787;1;;Pfandbriefbank schweizerischer Hypothekarinstitute AG;Nansenstrasse;16;8050;Zürich;CH;;Y;Y;N;N;Y;N
+8788;2026-12-02;N;;087881;8788;1;;BANQUE HERITAGE SA;Route de Chêne;61;1211;Genève 6;CH;HFTCCHGGXXX;Y;Y;Y;Y;Y;Y
+8789;2026-12-02;N;;087896;8789;1;;Habib Bank AG Zürich;Weinbergstrasse;59;8042;Zürich;CH;HBZUCHZZXXX;Y;Y;Y;Y;N;N
+8792;2026-12-02;Y;8686;;;;;;;;;;;;;;;;;
+8797;2026-12-02;N;;087976;8797;1;;IBKR Financial Services AG;Gubelstrasse;28;6300;Zug;CH;TMBECH22XXX;Y;Y;N;Y;N;N
+8799;2026-12-02;N;;087992;8799;1;;InCore Bank AG;Wiesenstrasse;17;8952;Schlieren;CH;INCOCHZZXXX;Y;Y;Y;Y;Y;Y
+8800;2026-12-02;N;;088008;8800;1;;Liechtensteinische Landesbank Aktiengesellschaft;Städtle;44;9490;Vaduz;LI;LILALI2XXXX;Y;Y;Y;Y;Y;Y
+8802;2026-12-02;N;;088029;8802;1;;Neue Bank AG;Marktgass;20;9490;Vaduz;LI;NBANLI22XXX;Y;Y;Y;Y;Y;Y
+8803;2026-12-02;N;;088037;8803;1;;BENDURA BANK AG;Schaaner Strasse;27;9487;Gamprin-Bendern;LI;HYIBLI22XXX;Y;Y;Y;Y;Y;Y
+8805;2026-12-02;N;;088050;8805;1;;VP Bank AG;Aeulestrasse;6;9490;Vaduz;LI;VPBVLI2XXXX;Y;Y;Y;Y;Y;Y
+8806;2026-12-02;N;;088061;8806;1;;Kaiser Partner Privatbank AG;Herrengasse;23;9490;Vaduz;LI;SERBLI22XXX;Y;Y;Y;Y;Y;N
+8810;2026-12-02;N;;088100;8810;1;;LGT Bank AG;Postfach 85;;9490;Vaduz;LI;BLFLLI2XXXX;Y;Y;Y;Y;Y;Y
+8811;2026-12-02;N;;088111;8811;1;;Bank Frick AG;Landstrasse;14;9496;Balzers;LI;BFRILI22XXX;Y;Y;Y;Y;Y;Y
+8812;2026-12-02;N;;088126;8812;1;;SIGMA Bank AG;Feldkircher Strasse;2;9494;Schaan;LI;VOAGLI22XXX;Y;Y;N;Y;Y;Y
+8820;2026-12-02;N;;088205;8820;1;;Founders Bank AG;Bahnhofstrasse;4;6430;Schwyz;CH;DOMICHZZXXX;Y;Y;Y;N;Y;N
+8821;2026-12-02;N;;088210;8821;1;;Hypo Vorarlberg Bank AG, Bregenz, Zweigniederl., St. Gallen;Bankgasse;1;9004;St. Gallen;CH;RBABCH22VLH;Y;Y;Y;Y;Y;Y
+8822;2026-12-02;N;;088221;8822;1;;CIM Banque SA;Rue Merle d'Aubigné;16;1211;Genève 6;CH;CIMMCHGGXXX;Y;Y;Y;Y;N;N
+8825;2026-12-02;N;;088252;8825;1;;TradeXBank AG;Gartenstrasse;24;8002;Zürich;CH;TXBZCHZZXXX;Y;Y;Y;N;Y;N
+8827;2026-12-02;N;;088273;8827;1;;Arya Banque Privée SA;Place de la Fusterie 3 bis;;1211;Genève 1;CH;ABSGCHGGXXX;Y;Y;Y;Y;Y;N
+8831;2026-12-02;N;;088318;8831;1;;ABANCA CORPORACION BANCARIA S.A., BETANZOS;Quai des Bergues;27;1211;Genève 1;CH;CAGLCHGGXXX;Y;Y;Y;N;N;N
+8836;2026-12-02;N;;088360;8836;1;;COMMERZBANK AG FF, Zweigniederlassung Zürich;Pelikanplatz;15;8001;Zürich;CH;COBACHZHXXX;Y;Y;Y;Y;Y;Y
+8838;2026-12-02;N;;088386;8838;1;;Banque du Léman SA;Rue François-Bonivard;12;1201;Genève;CH;BLEMCHGGXXX;Y;Y;Y;Y;Y;Y
+8839;2026-12-02;N;;088394;8839;1;;EFG Bank AG (ex Quilvest (Switzerland) Ltd.);Füsslistrasse;6;8001;Zürich;CH;QVCHCHZHXXX;Y;Y;Y;N;N;N
+8841;2026-12-02;N;;088419;8841;1;;Banco Itaú (Suisse) SA;Bleicherweg;30;8002;Zürich;CH;ITAUCHZZXXX;Y;Y;Y;N;N;N
+8842;2026-12-02;N;;088427;8842;1;;Globalance Bank AG;Gartenstrasse;16;8002;Zürich;CH;GLBNCHZZXXX;Y;Y;Y;N;Y;N
+8843;2026-12-02;N;;088435;8843;1;;Dukascopy Bank SA;Route de Pré-Bois;20;1215;Genève 15;CH;DUBACHGGXXX;Y;Y;Y;Y;N;N
+8845;2026-12-02;N;;088451;8845;1;;Helvetische Bank AG;Seefeldstrasse;215;8008;Zürich;CH;SFBFCH22XXX;Y;Y;Y;Y;Y;N
+8846;2026-12-02;N;;088466;8846;1;;Aquila AG;Bahnhofstrasse;43;8001;Zürich;CH;AQULCHZZXXX;Y;Y;Y;N;Y;N
+8848;2026-12-02;N;;088482;8848;1;;IG Bank S.A.;Rue du Rhône;42;1204;Genève;CH;IGBKCHGGXXX;Y;Y;Y;Y;N;N
+8850;2026-12-02;N;;088507;8850;1;;compenswiss (Fonds de compensation AVS/AI/APG);Bd. Georges Favon;6;1204;Genève;CH;FAVSCHGAXXX;Y;Y;N;N;N;N
+8851;2026-12-02;N;;088515;8851;1;;SUVA;Fluhmattstrasse;1;6002;Luzern;CH;SUAACH22XXX;Y;Y;N;N;N;N
+8852;2026-12-02;N;;088520;8852;1;;Swiss Life AG (KV, geb. Vermögen);General-Guisan-Quai;40;8022;Zürich;CH;SLAMCHZZKV0;Y;Y;N;N;N;N
+8853;2026-12-02;N;;088531;8853;1;;Schweizerische Rückversicherungs-Gesellschaft AG;Mythenquai;50/60;8022;Zürich;CH;SWRECHZHXXX;Y;Y;N;N;N;N
+8854;2026-12-02;N;;088546;8854;1;;AXA Leben AG;General Guisan-Strasse;40;8401;Winterthur;CH;AXIPCHZZXXX;Y;Y;N;N;N;N
+8855;2026-12-02;N;;088554;8855;1;;Zurich Insurance Company Ltd;Mythenquai;2;8002;Zurich;CH;ZURICHZFXXX;Y;Y;N;N;N;N
+8856;2026-12-02;N;;088562;8856;1;;Helvetia Schweizerische Lebensvers.- Ges. AG, (FV BAL);Aeschengraben;21;4051;Basel;CH;BAAMCHBBXXX;Y;Y;N;N;N;N
+8858;2026-12-02;N;;088583;8858;1;;Helvetia Schweizerische Vers.- Ges. AG, (GV BAL);Aeschengraben;21;4051;Basel;CH;BAAMCHBBBVG;Y;Y;N;N;N;N
+8859;2026-12-02;N;;088599;8859;1;;Schweizerische Mobiliar Versicherungsgesellschaft AG;Bundesgasse;35;3001;Bern;CH;;Y;Y;N;N;N;N
+8865;2026-12-02;N;;088659;8865;1;;Remaco Asset Management AG;Postfach 2282;;4020;Basel;CH;RMCOCHBBXXX;Y;Y;N;N;N;N
+8866;2026-12-02;N;;088667;8866;1;;LF Finance (Suisse) SA;Case postale 3667;;1211;Genève 3;CH;LFFSCHGGXXX;Y;Y;Y;N;N;N
+8867;2026-12-02;N;;088675;8867;1;;State Street Bank International GmbH, München, ZN Zürich;Kalanderplatz;5;8045;Zürich;CH;SSBECHZZXXX;Y;N;N;N;N;N
+8868;2026-12-02;N;;088680;8868;1;;Delen (Suisse) SA;Boulevard Helvétique;31;1207;Genève;CH;DELECHG2XXX;Y;Y;N;N;N;N
+8871;2026-12-02;N;;088717;8871;1;;Zähringer Privatbank AG;Schmiedenplatz;3;3011;Bern;CH;ZAPRCH22XXX;Y;Y;Y;Y;Y;Y
+8880;2026-12-02;N;;088801;8880;1;;SIX SIS AG;Pfingstweidstrasse;110;8005;Zürich;CH;INSECHZZXXX;Y;Y;N;Y;Y;N
+8881;2026-12-02;N;;088816;8880;2;;SIX SIS AG;Pfingstweidstrasse;110;8005;Zürich;CH;INSECHZZXXX;Y;Y;N;Y;Y;N
+8883;2026-12-02;N;;088832;8883;1;;EUREX Clearing AG;Mergenthalerallee;61;65760;Eschborn;DE;EUXCDEFZXXX;Y;N;N;Y;N;N
+8887;2026-12-02;N;;088877;8880;2;;SIX SIS AG;Pfingstweidstrasse;110;8005;Zürich;CH;INSECHZZXXX;Y;Y;N;Y;Y;N
+8890;2026-12-02;N;;088904;8890;1;;Sparkasse Bundespersonal;Monbijoustrasse;118;3003;Bern;CH;SKBPCH22XXX;Y;Y;Y;N;Y;N
+8899;2026-12-02;N;;088996;8899;1;;BIZ Bank für Internationalen Zahlungsausgleich;Postfach;;4002;Basel;CH;BISBCHBBXXX;Y;Y;N;N;N;N
+89002;2026-12-02;N;;890028;89002;1;;B. Metzler seel. Sohn & Co. AG;Untermainanlage;1;60329;Frankfurt am Main;DE;METZDEFFXXX;Y;N;N;N;N;N
+89018;2026-12-02;N;;890184;89018;1;;COMMERZBANK AG;Kaiserstrasse;16;60261;Frankfurt am Main;DE;COBADEFFXXX;Y;N;N;N;N;N
+89022;2026-12-02;N;;890226;89022;1;;Deutsche Bank AG;Börsenstrasse;7-11;60272;Frankfurt am Main;DE;DEUTDEFFXXX;Y;Y;Y;N;N;N
+89025;2026-12-02;N;;890258;89025;1;;DZ Bank AG;Platz der Republik;;60265;Frankfurt am Main;DE;GENODEFFXXX;Y;N;N;N;N;N
+89042;2026-12-02;N;;890423;89042;1;;Merck Finck, a Quintet Private Bank (Europe) S.A. branch;Pacellistrasse;16;80333;München;DE;MEFIDEMM501;Y;N;N;N;N;N
+89045;2026-12-02;N;;890455;89045;1;;Morgan Stanley Bank AG;Junghofstrasse;13-15;60016;Frankfurt am Main;DE;MSFFDEFXXXX;Y;N;N;N;N;N
+89058;2026-12-02;N;;890582;89058;1;;Landesbank Baden-Württemberg;Am Hauptbahnhof;2;70049;Stuttgart;DE;SOLADESTXXX;Y;N;N;N;N;N
+89059;2026-12-02;N;;890598;89059;1;;HSBC Continental Europe S.A., Germany;Hansaallee;3;40549;Düsseldorf;DE;TUBDDEDDXXX;Y;N;N;N;N;N
+89070;2026-12-02;N;;890706;89070;1;;Goldman Sachs Bank Europe SE;Marienturm / Taunusanlage;9-10;60329;Frankfurt am Main;DE;GOLDDEFAXXX;Y;N;N;N;N;N
+89081;2026-12-02;N;;890817;89081;1;;Dornbirner Sparkasse Bank AG;Bahnhofstrasse;2;6850;Dornbirn;AT;DOSPAT2DXXX;Y;Y;Y;N;N;N
+89088;2026-12-02;N;;890888;89088;1;;Skandinaviska Enskilda Banken AB;Kungsträdgardsgatan;8;0640;Stockholm;SE;ESSESESSXXX;Y;Y;Y;N;N;N
+89091;2026-12-02;N;;890916;89091;1;;DZ PRIVATBANK AG, Luxembourg Branch;Rue Thomas Edison;4;1445;Luxembourg-Strassen;LU;GENOLULLXXX;Y;N;N;N;N;N
+89093;2026-12-02;N;;890932;89093;1;;Volksbank Dreiländereck EG;Tumringer-Strasse;237;79537;Lörrach;DE;VOLODE66XXX;Y;Y;Y;N;N;N
+89095;2026-12-02;N;;890953;89095;1;;Citibank N.A.;Canada Square / Canary Wharf;;E14 5LB;London;GB;CITIGB2LXXX;Y;Y;Y;N;Y;N
+89099;2026-12-02;N;;890990;89099;1;;Erste Group Bank AG;Am Belvedere;1;1100;Wien;AT;GIBAATWGXXX;Y;N;N;N;N;N
+8910;2026-12-02;N;;089106;8910;1;;CLS Bank International;Broadway, 29th Floor;39;10006;New York, NY 1006-3053;US;CLSBUS33XXX;Y;N;N;N;N;N
+89102;2026-12-02;N;;891023;89102;1;;Coöperatieve Rabobank U.A.;Croeselann;18;3500;HG Utrecht;NL;RABONL2UXXX;Y;N;N;N;N;N
+89109;2026-12-02;N;;891094;89109;1;;Raiffeisenlandesbank Oberösterreich AG;Europaplatz;1a;4020;Linz;AT;RZOOAT2LXXX;Y;N;N;N;N;N
+89115;2026-12-02;N;;891151;89115;1;;Clearstream Banking S.A.;Avenue J.F. Kennedy;42;L-1855;Luxembourg;LU;CEDELULLXXX;Y;N;N;N;N;N
+89128;2026-12-02;N;;891283;89128;1;;Intesa Sanpaolo S.P.A.;Piazza San Carlo;156;10121;Torino;IT;BCITITMMXXX;Y;N;N;N;N;N
+89129;2026-12-02;N;;891299;89129;1;;BTV Vier Länder Bank AG;Stadtforum;1;6020;Innsbruck;AT;BTVAAT22XXX;Y;N;N;Y;N;N
+89136;2026-12-02;N;;891367;89136;1;;Banque Internationale à Luxembourg SA;Route d'Esch;69;2953;Luxembourg;LU;BILLLULLXXX;Y;Y;Y;N;N;N
+89139;2026-12-02;N;;891391;89139;1;;Raiffeisen Bank International AG;Am Stadtpark;9;1011;Wien;AT;RZBAATWWXXX;Y;Y;Y;N;N;N
+89142;2026-12-02;N;;891425;89142;1;;European Investment Bank;Boulevard Konrad Adenauer;100;2950;Luxembourg;LU;BEILLULLXXX;Y;N;N;N;N;N
+89151;2026-12-02;N;;891516;89151;1;;ING Bank N.V.;Foppingadreef;7;1000;BV Amsterdam;NL;INGBNL2AXXX;Y;N;N;N;N;N
+89152;2026-12-02;N;;891524;89152;1;;Sparkasse der Stadt Feldkirch;Sparkassenplatz;1;6800;Feldkirch;AT;SPFKAT2BXXX;Y;Y;Y;N;N;N
+89158;2026-12-02;N;;891585;89158;1;;RBC Europe Limited;Bishopsgate;100;EC2N 4AA;London;GB;ROYCGB22XXX;Y;N;N;N;N;N
+89162;2026-12-02;N;;891628;89162;1;;Danske Bank A/S;Bernstorffsgade;40;1577;Kobenhavn V;DK;DABADKKKXXX;Y;N;N;N;N;N
+89165;2026-12-02;N;;891657;89165;1;;Raiffeisen Landesbank Vorarlberg mit Revisionsverband eGen;Postfach 120;;6900;Bregenz;AT;RVVGAT2BXXX;Y;N;N;N;N;N
+89169;2026-12-02;N;;891696;89169;1;;CACEIS Bank S.A., Germany Branch;Lilienthalallee;36;80939;München;DE;FMBKDEMMXXX;Y;Y;N;N;N;N
+89191;2026-12-02;N;;891910;89191;1;;Goldman Sachs International;Plumtree Court 25 Shoe Lane;;EC4A 4AU;London;GB;GSILGB2XXXX;Y;N;N;N;N;N
+89197;2026-12-02;N;;891973;89197;1;;Nordea Bank Abp;Satamaradankatu;5;00020;Nordea-Helsinki;FI;NDEAFIHHXXX;Y;N;N;N;N;N
+89199;2026-12-02;N;;891997;89199;1;;Volksbank Hochrhein eG;Bismarckstrasse;29;79761;Waldshut-Tiengen;DE;GENODE61WT1;Y;Y;Y;N;N;N
+89202;2026-12-02;N;;892024;89202;1;;Sparkasse Hochrhein;Bismarckstrasse;7;79761;Waldshut-Tiengen;DE;SKHRDE6WXXX;Y;Y;Y;N;N;N
+89207;2026-12-02;N;;892077;89207;1;;Oesterreichische Kontrollbank AG;Am Hof;4;1011;Wien;AT;OEKOATWWXXX;Y;N;N;N;N;N
+89208;2026-12-02;N;;892085;89208;1;;Volksbank eG - Die Gestalterbank;Schützenstrasse;7-11;79713;Bad Säckingen;DE;GENODE61OG1;Y;Y;Y;N;N;N
+89213;2026-12-02;N;;892133;89213;1;;Banque de Luxembourg S.A.;Rue de Scillas;55;2529;luxembourg;LU;BLUXLULLXXX;Y;N;N;N;N;N
+89214;2026-12-02;N;;892149;89214;1;;Sparkasse Lörrach-Rheinfelden;Haagener Strasse;2;79539;Lörrach;DE;SKLODE66XXX;Y;Y;Y;N;N;N
+89215;2026-12-02;N;;892157;89215;1;;LCH Limited;Paternoster Square;10;EC4M 7LS;London;GB;LCHLGB2LXXX;Y;Y;N;N;N;N
+89216;2026-12-02;N;;892165;89216;1;;ABN AMRO Clearing Bank N.V.;Gustav Mahlerlaan;10;1082;PP Amsterdam;NL;ABNCNL2AXXX;Y;N;N;N;N;N
+9000;2026-12-02;N;;090002;9000;1;;PostFinance AG;Mingerstrasse;20;3030;Bern;CH;POFICHBEXXX;Y;Y;Y;Y;N;N
