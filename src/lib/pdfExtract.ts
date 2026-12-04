@@ -1,12 +1,16 @@
 // PDF QR-bill / notice text extraction via anydoc WASM — fully client-side
 // and offline-capable (the wasm asset is cached by the service worker).
+// Image-only (scanned) PDFs fall back to pdf.js rasterization + the Qwen
+// vision model (online), mirroring the screenshot analysis path.
 import { decodePayload } from './decode';
 import type { DecodedPayload } from './decode';
 
 export interface PdfExtractResult {
   payload: DecodedPayload | null;
   text: string | null;
-  error: 'needs_ocr' | 'unreadable' | null;
+  /** Base64 JPEG of the first page — set when the PDF is image-only. */
+  pageImageBase64: string | null;
+  error: 'unreadable' | null;
 }
 
 // anydoc renders PDFs as flowing Markdown, which collapses the strict 31-line
@@ -49,23 +53,51 @@ export function rebuildSpcPayload(text: string): string | null {
   return lines.join('\n') + '\n';
 }
 
+// Rasterize page 1 to a JPEG data URL via pdf.js for the vision-model fallback.
+async function renderFirstPage(file: File): Promise<string | null> {
+  try {
+    const pdfjs = await import('pdfjs-dist');
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
+    const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+    const page = await doc.getPage(1);
+    const viewport = page.getViewport({ scale: 1.5 });
+    const canvas = document.createElement('canvas');
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    await page.render({ canvasContext: ctx, viewport }).promise;
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+    doc.destroy();
+    return dataUrl.slice(dataUrl.indexOf(',') + 1);
+  } catch {
+    return null;
+  }
+}
+
 export async function extractPdf(file: File): Promise<PdfExtractResult> {
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
     const { default: init, toMarkdownBytes } = await import('@firecrawl/anydoc-wasm');
     await init();
     const markdown = toMarkdownBytes(bytes, 'pdf').trim();
-    if (!markdown) return { payload: null, text: null, error: 'unreadable' };
+    if (!markdown) {
+      return { payload: null, text: null, pageImageBase64: await renderFirstPage(file), error: null };
+    }
 
     const payload = decodePayload(markdown) || (() => {
       const rebuilt = rebuildSpcPayload(markdown);
       return rebuilt ? decodePayload(rebuilt) : null;
     })();
-    if (payload) return { payload, text: markdown, error: null };
-    return { payload: null, text: markdown, error: null };
+    if (payload) return { payload, text: markdown, pageImageBase64: null, error: null };
+    return { payload: null, text: markdown, pageImageBase64: null, error: null };
   } catch (e) {
     const code = (e as { code?: string })?.code;
-    if (code === 'needsOcr') return { payload: null, text: null, error: 'needs_ocr' };
-    return { payload: null, text: null, error: 'unreadable' };
+    if (code === 'needsOcr') {
+      // Scanned pages: render page 1 and let the caller route it to the
+      // vision model (online) — same path as a screenshot upload.
+      return { payload: null, text: null, pageImageBase64: await renderFirstPage(file), error: null };
+    }
+    return { payload: null, text: null, pageImageBase64: null, error: 'unreadable' };
   }
 }

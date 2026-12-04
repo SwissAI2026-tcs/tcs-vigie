@@ -307,11 +307,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
     setBusy('pdf');
     const outcome = await extractPdf(file);
     setBusy(null);
-    if (outcome.error === 'needs_ocr') {
-      setError(t.pdfScanned);
-      return;
-    }
-    if (!outcome.payload && !outcome.text) {
+    if (outcome.error) {
       setError(t.pdfError);
       return;
     }
@@ -319,8 +315,33 @@ export default function ScanView({ lang }: { lang: Lang }) {
       void runAnalysis(outcome.payload, outcome.text);
       return;
     }
-    // Text extracted but no QR payload: treat the notice text as an SMS.
+    // Image-only (scanned) PDF: read page 1 with the vision model when online,
+    // mirroring the screenshot path; offline, ask for a photo of the QR code.
+    if (outcome.pageImageBase64) {
+      if (!navigator.onLine) {
+        setError(t.pdfScanned);
+        return;
+      }
+      setBusy('image');
+      const vision = await analyzeImage(
+        new File([await (await fetch(`data:image/jpeg;base64,${outcome.pageImageBase64}`)).blob()], 'page.jpg', { type: 'image/jpeg' }),
+        lang,
+      );
+      setBusy(null);
+      if (!vision.analysis || !vision.analysis.text.trim()) {
+        setError(t.pdfScanned);
+        return;
+      }
+      const text = vision.analysis.text.trim();
+      await runAnalysis({ raw: text, qrBill: null, url: null, kind: 'sms' as const }, text);
+      return;
+    }
     const text = (outcome.text || '').trim();
+    if (!text) {
+      setError(t.pdfError);
+      return;
+    }
+    // Text extracted but no QR payload: treat the notice text as an SMS.
     await runAnalysis({ raw: text, qrBill: null, url: null, kind: 'sms' as const }, text);
   };
 
