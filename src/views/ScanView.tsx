@@ -393,7 +393,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
                 <ClipboardPaste size={28} className="text-brand-700" /> {t.pasteText}
               </button>
 
-              <div className="flex flex-col sm:flex-row gap-3">
+              <div className="flex gap-3">
                 <label className="flex-1 flex items-center gap-4 rounded-2xl bg-white border-2 border-slate-200 p-5 text-left font-bold text-lg text-slate-900 hover:border-brand-400 active:scale-[0.99] transition cursor-pointer">
                   <Mic size={28} className="text-brand-700" />
                   {t.uploadAudio}
@@ -411,19 +411,20 @@ export default function ScanView({ lang }: { lang: Lang }) {
 
                 <button
                   onClick={() => void toggleRecording()}
-                  className={`flex items-center justify-center gap-2.5 rounded-xl px-4 py-3 text-left text-sm font-bold transition active:scale-[0.99] sm:self-center ${
+                  title={recording ? t.stopRecording : t.recordButton}
+                  aria-label={recording ? t.stopRecording : t.recordButton}
+                  className={`flex items-center justify-center rounded-2xl w-16 flex-shrink-0 transition active:scale-[0.99] ${
                     recording
                       ? 'bg-red-600 text-white animate-pulse shadow-md shadow-red-200'
-                      : 'bg-white border-2 border-slate-200 text-slate-900 hover:border-red-400'
+                      : 'bg-white border-2 border-slate-200 hover:border-red-400'
                   }`}
                 >
                   {recording
-                    ? <Square size={18} className="flex-shrink-0" />
-                    : <span className="relative flex h-4 w-4 flex-shrink-0 items-center justify-center">
-                        <span className={`absolute inline-flex h-4 w-4 rounded-full bg-red-500 ${recording ? 'animate-ping opacity-75' : 'opacity-0'}`} />
-                        <span className="relative inline-flex h-3.5 w-3.5 rounded-full bg-red-600" />
+                    ? <Square size={24} />
+                    : <span className="relative flex h-6 w-6 items-center justify-center">
+                        <span className="absolute inline-flex h-6 w-6 rounded-full bg-red-500 animate-ping opacity-60" />
+                        <span className="relative inline-flex h-5 w-5 rounded-full bg-red-600" />
                       </span>}
-                  {recording ? t.stopRecording : t.recordButton}
                 </button>
               </div>
             </div>
