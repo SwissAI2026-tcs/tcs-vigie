@@ -76,12 +76,27 @@ export default function ScanView({ lang }: { lang: Lang }) {
     setSpeaking(false);
     await new Promise((r) => setTimeout(r, 150));
 
+    // FR-1.4: coarse GPS check for parking QRs — optional, silently skipped
+    // if the user denies location or it takes too long.
+    let gps: { lat: number; lon: number } | null = null;
+    if (payload.kind === 'parking_url' && 'geolocation' in navigator) {
+      gps = await new Promise((resolve) => {
+        const timer = setTimeout(() => resolve(null), 5000);
+        navigator.geolocation.getCurrentPosition(
+          (pos) => { clearTimeout(timer); resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }); },
+          () => { clearTimeout(timer); resolve(null); },
+          { timeout: 4500, maximumAge: 300000 },
+        );
+      });
+    }
+
     const forensics = runForensics({
       kind: payload.kind,
       qrBill: payload.qrBill,
       url: payload.url,
       raw: extractedText || payload.raw,
       isParkingish: payload.kind === 'parking_url',
+      gps,
     });
 
     const alerts = await fetchActiveProviderAlerts();

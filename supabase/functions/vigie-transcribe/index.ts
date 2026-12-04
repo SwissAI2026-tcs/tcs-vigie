@@ -19,9 +19,37 @@ interface ResultResponse {
   error?: unknown;
 }
 
-function productId(): string | null {
-  const pid = Deno.env.get('INFOMANIAK_PRODUCT_ID');
-  return pid && /^\d+$/.test(pid) ? pid : null;
+let cachedProductId: string | null = null;
+
+// Resolves the AI Tools product id: INFOMANIAK_PRODUCT_ID if set, otherwise
+// auto-discovered via GET /1/ai (the token lists products the org owns).
+async function resolveProductId(): Promise<string | null> {
+  if (cachedProductId) return cachedProductId;
+  const explicit = Deno.env.get('INFOMANIAK_PRODUCT_ID');
+  if (explicit && /^\d+$/.test(explicit)) {
+    cachedProductId = explicit;
+    return explicit;
+  }
+  const apiKey = Deno.env.get('INFOMANIAK_API_KEY');
+  if (!apiKey) return null;
+  try {
+    const res = await fetch(`${INFOMANIAK_BASE}/1/ai`, {
+      headers: { Authorization: `Bearer ${apiKey}` },
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const products: unknown = data?.data ?? data?.products ?? data;
+    if (Array.isArray(products) && products.length > 0) {
+      const first = products[0] as { id?: string | number };
+      if (first?.id !== undefined) {
+        cachedProductId = String(first.id);
+        return cachedProductId;
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 async function pollBatch(productIdVal: string, batchId: string): Promise<string | null> {
@@ -60,7 +88,7 @@ Deno.serve(async (req: Request) => {
   }
   try {
     const apiKey = Deno.env.get('INFOMANIAK_API_KEY');
-    const pid = productId();
+    const pid = await resolveProductId();
     if (!apiKey || !pid) {
       return new Response(JSON.stringify({ error: 'transcribe_not_configured' }), {
         status: 503,

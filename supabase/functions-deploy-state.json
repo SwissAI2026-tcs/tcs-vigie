@@ -5,13 +5,13 @@
       "hasChanged": false,
       "hash": "a4e710c734e224f12cffd136858891349eae95a4d44d357f4fa96e0235330dba"
     },
+    "vigie-transcribe": {
+      "hasChanged": false,
+      "hash": "84eb0a74df780207ea1ebd77aac089b4b6c94a020718a9ccdd745802b888f476"
+    },
     "vigie-voice": {
       "hasChanged": false,
       "hash": "d4fd3416d123cd444833796e3f69d9cac0a3e61e07d81a117d0ec4bd002107e7"
-    },
-    "vigie-transcribe": {
-      "hasChanged": false,
-      "hash": "462c25482acda50181a2250404b8df135eb1b89826dfaadd81d20cfa7af1dd80"
     }
   }
 }
