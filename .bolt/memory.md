@@ -21,7 +21,7 @@
 - Voice read-aloud first-class: ElevenLabs online, device speech synthesis offline fallback; scan screen has voice record button plus a "Upload a PDF (QR bill)" button beside it.
 - Collective Threat Radar: inline SVG map of Switzerland, pulsing red markers per canton/region sized by report count, labeled with localized region name + count; no external map service (offline-safe). Includes weekly trend line, advisory feed, and a yellow demo button simulating reports crossing k ≥ 3 (live pitch).
 - Anti-Scam Gym: Duolingo-style mini-game (30s timer, points + speed bonus, streak multiplier, confetti/stars), works offline.
-- Admin Console (secret `/admin` route): Alerts (filter/triage, internal notes), Data Workbench (search, demo wave injection, one-tap demo reset, PII self-check), Provider Alerts (create/toggle/delete).
+- Admin Console (secret `/admin` route): Alerts tab opens with a four-card stats grid (QR/messages scanned, scans flagged high risk, total reports, last 24 h), then Alerts (filter/triage, internal notes), Data Workbench (search, demo wave injection, one-tap demo reset, PII self-check), Provider Alerts (create/toggle/delete).
 - Published provider alerts surface as a labeled banner in ScanView results.
 
 ## Decisions, constraints & rationale
@@ -30,6 +30,7 @@
 - Verdict = deterministic rules + user context (`expected_payment`) + provider alerts + radar k ≥ 3 + Apertus output → LOW/UNCERTAIN/HIGH with decomposed factors.
 - `src/data/syntheticSwissDatasets.ts`: ~30 billers, 12 parking zones (allowlisted domains incl. paybyphone.ch, twint.ch, post.ch, sbb.ch), ~190 anonymized fraud events forming 12 campaign clusters (8–20 reports, all ≥ k 3) over 30 days, seeded into DB.
 - DB: `provider_alerts` table (public read of active, admin-only writes); reports extended with triage `status`, admin `notes`, `synthetic` marker; seeded reports share per-campaign artifact hashes so clusters reach k ≥ 3.
+- Admin stats: separate anonymous `scan_events` counter table — one row per completed analysis (check type + verdict only, no identifier/hash/precise timestamp). Counted online only (offline scans not counted); admin-only read, public write-only. ScanView pings counter after each completed analysis. Stat labels translated in all six locales.
 - PRD REST contracts mapped to direct DB queries + row-level security — no separate API server for the MVP.
 - AI pipeline deployed: Qwen vision OCR, Whisper voicemail transcription (needs Infomaniak product ID; returns "temporarily unavailable"), Apertus explanations; no thinking mode with tool calling/JSON on Apertus; server-side text normalization for ElevenLabs Flash v2.5.
 - i18n: per-locale dictionaries behind shared i18n module; language resolution: explicit choice (persisted) → URL `lang` param → device language. Schwizerdütsch not a selectable locale.
@@ -47,3 +48,4 @@
 - Amount z-score baselines derive from synthetic data — validate against real Swiss billing distributions post-hackathon.
 - Confirm the six-locale list matches all i18n dictionaries; parking-zone geohash coarseness needs tuning.
 - Demo provider alerts in datasets are examples only; publish real ones from Admin Console as a live demo step.
+- Scan counters start at zero in production; offline scans uncounted — acceptable for demo, but note undercounting if offline usage matters post-hackathon.
