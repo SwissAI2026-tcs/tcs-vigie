@@ -30,22 +30,31 @@
 - Verdict = deterministic rules + user context (`expected_payment`) + provider alerts + radar k ≥ 3 + Apertus output → LOW/UNCERTAIN/HIGH with decomposed factors.
 - `src/data/syntheticSwissDatasets.ts`: ~30 billers, 12 parking zones (allowlisted domains incl. paybyphone.ch, twint.ch, post.ch, sbb.ch), ~190 anonymized fraud events forming 12 campaign clusters (8–20 reports, all ≥ k 3) over 30 days, seeded into DB.
 - DB: `provider_alerts` table (public read of active, admin-only writes); reports extended with triage `status`, admin `notes`, `synthetic` marker; seeded reports share per-campaign artifact hashes so clusters reach k ≥ 3.
-- Admin stats: separate anonymous `scan_events` counter table — one row per completed analysis (check type + verdict only, no identifier/hash/precise timestamp). Counted online only (offline scans not counted); admin-only read, public write-only. ScanView pings counter after each completed analysis. Stat labels translated in all six locales.
+- Admin stats: separate anonymous `scan_events` counter table — one row per completed analysis (check type + verdict only, no identifier/hash/precise timestamp). Counted online only; admin-only read, public write-only. ScanView pings counter after each completed analysis. Stat labels translated in all six locales.
 - PRD REST contracts mapped to direct DB queries + row-level security — no separate API server for the MVP.
 - AI pipeline deployed: Qwen vision OCR, Whisper voicemail transcription (needs Infomaniak product ID; returns "temporarily unavailable"), Apertus explanations; no thinking mode with tool calling/JSON on Apertus; server-side text normalization for ElevenLabs Flash v2.5.
 - i18n: per-locale dictionaries behind shared i18n module; language resolution: explicit choice (persisted) → URL `lang` param → device language. Schwizerdütsch not a selectable locale.
 - All game mechanics and forensic checks client-side to stay offline-capable.
-- PDF QR-bill upload: uses `@firecrawl/anydoc-wasm` (browser WASM build — plain `@firecrawl/anydoc` is Node-only), fully on-device and offline once cached. Runs the same SPC math checks as scanned QR. Reconstruction step rebuilds the SPC payload from extracted fields for text-embedded bills; SMS-style analysis handles unstructured text; image-only (scanned) PDFs prompt user to photograph the QR code instead. New locale strings across all six languages.
-- `parseQrBill` splits on single newlines to preserve empty SPC fields (fixed line positions required for the 31-line check); demo "Tampered QR bill" payload was one line short — fixed, now correctly flags bad IBAN.
-- PDF metadata/tamper heuristics (PRD item) remain separate and unimplemented.
+- PDF QR-bill upload: uses `@firecrawl/anydoc-wasm` (browser WASM build), fully on-device and offline once cached. Runs the same SPC math checks as scanned QR. Reconstruction rebuilds the SPC payload for text-embedded bills; image-only PDFs prompt user to photograph the QR code.
+- `parseQrBill` splits on single newlines to preserve empty SPC fields (fixed 31-line check); demo "Tampered QR bill" payload fixed, now correctly flags bad IBAN.
+
+### Remaining-work plan (agreed phased roadmap, not yet built)
+
+- Phase 1 — demo-critical: fix intermittent empty Apertus explanations + in-app fallback message; explicit pre-caching on first load (bank list, WASM PDF reader, advisories) for airplane-mode demo; Infomaniak Whisper product-ID setting and end-to-end voicemail verification.
+- Phase 2 — detection signals: PDF metadata/tamper heuristics ("modified after creation" factor); wire optional GPS prompt into parking scan path; server-side (edge function) resolution of shortened links — client never fetches untrusted URLs; radar canton-spike indicators surfaced as verdict factors.
+- Phase 3 — FADP hardening: move identifier hashing to server-side keyed HMAC (client currently salts locally); scheduled 90-day retention job (aggregate totals kept); template-variant clustering of similar cleaned SMS/voice text via existing edge function.
+- Phase 4 — polish: admin roles (Fraud Analyst, Security Reviewer, Read-Only Auditor) + immutable audit log; CSV export in Data Workbench; PWA share target prefilling scan flow; AI fallbacks (Apertus 8B, Ministral vision); Schwizerdütsch input detected → standard German explanation + voice (PRD-sanctioned fallback).
+- Build order: Phase 1 → visible Phase 2 factors (PDF tamper, GPS) → privacy → polish. Pending user confirmation: whether Phase 1 starts immediately, and whether server-side hashing (affects clustering) is safe mid-hackathon or deferred.
 
 ## Open questions & assumptions
 
-- Not yet implemented (per PRD): wiring GPS capture into scan flow, Whisper product-ID setting, admin audit-log, CSV export in Data Workbench, Apertus 8B fallback, Ministral vision option, Schwizerdütsch locale, PDF-producer metadata heuristic. First two affect the live demo most.
-- PDF pipeline verified end-to-end only with a synthetic QR-bill PDF; real-world PDFs vary — field-reconstruction edge cases may surface.
-- Offline behavior for language switching and voice fallback untested; language persistence vs URL param precedence unverified.
-- Radar markers use approximate regional positioning; precise geos may not be needed. Gym timing/points may need tuning.
+- Awaiting user answers: (1) start all of Phase 1 now or only demo-blocking items; (2) timing of server-side HMAC hashing change given clustering impact.
+- Not yet implemented (per PRD): GPS capture in scan flow, Whisper product-ID setting, admin audit-log/roles, CSV export, Apertus 8B fallback, Ministral vision option, Schwizerdütsch locale, PDF metadata tamper heuristic, shortened-link resolution, 90-day retention, template-variant clustering, share target, canton-spike indicators. First two affect the live demo most.
+- PDF pipeline verified end-to-end only with a synthetic QR-bill PDF; real-world PDFs may surface field-reconstruction edge cases.
+- Offline behavior for language switching and voice fallback untested; language persistence vs URL param precedence unverified. Service worker caches only visited assets — pre-caching not yet in place.
+- Radar markers use approximate regional positioning. Gym timing/points may need tuning. Parking-zone geohash coarseness needs tuning.
 - Amount z-score baselines derive from synthetic data — validate against real Swiss billing distributions post-hackathon.
-- Confirm the six-locale list matches all i18n dictionaries; parking-zone geohash coarseness needs tuning.
+- Confirm the six-locale list matches all i18n dictionaries.
 - Demo provider alerts in datasets are examples only; publish real ones from Admin Console as a live demo step.
 - Scan counters start at zero in production; offline scans uncounted — acceptable for demo, but note undercounting if offline usage matters post-hackathon.
+- Apertus explanations intermittently return empty — root cause unconfirmed (model name vs Infomaniak catalog suspected).
