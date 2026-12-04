@@ -23,6 +23,18 @@ interface EvidenceState {
   rootDomain?: string | null;
 }
 
+function DataflowView() {
+  return (
+    <div className="min-h-screen bg-white">
+      <iframe
+        src="/dataflow.html"
+        title="Data flow"
+        className="w-full h-[100dvh] border-0"
+      />
+    </div>
+  );
+}
+
 function EscalatePage() {
   const location = useLocation();
   const state = location.state as EvidenceState | null;
@@ -76,6 +88,7 @@ function Shell() {
     }
   }, []);
 
+  if (location.pathname.endsWith('/dataflow')) return <DataflowView />;
   if (location.pathname.endsWith('/escalate')) return <EscalatePage />;
   if (location.pathname.endsWith('/admin')) return <AdminView />;
 
