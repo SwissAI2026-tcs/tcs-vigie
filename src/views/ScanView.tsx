@@ -811,76 +811,72 @@ export default function ScanView({ lang }: { lang: Lang }) {
                 <span className="flex-1 min-w-0 leading-snug break-words">{t.moreInputs}</span>
                 <ChevronDown size={22} className="text-slate-500 transition-transform group-open:rotate-180 flex-shrink-0" />
               </summary>
-              <div className="grid gap-3 px-5 pb-5">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 min-w-0">
-                  <input
-                    ref={pdfRef}
-                    type="file"
-                    accept="application/pdf,.pdf"
-                    className="hidden"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (f) void onPdf(f);
-                      e.currentTarget.value = '';
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => pdfRef.current?.click()}
-                    className="flex-1 min-w-0 flex items-center gap-3 rounded-2xl bg-white border-2 border-slate-200 p-4 text-left font-bold text-base text-slate-900 hover:border-brand-400 active:scale-[0.99] transition"
-                  >
-                    <FileText size={24} className="text-brand-700 flex-shrink-0" />
-                    <span className="min-w-0 line-clamp-2">{t.uploadPdf}</span>
-                  </button>
+              <div className="grid gap-3 px-5 pb-5 min-w-0">
+                <input
+                  ref={pdfRef}
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void onPdf(f);
+                    e.currentTarget.value = '';
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => pdfRef.current?.click()}
+                  className="w-full flex items-center gap-3 rounded-2xl bg-white border-2 border-slate-200 p-4 text-left font-bold text-base text-slate-900 hover:border-brand-400 active:scale-[0.99] transition"
+                >
+                  <FileText size={24} className="text-brand-700 flex-shrink-0" />
+                  <span className="min-w-0 leading-snug break-words">{t.uploadPdf}</span>
+                </button>
 
-{!isOffline && (
-                  <>
-                  <input
-                    ref={audioRef}
-                    type="file"
-                    accept="audio/*"
-                    className="hidden"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (f) void onAudio(f);
-                      e.currentTarget.value = '';
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => audioRef.current?.click()}
-                    className="flex-1 min-w-0 flex items-center gap-3 rounded-2xl bg-white border-2 border-slate-200 p-4 text-left font-bold text-base text-slate-900 hover:border-brand-400 active:scale-[0.99] transition"
-                  >
-                    <Mic size={24} className="text-brand-700 flex-shrink-0" />
-                    <span className="min-w-0 line-clamp-2">{t.uploadAudio}</span>
-                  </button>
+                {!isOffline && (
+                  <div className="flex items-stretch gap-3 min-w-0">
+                    <input
+                      ref={audioRef}
+                      type="file"
+                      accept="audio/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) void onAudio(f);
+                        e.currentTarget.value = '';
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => audioRef.current?.click()}
+                      className="flex-1 min-w-0 flex items-center gap-3 rounded-2xl bg-white border-2 border-slate-200 p-4 text-left font-bold text-base text-slate-900 hover:border-brand-400 active:scale-[0.99] transition"
+                    >
+                      <Mic size={24} className="text-brand-700 flex-shrink-0" />
+                      <span className="min-w-0 leading-snug break-words">{t.uploadAudio}</span>
+                    </button>
 
-                  <button
-                    onClick={() => void toggleRecording()}
-                    title={recording ? t.stopRecording : t.recordButton}
-                    aria-label={recording ? t.stopRecording : t.recordButton}
-                    aria-pressed={recording}
-                    className={`flex items-center justify-start sm:justify-center gap-3 rounded-2xl p-4 min-w-0 text-left sm:text-center transition active:scale-[0.99] ${
-                      recording
-                        ? 'bg-verdict-danger text-white shadow-md shadow-verdict-danger/30'
-                        : 'bg-white border-2 border-slate-200 text-slate-900 hover:border-brand-400'
-                    }`}
-                  >
-                    {recording ? (
-                      <>
-                        <Square size={20} className="flex-shrink-0" />
-                        <span className="font-bold text-base leading-snug">{t.stopRecording}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Mic size={24} className="text-brand-700 flex-shrink-0" />
-                        <span className="min-w-0 font-bold text-base leading-snug">{t.recordButton}</span>
-                      </>
-                    )}
-                  </button>
-                  </>
-)}
-                </div>
+                    <button
+                      type="button"
+                      onClick={() => void toggleRecording()}
+                      title={recording ? t.stopRecording : t.recordButton}
+                      aria-label={recording ? t.stopRecording : t.recordButton}
+                      aria-pressed={recording}
+                      className={`flex-shrink-0 w-14 min-h-[56px] rounded-2xl flex items-center justify-center transition active:scale-[0.99] ${
+                        recording
+                          ? 'bg-verdict-danger text-white shadow-md shadow-verdict-danger/30'
+                          : 'bg-white border-2 border-slate-200 hover:border-verdict-danger/60'
+                      }`}
+                    >
+                      {recording ? (
+                        <Square size={20} fill="currentColor" aria-hidden="true" />
+                      ) : (
+                        <span
+                          className="h-5 w-5 rounded-full bg-verdict-danger ring-4 ring-verdict-danger/20"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </button>
+                  </div>
+                )}
               </div>
             </details>
 
