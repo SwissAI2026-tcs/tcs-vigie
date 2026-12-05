@@ -15,6 +15,9 @@ export interface Dict {
   voiceModeLabel: string;
   voiceModeOn: string;
   voiceModeOff: string;
+  soundFxLabel: string;
+  soundFxOn: string;
+  soundFxOff: string;
   scanTitle: string;
   scanHelp: string;
   startCamera: string;

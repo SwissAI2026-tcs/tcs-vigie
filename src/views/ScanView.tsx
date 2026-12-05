@@ -7,7 +7,8 @@ import { LANGS, dict, type Lang } from '../lib/i18n';
 import { decodePayload, decodeImageFile } from '../lib/decode';
 import type { DecodedPayload } from '../lib/decode';
 import { assessRisk } from '../lib/risk';
-import type { RiskResult } from '../lib/risk';
+import type { RiskResult, RiskTier } from '../lib/risk';
+import { playVerdictCue } from '../lib/audioFeedback';
 import { buildRadarArtifact, REGIONS } from '../lib/privacy';
 import { lookupRadarHit, submitReport, matchProviderAlerts, recordScanEvent } from '../lib/radar';
 import type { ProviderAlert } from '../lib/radar';
@@ -128,6 +129,14 @@ export default function ScanView({ lang }: { lang: Lang }) {
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  // Verdict haptic/audio cue fires once per distinct verdict per analysis —
+  // not again when the same result is re-rendered or restored.
+  const verdictCueRef = useRef<{ analysis: Analysis | null; tier: RiskTier | null }>({ analysis: null, tier: null });
+  const cueVerdict = (a: Analysis) => {
+    if (verdictCueRef.current.analysis === a && verdictCueRef.current.tier === a.risk.tier) return;
+    verdictCueRef.current = { analysis: a, tier: a.risk.tier };
+    playVerdictCue(a.risk.tier);
+  };
 
   const startAbort = () => {
     abortRef.current?.abort();
@@ -458,6 +467,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
     setAnalysis(next);
     persistScanState('result', next, reportState);
     setStage('result');
+    cueVerdict(next);
   };
 
   const handleSpeak = async () => {
@@ -584,6 +594,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
     persistScanState('result', next, reportState);
     setRegion(nearestCoveredRegion(gps.lat, gps.lon));
     setGpsReportBusy(false);
+    cueVerdict(next);
   };
 
   const buildEvidence = () => {

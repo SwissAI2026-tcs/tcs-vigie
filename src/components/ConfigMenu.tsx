@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Languages, Settings, Share2, Volume2, VolumeX } from 'lucide-react';
+import { Bell, BellOff, Check, Languages, Settings, Share2, Volume2, VolumeX } from 'lucide-react';
 import { LANGS, type Dict, type Lang } from '../lib/i18n';
 import { setConsent, useConsent } from '../lib/consent';
 import { setVoiceMode, useVoiceMode } from '../lib/voice';
+import { setSoundFx, useSoundFx } from '../lib/audioFeedback';
 import { REGIONS } from '../lib/privacy';
 import { setDefaultRegion, useDefaultRegion } from '../lib/region';
 
@@ -21,6 +22,7 @@ export default function ConfigMenu({
   const btnRef = useRef<HTMLButtonElement>(null);
   const consent = useConsent();
   const voiceMode = useVoiceMode();
+  const soundFx = useSoundFx();
   const defaultRegion = useDefaultRegion();
 
   // Position the panel in the viewport, not relative to the trigger: on
@@ -139,6 +141,40 @@ export default function ConfigMenu({
                 <span
                   className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
                     voiceMode ? 'translate-x-6' : 'translate-x-1'
+                  }`}
+                />
+              </span>
+            </button>
+          </div>
+
+          <div className="mt-4 border-t border-border pt-4">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={soundFx}
+              onClick={() => setSoundFx(!soundFx)}
+              className="flex w-full items-center justify-between gap-3 rounded-xl py-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tcs-blue"
+            >
+              <span className="flex items-center gap-2.5 min-w-0">
+                {soundFx ? (
+                  <Bell size={18} className="text-tcs-blue flex-shrink-0" />
+                ) : (
+                  <BellOff size={18} className="text-slate-500 flex-shrink-0" />
+                )}
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold text-ink">{t.soundFxLabel}</span>
+                  <span className="block text-sm text-slate-600">{soundFx ? t.soundFxOn : t.soundFxOff}</span>
+                </span>
+              </span>
+              <span
+                aria-hidden="true"
+                className={`relative inline-flex h-7 w-12 flex-shrink-0 items-center rounded-full transition-colors ${
+                  soundFx ? 'bg-tcs-blue' : 'bg-slate-300'
+                }`}
+              >
+                <span
+                  className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+                    soundFx ? 'translate-x-6' : 'translate-x-1'
                   }`}
                 />
               </span>
