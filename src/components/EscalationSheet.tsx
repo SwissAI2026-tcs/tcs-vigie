@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Copy, FileText, X } from 'lucide-react';
+import { Copy, FileText, Phone, X } from 'lucide-react';
 import type { Dict, Lang } from '../lib/i18n';
-import { LANG_IDS, detectLang } from '../lib/i18n';
 
 interface Props {
   t: Dict;
@@ -28,8 +26,7 @@ const KIND_LABEL: Partial<Record<string, keyof Dict>> = {
 };
 
 export default function EscalationSheet({ t, onClose, summary }: Props) {
-  const [copied, setCopied] = useState(false);
-  const navigate = useNavigate();
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -41,63 +38,101 @@ export default function EscalationSheet({ t, onClose, summary }: Props) {
 
   const kindKey = KIND_LABEL[summary.kind];
   const kindLabel = kindKey ? (t[kindKey] as string) : summary.kind;
-  const infoLang = summary.lang && (LANG_IDS as string[]).includes(summary.lang) ? summary.lang : detectLang();
+  const riskLabel =
+    summary.risk === 'high'
+      ? t.riskHigh
+      : summary.risk === 'uncertain'
+        ? t.riskUncertain
+        : summary.risk === 'low'
+          ? t.riskLow
+          : summary.risk;
+  const trimmedHash = summary.artifactHash.trim();
 
   const text = [
     `${t.evidenceBody} — TCS Vigie`,
     `${t.evDate}: ${summary.date}`,
     `${t.evType}: ${kindLabel}`,
-    `${t.evRisk}: ${summary.risk}`,
+    `${t.evRisk}: ${riskLabel}`,
     summary.iban ? `${t.iban}: ${summary.iban}` : null,
     summary.rootDomain ? `${t.domain}: ${summary.rootDomain}` : null,
-    `${t.evFlags}: ${summary.flags.join(', ')}`,
     '',
     ...summary.reasons.map((r) => `- ${r}`),
-    '',
-    `${t.evHash}: ${summary.artifactHash}`,
+    trimmedHash ? '' : null,
+    trimmedHash ? `${t.evHash}: ${trimmedHash}` : null,
     '',
     `${t.evContact}: TCS Assista 0842 144 144 — www.tcs.ch`,
-  ].filter(Boolean).join('\n');
+  ]
+    .filter((line): line is string => line !== null)
+    .join('\n');
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+      setCopyStatus('copied');
+      setTimeout(() => setCopyStatus('idle'), 2500);
     } catch {
-      // clipboard unavailable — text stays visible for manual copy
-      setCopied(true);
+      setCopyStatus('error');
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" onClick={onClose}>
-      <div className="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[85vh] overflow-y-auto p-6 animate-slide-up" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-extrabold flex items-center gap-2 text-slate-900">
-            <FileText className="text-brand-700" /> {t.evidenceTitle}
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="escalation-sheet-title"
+        className="bg-white rounded-t-3xl sm:rounded-3xl border border-taupe-light w-full max-w-lg max-h-[85vh] overflow-y-auto p-6"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <h2
+            id="escalation-sheet-title"
+            className="font-display text-xl font-extrabold flex items-center gap-2 text-ink min-w-0"
+          >
+            <FileText className="text-brand-700 flex-shrink-0" />
+            <span className="truncate">{t.evidenceTitle}</span>
           </h2>
-          <button onClick={onClose} className="p-2 rounded-full hover:bg-slate-100" aria-label={t.closeLabel}>
+          <button
+            onClick={onClose}
+            className="p-2.5 rounded-md hover:bg-cream text-ink flex-shrink-0"
+            aria-label={t.closeLabel}
+          >
             <X size={22} />
           </button>
         </div>
 
-        <pre className="mt-4 whitespace-pre-wrap text-sm bg-slate-50 border border-slate-200 rounded-xl p-4 font-mono leading-relaxed text-slate-800">{text}</pre>
+        <pre className="mt-4 whitespace-pre-wrap break-words text-sm bg-paper border border-taupe-light rounded-lg p-4 font-mono leading-relaxed text-ink">
+          {text}
+        </pre>
 
         <div className="mt-4 grid gap-3">
           <button
             onClick={copy}
-            className="w-full rounded-2xl bg-brand-700 text-white font-bold text-lg py-4 flex items-center justify-center gap-2 hover:bg-brand-800 active:scale-[0.98] transition"
+            className="w-full rounded-md bg-brand-700 text-white font-bold text-lg py-4 px-4 flex items-center justify-center gap-2 hover:bg-brand-800 active:scale-[0.98] transition"
           >
-            <Copy size={20} /> {t.copySummary}
+            <Copy size={20} className="flex-shrink-0" />
+            <span>{t.copySummary}</span>
           </button>
-          {copied && <p className="text-center text-verdict-safe font-semibold">{t.evidenceCopied}</p>}
-          <button
-            onClick={() => navigate(`/${infoLang}/info`)}
-            className="w-full rounded-2xl border-2 border-brand-700 text-brand-800 font-bold py-3 hover:bg-brand-50 transition"
+          {copyStatus === 'copied' && (
+            <p role="status" className="text-center text-brand-800 font-semibold text-sm">
+              {t.evidenceCopied}
+            </p>
+          )}
+          {copyStatus === 'error' && (
+            <p role="alert" className="text-center text-verdict-danger-deep font-semibold text-sm">
+              {t.evidenceCopyFailed}
+            </p>
+          )}
+          <a
+            href="tel:0842144144"
+            className="w-full rounded-md border-2 border-brand-700 text-brand-800 font-bold text-base py-3.5 px-4 flex items-center justify-center gap-2 hover:bg-brand-50 transition"
           >
-            TCS Assista — 0842 144 144
-          </button>
+            <Phone size={20} className="flex-shrink-0" />
+            <span>{t.callAssista}</span>
+          </a>
         </div>
       </div>
     </div>

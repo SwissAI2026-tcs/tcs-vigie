@@ -78,7 +78,7 @@ const UNCOVERED_CANTONS: { id: string; labels: Record<Lang, string> }[] = [
   { id: 'luzern', labels: { fr: 'Lucerne', de: 'Luzern', it: 'Lucerna', en: 'Lucerne', es: 'Lucerna', rm: 'Lucerna' } },
   { id: 'nidwalden', labels: { fr: 'Nidwald', de: 'Nidwalden', it: 'Nidvaldo', en: 'Nidwalden', es: 'Nidvaldo', rm: 'Nidwald' } },
   { id: 'obwalden', labels: { fr: 'Obwald', de: 'Obwalden', it: 'Obvaldo', en: 'Obwalden', es: 'Obwaldo', rm: 'Obwald' } },
-  { id: 'schaffhausen', labels: { fr: 'Schaffhouse', de: 'Schaffhausen', it: 'Sciase', en: 'Schaffhouse', es: 'Schaffhausen', rm: 'Schaffusa' } },
+  { id: 'schaffhausen', labels: { fr: 'Schaffhouse', de: 'Schaffhausen', it: 'Sciaffusa', en: 'Schaffhouse', es: 'Schaffhausen', rm: 'Schaffusa' } },
   { id: 'schwyz', labels: { fr: 'Schwyz', de: 'Schwyz', it: 'Svitto', en: 'Schwyz', es: 'Schwyz', rm: 'Schwyz' } },
   { id: 'solothurn', labels: { fr: 'Soleure', de: 'Solothurn', it: 'Soletta', en: 'Solothurn', es: 'Soleura', rm: 'Soloturn' } },
   { id: 'st-gallen', labels: { fr: 'Saint-Gall', de: 'St. Gallen', it: 'San Gallo', en: 'St. Gallen', es: 'San Galo', rm: 'San Gallo' } },
@@ -89,10 +89,42 @@ const UNCOVERED_CANTONS: { id: string; labels: Record<Lang, string> }[] = [
 
 const W = 460;
 const H = 300;
-const LON_MIN = 5.9;
-const LON_MAX = 10.55;
-const LAT_MIN = 45.8;
-const LAT_MAX = 47.85;
+const LON_MIN = 5.55;
+const LON_MAX = 10.85;
+const LAT_MIN = 45.65;
+const LAT_MAX = 47.95;
+
+const CANTON_CODE: Record<string, string> = {
+  geneve: 'GE',
+  vaud: 'VD',
+  valais: 'VS',
+  berne: 'BE',
+  fribourg: 'FR',
+  neuchatel: 'NE',
+  ticino: 'TI',
+  zurich: 'ZH',
+};
+
+function labelPlacement(id: string, r: number): { dx: number; dy: number; anchor: 'start' | 'middle' | 'end' } {
+  switch (id) {
+    case 'geneve':
+      return { dx: r + 5, dy: 5, anchor: 'start' };
+    case 'vaud':
+      return { dx: -(r + 5), dy: 4, anchor: 'end' };
+    case 'neuchatel':
+      return { dx: -6, dy: -(r + 6), anchor: 'end' };
+    case 'fribourg':
+      return { dx: 2, dy: r + 14, anchor: 'middle' };
+    case 'berne':
+      return { dx: r + 5, dy: -6, anchor: 'start' };
+    case 'valais':
+    case 'ticino':
+      return { dx: 0, dy: r + 14, anchor: 'middle' };
+    case 'zurich':
+    default:
+      return { dx: 0, dy: -(r + 6), anchor: 'middle' };
+  }
+}
 
 function project(lon: number, lat: number): [number, number] {
   return [
@@ -108,7 +140,7 @@ const outlinePath =
 export function nearestRegion(lat: number, lon: number): string | null {
   let best: string | null = null;
   let bestD = Infinity;
-  for (const [id, [clat, clon]] of Object.entries(CENTROIDS)) {
+  for (const [id, [clon, clat]] of Object.entries(CENTROIDS)) {
     const d = (lat - clat) ** 2 + (lon - clon) ** 2;
     if (d < bestD) { bestD = d; best = id; }
   }
@@ -166,16 +198,16 @@ export default function SwitzerlandMap({ lang, mapLabel, safeLabel, uncoveredLab
   const interactive = Boolean(onSelect);
 
   return (
-    <div className="rounded-2xl bg-white border-2 border-slate-200 p-4">
+    <div className="rounded-lg bg-white border border-taupe-light p-4">
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={mapLabel || 'Map of Switzerland'}>
-        <path d={outlinePath} fill="#eef4f7" stroke="#1b5976" strokeWidth="2" strokeLinejoin="round" />
+        <path d={outlinePath} fill="#ede1cd" stroke="#a3977f" strokeWidth="2" strokeLinejoin="round" />
         {points?.map((p, i) => {
           const xy = project(p.lon, p.lat);
           const r = 4 + (p.count / maxPoints) * 10;
           return (
             <g key={`pt-${i}`}>
-              <circle cx={xy[0]} cy={xy[1]} r={r + 4} fill="rgba(234,88,12,0.18)" />
-              <circle cx={xy[0]} cy={xy[1]} r={r} fill="#ea580c" stroke="#fff" strokeWidth="1.5" />
+              <circle cx={xy[0]} cy={xy[1]} r={r + 4} fill="rgba(205,0,70,0.14)" />
+              <circle cx={xy[0]} cy={xy[1]} r={r} fill="#cd0046" stroke="#ffffff" strokeWidth="1.5" />
             </g>
           );
         })}
@@ -183,7 +215,7 @@ export default function SwitzerlandMap({ lang, mapLabel, safeLabel, uncoveredLab
           if (m.kind === 'uncovered') {
             return (
               <g key={m.id} aria-hidden="true">
-                <circle cx={m.xy[0]} cy={m.xy[1]} r={4.5} fill="#cbd5e1" stroke="#fff" strokeWidth="1.5" />
+                <circle cx={m.xy[0]} cy={m.xy[1]} r={4.5} fill="#d6cebc" stroke="#ffffff" strokeWidth="1.5" />
                 <title>{`${m.label} — ${uncoveredText}`}</title>
               </g>
             );
@@ -194,6 +226,8 @@ export default function SwitzerlandMap({ lang, mapLabel, safeLabel, uncoveredLab
           const r = isAlert ? 8 + (m.count / max) * 14 : 7;
           const toggle = () => onSelect?.(selected === m.id ? null : m.id);
           const statusText = isAlert ? `${m.count}` : safeText;
+          const code = CANTON_CODE[m.id] || m.label;
+          const off = labelPlacement(m.id, r);
           return (
             <g
               key={m.id}
@@ -211,42 +245,42 @@ export default function SwitzerlandMap({ lang, mapLabel, safeLabel, uncoveredLab
               {interactive && (
                 <circle
                   cx={m.xy[0]} cy={m.xy[1]} r={r + 9}
-                  fill="none" stroke="#f59e0b" strokeWidth="3"
+                  fill="none" stroke="#1b4d47" strokeWidth="3"
                   className="swiss-marker-focus"
                 />
               )}
               {isAlert && (
                 <circle
                   cx={m.xy[0]} cy={m.xy[1]} r={r + 6}
-                  fill="rgba(220,38,38,0.15)"
+                  fill="rgba(205,0,70,0.14)"
                   className={selected === m.id ? 'pulse-ring' : undefined}
                 />
               )}
               <circle
                 cx={m.xy[0]} cy={m.xy[1]} r={r}
-                fill={isAlert ? (selected === m.id ? '#991b1b' : '#dc2626') : (selected === m.id ? '#047857' : '#10b981')}
-                stroke={selected === m.id ? '#fbbf24' : '#fff'}
+                fill={isAlert ? (selected === m.id ? '#a8003a' : '#cd0046') : (selected === m.id ? '#3a5717' : '#567f22')}
+                stroke={selected === m.id ? '#ffeb00' : '#ffffff'}
                 strokeWidth={selected === m.id ? 3.5 : 2.5}
               />
               <text
-                x={m.xy[0]}
-                y={m.xy[1] - r - (isAlert ? 7 : 5)}
-                textAnchor="middle"
-                fontSize={isAlert ? 15 : 12}
+                x={m.xy[0] + off.dx}
+                y={m.xy[1] + off.dy}
+                textAnchor={off.anchor}
+                fontSize={isAlert ? 13 : 11}
                 fontWeight="800"
-                fill={isAlert ? '#7f1d1d' : '#065f46'}
-                stroke="#fff"
-                strokeWidth="3"
+                fill={isAlert ? '#a8003a' : '#3a5717'}
+                stroke="#ffffff"
+                strokeWidth="3.5"
                 paintOrder="stroke"
               >
-                {isAlert ? `${m.label} · ${m.count}` : m.label}
+                {isAlert ? `${code} · ${m.count}` : code}
               </text>
               <title>{isAlert ? `${m.label} — ${m.clusterCount} · ${m.count}` : `${m.label} — ${safeText}`}</title>
             </g>
           );
         })}
         {!markers.length && !points?.length && (
-          <text x={W / 2} y={H / 2} textAnchor="middle" fontSize="16" fontWeight="600" fill="#64748b">
+          <text x={W / 2} y={H / 2} textAnchor="middle" fontSize="16" fontWeight="600" fill="#575757">
             CH
           </text>
         )}

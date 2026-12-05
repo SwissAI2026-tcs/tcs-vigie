@@ -21,29 +21,29 @@ interface Props {
 const TIER_STYLE = {
   low: {
     card: 'border-l-4 border-l-verdict-safe bg-verdict-safe-soft',
-    text: 'text-verdict-safe',
+    text: 'text-brand-800',
     icon: CheckCircle2,
     badge: 'bg-verdict-safe',
   },
   uncertain: {
     card: 'border-l-4 border-l-verdict-caution bg-verdict-caution-soft',
-    text: 'text-verdict-caution',
+    text: 'text-verdict-caution-deep',
     icon: HelpCircle,
     badge: 'bg-verdict-caution',
   },
   high: {
     card: 'border-l-4 border-l-verdict-danger bg-verdict-danger-soft',
-    text: 'text-verdict-danger',
+    text: 'text-verdict-danger-deep',
     icon: AlertTriangle,
     badge: 'bg-verdict-danger',
   },
 } as const;
 
-function BigField({ label, value, danger, ok }: { label: string; value: string; danger?: boolean; ok?: boolean }) {
+function BigField({ label, value, danger, ok, breakAll = false }: { label: string; value: string; danger?: boolean; ok?: boolean; breakAll?: boolean }) {
   return (
     <div className={`rounded-lg px-4 py-3 border ${danger ? 'border-verdict-danger bg-verdict-danger-soft' : ok ? 'border-verdict-safe bg-verdict-safe-soft' : 'border-taupe-light bg-white'}`}>
       <div className={`text-sm font-semibold text-ink uppercase tracking-wide`}>{label}</div>
-      <div className={`text-2xl font-extrabold leading-tight break-all font-display ${danger ? 'text-verdict-danger' : 'text-ink'}`}>{value}</div>
+      <div className={`text-xl sm:text-2xl font-extrabold leading-tight ${breakAll ? 'break-all' : 'break-words'} font-display ${danger ? 'text-verdict-danger-deep' : 'text-ink'}`}>{value}</div>
     </div>
   );
 }
@@ -62,8 +62,8 @@ export default function ResultCard({ t, payload, risk, ai, extractedText, voiceM
       {payload.qrBill && (
         <>
           <BigField label={t.payee} value={payload.qrBill.fields.creditorName || '—'} danger={!payload.qrBill.fields.creditorName} />
-          <BigField label={t.iban} value={payload.qrBill.fields.iban} danger={!payload.qrBill.fields.ibanValid || payload.qrBill.flags.some((f) => f.id === 'iban_foreign')} />
-          <div className="grid grid-cols-2 gap-3">
+          <BigField label={t.iban} value={payload.qrBill.fields.iban} danger={!payload.qrBill.fields.ibanValid || payload.qrBill.flags.some((f) => f.id === 'iban_foreign')} breakAll />
+          <div className="grid grid-cols-1 min-[440px]:grid-cols-2 gap-3">
             <BigField label={t.amount} value={payload.qrBill.fields.amount !== null ? `${payload.qrBill.fields.amount.toFixed(2)} ${payload.qrBill.fields.currency || ''}` : '—'} danger={payload.qrBill.flags.some((f) => f.id === 'amount_high')} />
             <BigField label={t.qrRef} value={
               payload.qrBill.fields.qrReferenceValid === true
@@ -77,8 +77,8 @@ export default function ResultCard({ t, payload, risk, ai, extractedText, voiceM
       )}
       {payload.url && (
         <>
-          <BigField label={t.domain} value={payload.url.rootDomain || payload.url.url} danger={!payload.url.onAllowlist} ok={payload.url.onAllowlist} />
-          <div className="grid grid-cols-2 gap-3">
+          <BigField label={t.domain} value={payload.url.rootDomain || payload.url.url} danger={!payload.url.onAllowlist} ok={payload.url.onAllowlist} breakAll />
+          <div className="grid grid-cols-1 min-[440px]:grid-cols-2 gap-3">
             <BigField label="HTTPS" value={payload.url.isHttps ? t.yes : t.no} danger={!payload.url.isHttps} />
             <BigField label={t.operator} value={payload.url.onAllowlist ? t.operatorKnown : t.operatorUnknown} danger={!payload.url.onAllowlist} ok={payload.url.onAllowlist} />
           </div>
@@ -149,31 +149,33 @@ export default function ResultCard({ t, payload, risk, ai, extractedText, voiceM
   return (
     <div className="animate-slide-up space-y-4">
       <div className={`rounded-2xl border border-taupe-light ${tier.card} p-5`}>
-        <div className="flex flex-wrap items-center gap-3">
-          <span className={`${tier.badge} text-white rounded-full p-2`}>
+        <div className="flex items-start gap-3">
+          <span className={`${tier.badge} text-white rounded-full p-2 flex-shrink-0 mt-0.5`}>
             <TierIcon size={28} strokeWidth={2.4} />
           </span>
-          <div>
+          <div className="min-w-0 flex-1">
             <div className="text-sm font-bold uppercase tracking-wide text-ink">{t.riskTitle}</div>
-            <h2 className={`font-display font-bold text-5xl leading-tight ${tier.text}`}>
+            <h2 className={`font-display font-bold text-3xl sm:text-5xl leading-tight break-words ${tier.text}`}>
               {risk.tier === 'low' ? t.riskLow : risk.tier === 'uncertain' ? t.riskUncertain : t.riskHigh}
             </h2>
           </div>
-          {voiceMode && (
+        </div>
+        <p className="mt-3 text-lg leading-snug font-semibold text-ink">
+          {risk.tier === 'low' ? t.riskLowDesc : risk.tier === 'uncertain' ? t.riskUncertainDesc : t.riskHighDesc}
+        </p>
+        {voiceMode && (
+          <div className="mt-4">
             <button
               onClick={speaking ? onStopSpeak : onSpeak}
               title={ai?.detectedLang === 'gsw' ? t.gswVoiceNote : undefined}
-              className="ml-auto flex flex-shrink-0 items-center gap-2 rounded-full bg-brand-700 text-white px-4 py-3 hover:bg-brand-800 active:scale-95 transition"
+              className="inline-flex max-w-full items-center gap-2 rounded-md bg-brand-700 text-white px-4 py-3 text-left hover:bg-brand-800 active:scale-95 transition"
               aria-label={speaking ? t.stopReading : t.readAloud}
             >
-              {speaking ? <VolumeX size={22} /> : <Volume2 size={22} />}
-              <span className="font-bold text-sm whitespace-nowrap">{speaking ? t.stopReading : t.readAloud}</span>
+              {speaking ? <VolumeX size={22} className="flex-shrink-0" /> : <Volume2 size={22} className="flex-shrink-0" />}
+              <span className="font-bold text-sm leading-snug">{speaking ? t.stopReading : t.readAloud}</span>
             </button>
-          )}
-        </div>
-        <p className={`mt-3 text-lg leading-snug font-semibold ${tier.text}`}>
-          {risk.tier === 'low' ? t.riskLowDesc : risk.tier === 'uncertain' ? t.riskUncertainDesc : t.riskHighDesc}
-        </p>
+          </div>
+        )}
       </div>
 
       {appHandoff && (

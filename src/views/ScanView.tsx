@@ -250,6 +250,11 @@ export default function ScanView({ lang }: { lang: Lang }) {
   }, []);
 
   const runAnalysis = useCallback(async (payload: DecodedPayload, extractedText: string | null = null, pdfTamper: Analysis['pdfTamper'] = null) => {
+    try {
+      sessionStorage.removeItem(EVIDENCE_KEY);
+    } catch {
+      // Storage blocked — ignore.
+    }
     startAbort();
     const signal = abortRef.current?.signal;
     setBusy('local');
@@ -710,6 +715,11 @@ export default function ScanView({ lang }: { lang: Lang }) {
     stopSpeech();
     setSpeaking(false);
     stopRecording();
+    try {
+      sessionStorage.removeItem(EVIDENCE_KEY);
+    } catch {
+      // Storage blocked — ignore.
+    }
     setStage('input');
     setAnalysis(null);
     setPasteText('');
@@ -765,7 +775,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
                 onClick={() => { setPasteMode(false); setCameraOn((v) => !v); }}
                 className="flex items-center gap-4 rounded-2xl bg-brand-700 text-white p-5 text-left font-bold text-lg hover:bg-brand-800 active:scale-[0.99] transition shadow-sm"
               >
-                <Camera size={28} /> {cameraOn ? t.stopCamera : t.startCamera}
+                <Camera size={28} className="flex-shrink-0" /> {cameraOn ? t.stopCamera : t.startCamera}
               </button>
 
               <input
@@ -784,25 +794,25 @@ export default function ScanView({ lang }: { lang: Lang }) {
                 onClick={() => imgRef.current?.click()}
                 className="flex w-full items-center gap-4 rounded-2xl bg-white border-2 border-slate-200 p-5 text-left font-bold text-lg text-slate-900 hover:border-brand-400 active:scale-[0.99] transition"
               >
-                <ImagePlus size={28} className="text-brand-700" />
+                <ImagePlus size={28} className="text-brand-700 flex-shrink-0" />
                 {t.uploadImage}
               </button>
 
               <button onClick={() => setPasteMode((v) => !v)}
                 className="flex items-center gap-4 rounded-2xl bg-white border-2 border-slate-200 p-5 text-left font-bold text-lg text-slate-900 hover:border-brand-400 active:scale-[0.99] transition"
               >
-                <ClipboardPaste size={28} className="text-brand-700" /> {t.pasteText}
+                <ClipboardPaste size={28} className="text-brand-700 flex-shrink-0" /> {t.pasteText}
               </button>
             </div>
 
             <details className="group rounded-2xl bg-white border-2 border-slate-200">
               <summary className="flex items-center gap-4 p-5 text-left font-bold text-lg text-slate-900 cursor-pointer list-none">
                 <FileText size={28} className="text-brand-700 flex-shrink-0" />
-                <span className="flex-1 min-w-0 truncate">{t.moreInputs}</span>
+                <span className="flex-1 min-w-0 leading-snug break-words">{t.moreInputs}</span>
                 <ChevronDown size={22} className="text-slate-500 transition-transform group-open:rotate-180 flex-shrink-0" />
               </summary>
               <div className="grid gap-3 px-5 pb-5">
-                <div className="grid grid-cols-1 min-[380px]:grid-cols-3 gap-3 min-w-0">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 min-w-0">
                   <input
                     ref={pdfRef}
                     type="file"
@@ -850,24 +860,21 @@ export default function ScanView({ lang }: { lang: Lang }) {
                     title={recording ? t.stopRecording : t.recordButton}
                     aria-label={recording ? t.stopRecording : t.recordButton}
                     aria-pressed={recording}
-                    className={`flex items-center justify-center gap-2 rounded-2xl px-4 min-w-0 transition active:scale-[0.99] ${
+                    className={`flex items-center justify-start sm:justify-center gap-3 rounded-2xl p-4 min-w-0 text-left sm:text-center transition active:scale-[0.99] ${
                       recording
-                        ? 'bg-verdict-danger text-white motion-safe:animate-pulse shadow-md shadow-verdict-danger/30'
-                        : 'bg-white border-2 border-slate-200 hover:border-verdict-danger/60'
+                        ? 'bg-verdict-danger text-white shadow-md shadow-verdict-danger/30'
+                        : 'bg-white border-2 border-slate-200 text-slate-900 hover:border-brand-400'
                     }`}
                   >
                     {recording ? (
                       <>
                         <Square size={20} className="flex-shrink-0" />
-                        <span className="font-bold text-sm text-center">{t.stopRecording}</span>
+                        <span className="font-bold text-base leading-snug">{t.stopRecording}</span>
                       </>
                     ) : (
                       <>
-                        <span className="relative flex h-6 w-6 items-center justify-center flex-shrink-0">
-                          <span className="absolute inline-flex h-6 w-6 rounded-full bg-verdict-danger motion-safe:animate-ping opacity-60" />
-                          <span className="relative inline-flex h-5 w-5 rounded-full bg-verdict-danger" />
-                        </span>
-                        <span className="font-bold text-sm text-center">{t.recordButton}</span>
+                        <Mic size={24} className="text-brand-700 flex-shrink-0" />
+                        <span className="min-w-0 font-bold text-base leading-snug">{t.recordButton}</span>
                       </>
                     )}
                   </button>
@@ -930,8 +937,10 @@ export default function ScanView({ lang }: { lang: Lang }) {
             )}
 
             <details className="group pt-1">
-              <summary className="cursor-pointer text-sm font-bold text-slate-500 hover:text-brand-800 transition list-none text-center">
-                {t.tryDemo}
+              <summary className="mx-auto flex w-fit min-h-[44px] items-center justify-center gap-2 rounded-md border border-taupe bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:border-brand-700 hover:text-brand-800 transition cursor-pointer list-none">
+                <Sparkles size={16} className="text-brand-700 flex-shrink-0" />
+                <span>{t.tryDemo}</span>
+                <ChevronDown size={18} className="text-slate-600 transition-transform group-open:rotate-180 flex-shrink-0" />
               </summary>
               <div className="mt-3 flex flex-wrap gap-3">
                 <button
@@ -1036,9 +1045,27 @@ export default function ScanView({ lang }: { lang: Lang }) {
                 </div>
               ) : (
                 <div className="mt-6 grid gap-3">
-                  <button onClick={() => void handleContext(true)} disabled={contextBusy} className="rounded-2xl bg-brand-700 text-white font-bold text-xl py-5 hover:bg-brand-800 active:scale-[0.98] transition disabled:opacity-50">{t.yes}</button>
-                  <button onClick={() => void handleContext(false)} disabled={contextBusy} className="rounded-2xl bg-white border-2 border-slate-300 text-slate-700 font-bold text-xl py-5 hover:border-slate-400 active:scale-[0.98] transition disabled:opacity-50">{t.no}</button>
-                  <button onClick={() => void handleContext(null)} disabled={contextBusy} className="rounded-2xl bg-slate-100 text-slate-700 font-bold text-lg py-4 hover:bg-slate-200 active:scale-[0.98] transition disabled:opacity-50">{t.notSure}</button>
+                  <button
+                    onClick={() => void handleContext(true)}
+                    disabled={contextBusy}
+                    className="rounded-xl bg-white border border-taupe text-ink font-bold text-lg py-4 px-4 hover:border-brand-700 hover:bg-brand-50 active:scale-[0.98] transition disabled:opacity-50"
+                  >
+                    {t.contextYes}
+                  </button>
+                  <button
+                    onClick={() => void handleContext(false)}
+                    disabled={contextBusy}
+                    className="rounded-xl bg-white border border-taupe text-ink font-bold text-lg py-4 px-4 hover:border-brand-700 hover:bg-brand-50 active:scale-[0.98] transition disabled:opacity-50"
+                  >
+                    {t.contextNo}
+                  </button>
+                  <button
+                    onClick={() => void handleContext(null)}
+                    disabled={contextBusy}
+                    className="rounded-xl bg-white border border-taupe text-ink font-bold text-lg py-4 px-4 hover:border-brand-700 hover:bg-brand-50 active:scale-[0.98] transition disabled:opacity-50"
+                  >
+                    {t.contextNotSure}
+                  </button>
                 </div>
               )}
               {contextBusy && (

@@ -292,4 +292,18 @@ export interface Dict {
   youAnswered: string;
   openAppButton: string;
   openAppHint: string;
+  contextYes: string;
+  contextNo: string;
+  contextNotSure: string;
+  evidenceCopyFailed: string;
+  callAssista: string;
+  gymSelfPaced: string;
+  gymNext: string;
+  gymFinish: string;
+  gymQuit: string;
+  gymScoreOf: string;
+  gymExplain1: string;
+  gymExplain2: string;
+  gymExplain3: string;
+  radarFallbackSummary: string;
 }

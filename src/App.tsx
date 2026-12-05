@@ -52,18 +52,10 @@ function EscalatePage() {
   const location = useLocation();
   // Refresh/back loses location.state — fall back to the sessionStorage copy
   // ScanView writes before navigating, and honour the evidence's own language.
+  // ScanView clears EVIDENCE_KEY when starting a new scan or resetting.
   const state = (location.state as EvidenceState | null) ?? readStoredEvidence();
   const lang = state?.lang && (LANG_IDS as string[]).includes(state.lang) ? state.lang : langFromPath(location.pathname);
   const t = dict[lang];
-
-  // One-shot fallback: don't let a stale copy resurface on a later visit.
-  useEffect(() => {
-    try {
-      sessionStorage.removeItem(EVIDENCE_KEY);
-    } catch {
-      // Storage blocked — nothing to clean up.
-    }
-  }, []);
 
   if (!state) return <Navigate to="/" replace />;
 
@@ -168,7 +160,7 @@ function Shell() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="bg-brand-950 text-white sticky top-0 z-40 border-b border-white/10">
+      <header className="bg-brand-950 text-white sm:sticky sm:top-0 z-40 border-b border-white/10">
         <div className="max-w-xl mx-auto px-4 pt-4 pb-3 flex flex-wrap items-center gap-x-2.5 gap-y-2">
           <div className="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center flex-shrink-0">
             <ShieldAlert size={22} />
@@ -206,10 +198,10 @@ function Shell() {
                 key={tab.id}
                 onClick={() => navigate(tab.path)}
                 aria-current={active ? 'page' : undefined}
-                className={`flex flex-col items-center gap-0.5 py-3 px-1 text-sm font-bold transition min-w-0 ${active ? 'text-brand-700 shadow-[inset_0_3px_0_0_#567f22]' : 'text-slate-600 hover:text-slate-800'}`}
+                className={`flex flex-col items-center gap-0.5 py-3 px-1 text-sm font-bold transition min-w-0 ${active ? 'text-brand-800 shadow-[inset_0_3px_0_0_#47691a]' : 'text-slate-600 hover:text-slate-800'}`}
               >
                 <Icon size={24} strokeWidth={active ? 2.6 : 2} />
-                <span className="whitespace-normal hyphens-auto break-words max-w-full leading-tight text-center">{tab.label}</span>
+                <span className="whitespace-normal break-words max-w-full leading-tight text-center">{tab.label}</span>
               </button>
             );
           })}
