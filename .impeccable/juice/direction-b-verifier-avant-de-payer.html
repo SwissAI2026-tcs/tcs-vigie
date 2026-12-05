@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>TCS Vigie — Vérifier avant de payer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Grounds */
+      --bg-canvas: #f2f2f2;
+      --bg-card: #ffffff;
+      --bg-header: #004d99;
+      --bg-subtle: #f5f5f5;
+      --bg-dark: #111111;
+
+      /* Ink */
+      --ink-primary: #111111;
+      --ink-secondary: #666666;
+      --ink-muted: #777777;
+      --ink-inverse: #ffffff;
+
+      /* Brand */
+      --tcs-blue: #004d99;
+      --tcs-blue-dark: #003b75;
+      --tcs-yellow: #ffeb00;
+      --tcs-yellow-deep: #f2de00;
+      --tcs-yellow-pale: #fff59a;
+
+      /* Verdicts */
+      --verdict-safe-bg: #eef5fc;
+      --verdict-safe-border: #004d99;
+      --verdict-caution-bg: #fffbe0;
+      --verdict-caution-border: #d4b800;
+      --verdict-danger: #e40000;
+      --verdict-danger-bg: #fde8e8;
+
+      /* Lines & Shadows */
+      --border-card: #e5e5e5;
+      --border-subtle: #dddddd;
+      --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.04);
+      --shadow-pill: 0 4px 12px rgba(0, 77, 153, 0.14);
+
+      /* Radii */
+      --radius-card: 16px;
+      --radius-pill: 40px;
+      --radius-tab: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Arimo', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #e6e8eb;
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Mobile viewport shell */
+    .app-shell {
+      width: 100%;
+      max-width: 390px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+    }
+
+    @media (max-width: 420px) {
+      body {
+        background-color: var(--bg-canvas);
+      }
+      .app-shell {
+        max-width: 100%;
+        box-shadow: none;
+      }
+    }
+
+    /* Sticky Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 62px;
+      background-color: var(--bg-header);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background-color: rgba(255, 255, 255, 0.12);
+      border: 1.5px solid rgba(255, 235, 0, 0.45);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      color: var(--ink-inverse);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      background-color: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: var(--ink-inverse);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--tcs-yellow);
+    }
+
+    .settings-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background-color: var(--tcs-yellow-pale);
+      color: var(--tcs-blue);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 120ms ease, background-color 150ms ease;
+    }
+
+    .settings-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Main Content */
+    .app-main {
+      flex: 1;
+      padding: 20px 18px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Primary Scan Hero Card */
+    .scan-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 24px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      animation: cardEnter 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .viewfinder-wrap {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      background-color: var(--tcs-blue);
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    .scan-beam {
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      height: 3px;
+      border-radius: 2px;
+      background-color: var(--tcs-yellow);
+      box-shadow: 0 0 10px rgba(255, 235, 0, 0.85);
+      top: 34px;
+      opacity: 0.9;
+      animation: beamIdle 2.8s ease-in-out infinite;
+    }
+
+    .scan-card.is-scanning .scan-beam {
+      animation: beamFast 0.45s ease-in-out infinite;
+    }
+
+    .scan-title {
+      font-size: 22px;
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: var(--ink-primary);
+      margin-bottom: 6px;
+    }
+
+    .scan-subtitle {
+      font-size: 15px;
+      line-height: 1.4;
+      font-weight: 400;
+      color: var(--ink-secondary);
+      margin-bottom: 22px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 56px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--tcs-blue);
+      background-color: var(--tcs-yellow);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: var(--shadow-pill);
+      transition: background-color 150ms ease, transform 120ms ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--tcs-yellow-deep);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      height: 50px;
+      margin-top: 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-card);
+      background-color: var(--bg-subtle);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: background-color 150ms ease, transform 120ms ease;
+    }
+
+    .btn-secondary:hover {
+      background-color: #ececec;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    /* Verdict Banner (shown after interactive scan) */
+    .verdict-box {
+      width: 100%;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      text-align: left;
+      display: none;
+      align-items: flex-start;
+      gap: 12px;
+      border: 1.5px solid transparent;
+    }
+
+    .verdict-box.is-visible {
+      display: flex;
+      animation: verdictPop 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .verdict-box.verdict-safe {
+      background-color: var(--verdict-safe-bg);
+      border-color: var(--verdict-safe-border);
+    }
+
+    .verdict-box.verdict-caution {
+      background-color: var(--verdict-caution-bg);
+      border-color: var(--verdict-caution-border);
+    }
+
+    .verdict-box.verdict-danger {
+      background-color: var(--verdict-danger-bg);
+      border-color: var(--verdict-danger);
+    }
+
+    .verdict-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: var(--ink-inverse);
+    }
+
+    .verdict-safe .verdict-badge { background-color: var(--tcs-blue); }
+    .verdict-caution .verdict-badge { background-color: #c7a600; color: var(--ink-primary); }
+    .verdict-danger .verdict-badge { background-color: var(--verdict-danger); }
+
+    .verdict-label {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 2px;
+    }
+
+    .verdict-danger .verdict-label {
+      color: var(--verdict-danger);
+    }
+
+    .verdict-desc {
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--ink-secondary);
+    }
+
+    /* Info / Action Rows */
+    .row-card {
+      width: 100%;
+      min-height: 68px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      transition: transform 120ms ease, border-color 150ms ease;
+    }
+
+    .row-card:active {
+      transform: scale(0.985);
+    }
+
+    .row-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .row-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .row-icon--alert {
+      background-color: var(--verdict-danger-bg);
+      color: var(--verdict-danger);
+    }
+
+    .row-icon--trust {
+      background-color: var(--verdict-safe-bg);
+      color: var(--tcs-blue);
+    }
+
+    /* Signature pulsing threat dot */
+    .threat-pulse {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid var(--verdict-danger);
+      opacity: 0;
+      animation: threatBreathe 1.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .row-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .row-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: var(--ink-primary);
+    }
+
+    .row-meta {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .row-meta--danger {
+      color: var(--verdict-danger);
+    }
+
+    .row-chevron {
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    /* Sticky Bottom Navigation */
+    .bottom-nav {
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
+      background-color: var(--bg-card);
+      border-top: 1px solid var(--border-card);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .nav-item {
+      height: 56px;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-tab) var(--radius-tab) 6px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.1px;
+      cursor: pointer;
+      transition: color 150ms ease, background-color 150ms ease;
+    }
+
+    .nav-item:hover {
+      color: var(--tcs-blue);
+    }
+
+    .nav-item.is-active {
+      background-color: var(--tcs-yellow);
+      color: var(--tcs-blue);
+      border-radius: var(--radius-tab) var(--radius-tab) 0 0;
+    }
+
+    /* Animations */
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes beamIdle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(60px); }
+    }
+
+    @keyframes beamFast {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(60px); }
+    }
+
+    @keyframes threatBreathe {
+      0% { transform: scale(0.92); opacity: 0.45; }
+      70% { transform: scale(1.22); opacity: 0; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+
+    @keyframes verdictPop {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scan-card,
+      .scan-beam,
+      .threat-pulse,
+      .verdict-box.is-visible {
+        animation: none;
+      }
+      .scan-beam {
+        top: 64px;
+      }
+      .threat-pulse {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sticky Header -->
+    <header class="app-header">
+      <a href="#top" class="brand" aria-label="TCS Vigie">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="8.5" stroke="#ffeb00" stroke-width="2.5" />
+            <circle cx="12" cy="12" r="3" fill="#ffeb00" />
+          </svg>
+        </span>
+        <span class="brand-name">TCS Vigie</span>
+      </a>
+
+      <div class="header-actions">
+        <span class="status-pill" aria-label="Statut : En ligne">
+          <span class="status-dot" aria-hidden="true"></span>
+          En ligne
+        </span>
+        <button type="button" class="settings-btn" aria-label="Paramètres">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scan Screen -->
+    <main class="app-main">
+      <!-- Primary Scan Card -->
+      <section class="scan-card" id="scanCard" aria-label="Scanner un QR code">
+        <div class="viewfinder-wrap" aria-hidden="true">
+          <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Yellow viewfinder brackets -->
+            <path d="M4 8V5a1 1 0 0 1 1-1h3" stroke="#ffeb00" stroke-width="2" />
+            <path d="M16 4h3a1 1 0 0 1 1 1v3" stroke="#ffeb00" stroke-width="2" />
+            <path d="M20 16v3a1 1 0 0 1-1 1h-3" stroke="#ffeb00" stroke-width="2" />
+            <path d="M8 20H5a1 1 0 0 1-1-1v-3" stroke="#ffeb00" stroke-width="2" />
+            <!-- White QR squares -->
+            <rect x="7.5" y="7.5" width="3.5" height="3.5" rx="0.5" stroke="#ffffff" stroke-width="1.5" />
+            <rect x="13" y="7.5" width="3.5" height="3.5" rx="0.5" stroke="#ffffff" stroke-width="1.5" />
+            <rect x="7.5" y="13" width="3.5" height="3.5" rx="0.5" stroke="#ffffff" stroke-width="1.5" />
+            <path d="M13 13h1.5v1.5H13zM15.5 15.5H17V17h-1.5z" fill="#ffffff" />
+          </svg>
+          <div class="scan-beam"></div>
+        </div>
+
+        <h1 class="scan-title">Vérifier avant de payer</h1>
+        <p class="scan-subtitle">Factures QR, amendes ou messages.</p>
+
+        <!-- Verdict feedback (hidden in idle state, appears on scan) -->
+        <div class="verdict-box" id="verdictBox" role="status" aria-live="polite">
+          <span class="verdict-badge" id="verdictIcon" aria-hidden="true"></span>
+          <div>
+            <div class="verdict-label" id="verdictLabel"></div>
+            <div class="verdict-desc" id="verdictDesc"></div>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" id="scanBtn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 8V5a1 1 0 0 1 1-1h3" />
+            <path d="M16 4h3a1 1 0 0 1 1 1v3" />
+            <path d="M20 16v3a1 1 0 0 1-1 1h-3" />
+            <path d="M8 20H5a1 1 0 0 1-1-1v-3" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span id="scanBtnLabel">Scanner un QR code</span>
+        </button>
+
+        <button type="button" class="btn-secondary" id="msgBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#004d99" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <polyline points="3 7 12 13 21 7" />
+          </svg>
+          <span>Vérifier un message</span>
+        </button>
+      </section>
+
+      <!-- Community Radar Summary Row -->
+      <a href="#radar" class="row-card" aria-label="Radar communautaire : 13 menaces actives dans 8 cantons">
+        <div class="row-left">
+          <span class="row-icon row-icon--alert" aria-hidden="true">
+            <span class="threat-pulse"></span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="12" r="4.5" />
+              <line x1="12" y1="12" x2="18" y2="6" />
+            </svg>
+          </span>
+          <div class="row-text">
+            <span class="row-title">Radar communautaire</span>
+            <span class="row-meta row-meta--danger">13 menaces actives · 8 cantons</span>
+          </div>
+        </div>
+        <svg class="row-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </a>
+
+      <!-- Privacy & Swiss Hosting Assurance Row -->
+      <a href="#infos" class="row-card" aria-label="Protection des données : Analyse locale, hébergé en Suisse">
+        <div class="row-left">
+          <span class="row-icon row-icon--trust" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="11" width="14" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+          </span>
+          <div class="row-text">
+            <span class="row-title">Analyse locale · Suisse</span>
+            <span class="row-meta">Fonctionne hors ligne · Infomaniak</span>
+          </div>
+        </div>
+        <svg class="row-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </a>
+    </main>
+
+    <!-- Sticky Bottom Navigation (4 Tabs) -->
+    <nav class="bottom-nav" aria-label="Navigation principale">
+      <button type="button" class="nav-item is-active" aria-current="page">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 8V5a1 1 0 0 1 1-1h3" />
+          <path d="M16 4h3a1 1 0 0 1 1 1v3" />
+          <path d="M20 16v3a1 1 0 0 1-1 1h-3" />
+          <path d="M8 20H5a1 1 0 0 1-1-1v-3" />
+          <line x1="6" y1="12" x2="18" y2="12" />
+        </svg>
+        <span>Vérifier</span>
+      </button>
+
+      <button type="button" class="nav-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="12" r="4.5" />
+          <line x1="12" y1="12" x2="18" y2="6" />
+        </svg>
+        <span>Radar</span>
+      </button>
+
+      <button type="button" class="nav-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="12" r="5" />
+          <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+        </svg>
+        <span>Exercices</span>
+      </button>
+
+      <button type="button" class="nav-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <line x1="12" y1="11" x2="12" y2="16" />
+          <circle cx="12" cy="8" r="0.75" fill="currentColor" />
+        </svg>
+        <span>Infos</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const scanCard = document.getElementById('scanCard');
+      const scanBtn = document.getElementById('scanBtn');
+      const scanBtnLabel = document.getElementById('scanBtnLabel');
+      const verdictBox = document.getElementById('verdictBox');
+      const verdictIcon = document.getElementById('verdictIcon');
+      const verdictLabel = document.getElementById('verdictLabel');
+      const verdictDesc = document.getElementById('verdictDesc');
+
+      const verdicts = [
+        {
+          cls: 'verdict-safe',
+          label: 'Aucun signe suspect',
+          desc: 'IBAN suisse vérifié. La décision reste la vôtre.',
+          icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+        },
+        {
+          cls: 'verdict-caution',
+          label: 'Prudence recommandée',
+          desc: 'Vérifiez le bénéficiaire avant de confirmer le paiement.',
+          icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="8" x2="12" y2="13"/><circle cx="12" cy="16.5" r="0.75" fill="currentColor"/></svg>'
+        },
+        {
+          cls: 'verdict-danger',
+          label: 'Danger — Arnaque signalée',
+          desc: 'Ne payez pas. Ce code correspond à une alerte active.',
+          icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L2 20h20L12 3z"/><line x1="12" y1="10" x2="12" y2="14"/><circle cx="12" cy="17" r="0.75" fill="currentColor"/></svg>'
+        }
+      ];
+
+      let index = 0;
+      let busy = false;
+
+      scanBtn.addEventListener('click', function () {
+        if (busy) return;
+        busy = true;
+        scanCard.classList.add('is-scanning');
+        scanBtnLabel.textContent = 'Analyse en cours…';
+        verdictBox.className = 'verdict-box';
+
+        setTimeout(function () {
+          const v = verdicts[index % verdicts.length];
+          index += 1;
+          scanCard.classList.remove('is-scanning');
+          verdictIcon.innerHTML = v.icon;
+          verdictLabel.textContent = v.label;
+          verdictDesc.textContent = v.desc;
+          verdictBox.className = 'verdict-box is-visible ' + v.cls;
+          scanBtnLabel.textContent = 'Scanner un autre code';
+          busy = false;
+        }, 550);
+      });
+    })();
+  </script>
+</body>
+</html>
