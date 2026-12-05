@@ -265,4 +265,22 @@ export interface Dict {
   stopRecording: string;
   recordDenied: string;
   recordUnsupported: string;
+  copySummary: string;
+  closeLabel: string;
+  pasteLabel: string;
+  qrRefUnknownShort: string;
+  cameraGuide: string;
+  torchOn: string;
+  torchOff: string;
+  gpsAskTitle: string;
+  gpsAskBody: string;
+  gpsAskYes: string;
+  gpsAskNo: string;
+  evDate: string;
+  evType: string;
+  evRisk: string;
+  evFlags: string;
+  evHash: string;
+  evContact: string;
+  regionChoose: string;
 }

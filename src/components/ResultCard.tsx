@@ -67,7 +67,7 @@ export default function ResultCard({ t, payload, risk, ai, extractedText, speaki
                 ? t.qrRefValidShort
                 : payload.qrBill.fields.qrReferenceValid === false
                   ? t.qrRefInvalidShort
-                  : payload.qrBill.fields.refType || '—'
+                  : t.qrRefUnknownShort
             } danger={payload.qrBill.fields.qrReferenceValid === false} ok={payload.qrBill.fields.qrReferenceValid === true} />
           </div>
         </>

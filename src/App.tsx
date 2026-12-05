@@ -163,7 +163,7 @@ function Shell() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="bg-brand-950 text-white sticky top-0 z-40 shadow-md">
+      <header className="bg-brand-950 text-white sticky top-0 z-40 border-b border-white/10">
         <div className="max-w-xl mx-auto px-4 pt-4 pb-3 flex items-center gap-2.5">
           <div className="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center flex-shrink-0">
             <ShieldAlert size={22} />
@@ -177,7 +177,7 @@ function Shell() {
             lang={lang}
             onLangChange={(l) => navigate(`/${l}/${view}`, { replace: true })}
           />
-          <span className={`flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-full ${!online ? 'bg-amber-500/20 text-amber-200' : 'bg-emerald-500/20 text-emerald-200'}`}>
+          <span className={`flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-full ${!online ? 'bg-verdict-caution/40 text-white' : 'bg-verdict-safe/40 text-white'}`}>
             {!online ? <WifiOff size={12} /> : <Wifi size={12} />}
             {!online ? t.offline : t.online}
           </span>
@@ -200,10 +200,11 @@ function Shell() {
               <button
                 key={tab.id}
                 onClick={() => navigate(tab.path)}
-                className={`flex flex-col items-center gap-0.5 py-3 text-xs font-bold transition ${active ? 'text-brand-700' : 'text-slate-600 hover:text-slate-800'}`}
+                aria-current={active ? 'page' : undefined}
+                className={`flex flex-col items-center gap-0.5 py-3 px-1 text-xs font-bold transition min-w-0 ${active ? 'text-brand-700 shadow-[inset_0_3px_0_0_#567f22]' : 'text-slate-600 hover:text-slate-800'}`}
               >
                 <Icon size={24} strokeWidth={active ? 2.6 : 2} />
-                {tab.label}
+                <span className="truncate max-w-full leading-tight">{tab.label}</span>
               </button>
             );
           })}

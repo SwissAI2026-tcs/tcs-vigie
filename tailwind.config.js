@@ -46,6 +46,7 @@ export default {
           caution: '#b07c00',
           'caution-deep': '#8a5f00',
           danger: '#cd0046',
+          'danger-deep': '#a8003a',
         },
         'verdict-safe-soft': '#eef4e2',
         'verdict-caution-soft': '#fdf3df',

@@ -1,19 +1,25 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import jsQR from 'jsqr';
+import { Flashlight, FlashlightOff } from 'lucide-react';
+import type { Dict } from '../lib/i18n';
 
 interface Props {
   active: boolean;
   onDecode: (raw: string) => void;
   onError: () => void;
+  t: Dict;
 }
 
-export default function CameraScanner({ active, onDecode, onError }: Props) {
+export default function CameraScanner({ active, onDecode, onError, t }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const trackRef = useRef<MediaStreamTrack | null>(null);
   const rafRef = useRef<number>(0);
   const lastRef = useRef<string>('');
   const stoppedRef = useRef<boolean>(true);
+  const [torchOn, setTorchOn] = useState(false);
+  const [torchCapable, setTorchCapable] = useState(false);
 
   useEffect(() => {
     stoppedRef.current = !active;
@@ -21,6 +27,9 @@ export default function CameraScanner({ active, onDecode, onError }: Props) {
       cancelAnimationFrame(rafRef.current);
       streamRef.current?.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
+      trackRef.current = null;
+      setTorchOn(false);
+      setTorchCapable(false);
       return;
     }
 
@@ -36,6 +45,10 @@ export default function CameraScanner({ active, onDecode, onError }: Props) {
           return;
         }
         streamRef.current = stream;
+        const track = stream.getVideoTracks()[0] ?? null;
+        trackRef.current = track;
+        const caps = track?.getCapabilities?.() as (MediaTrackCapabilities & { torch?: boolean }) | undefined;
+        setTorchCapable(!!caps?.torch);
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
           await videoRef.current.play();
@@ -78,15 +91,40 @@ export default function CameraScanner({ active, onDecode, onError }: Props) {
       cancelAnimationFrame(rafRef.current);
       streamRef.current?.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
+      trackRef.current = null;
     };
   }, [active, onDecode, onError]);
+
+  const toggleTorch = async () => {
+    const track = trackRef.current;
+    if (!track) return;
+    const next = !torchOn;
+    try {
+      await track.applyConstraints({ advanced: [{ torch: next } as MediaTrackConstraintSet] });
+      setTorchOn(next);
+    } catch {
+      // Torch unsupported mid-session — keep the button state honest.
+      setTorchCapable(false);
+    }
+  };
 
   return (
     <div className="relative rounded-2xl overflow-hidden bg-black aspect-[4/3] w-full">
       <video ref={videoRef} playsInline muted className="w-full h-full object-cover" />
-      <div className="absolute inset-8 border-2 border-white/80 rounded-xl pointer-events-none">
-        <div className="absolute inset-0 bg-white/5" />
-      </div>
+      <div className="absolute inset-8 border-2 border-white/80 rounded-xl pointer-events-none" />
+      <p className="absolute bottom-3 inset-x-3 text-center text-sm font-bold text-white bg-brand-950/70 rounded-lg px-3 py-2">
+        {t.cameraGuide}
+      </p>
+      {torchCapable && (
+        <button
+          onClick={() => void toggleTorch()}
+          aria-pressed={torchOn}
+          className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-brand-950/70 text-white text-sm font-bold px-3 py-2 hover:bg-brand-950/90 transition"
+        >
+          {torchOn ? <FlashlightOff size={16} /> : <Flashlight size={16} />}
+          {torchOn ? t.torchOff : t.torchOn}
+        </button>
+      )}
     </div>
   );
 }
