@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TCS Vigie — AI Models, Providers &amp; Use-Case Report</title>
+  <style>
+    :root {
+      --tcs-blue: #004d99;
+      --tcs-blue-deep: #003a73;
+      --tcs-yellow: #ffeb00;
+      --tcs-yellow-hover: #f2df00;
+      --tcs-red: #e40000;
+      --tcs-red-deep: #b80000;
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-muted: #eef1f5;
+      --border: #d0d7e2;
+      --ink: #1a1a1a;
+      --ink-muted: #525d6d;
+      --blue-soft: #eef5fc;
+      --yellow-soft: #fff8cc;
+      --red-soft: #fdecec;
+      --emerald-soft: #eaf8f0;
+      --emerald-ink: #0f6b3e;
+      --amber-ink: #7a5d00;
+      --shadow: 0 2px 10px rgba(0, 30, 60, 0.06);
+      --code-bg: #eef2f7;
+    }
+
+    html[data-theme="dark"] {
+      --tcs-blue: #4da3ff;
+      --tcs-blue-deep: #1e6bc4;
+      --tcs-yellow: #ffeb00;
+      --tcs-yellow-hover: #f2df00;
+      --tcs-red: #ff4d4d;
+      --tcs-red-deep: #d92626;
+      --bg: #0c121c;
+      --surface: #131c2b;
+      --surface-muted: #1b273b;
+      --border: #2a3a54;
+      --ink: #f1f5f9;
+      --ink-muted: #9fb0c7;
+      --blue-soft: rgba(77, 163, 255, 0.14);
+      --yellow-soft: rgba(255, 235, 0, 0.14);
+      --red-soft: rgba(255, 77, 77, 0.14);
+      --emerald-soft: rgba(34, 197, 94, 0.14);
+      --emerald-ink: #4ade80;
+      --amber-ink: #fde047;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+      --code-bg: #1e293b;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    /* Header */
+    .topbar {
+      background: #004d99;
+      color: #ffffff;
+      border-bottom: 4px solid var(--tcs-yellow);
+    }
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 18px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand-eyebrow {
+      display: inline-block;
+      background: var(--tcs-yellow);
+      color: #1a1a1a;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0;
+      font-family: "Zilla Slab", Georgia, serif;
+      font-size: clamp(1.35rem, 2.4vw, 1.95rem);
+      line-height: 1.15;
+    }
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .theme-btn {
+      background: #ffffff;
+      color: #004d99;
+      border: 2px solid #ffffff;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .theme-btn:hover { background: var(--tcs-yellow); color: #1a1a1a; border-color: var(--tcs-yellow); }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-val {
+      font-family: "Zilla Slab", Georgia, serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--tcs-blue);
+      line-height: 1.1;
+    }
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Tabs */
+    .tab-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+    }
+    .tab-btn {
+      white-space: nowrap;
+      border: 2px solid transparent;
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+      border-radius: 12px;
+      padding: 9px 15px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--tcs-yellow);
+      color: #1a1a1a;
+      border-color: #004d99;
+    }
+    .tab-btn:hover:not([aria-selected="true"]) {
+      border-color: var(--tcs-blue);
+    }
+
+    /* Panels & Cards */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-family: "Zilla Slab", Georgia, serif;
+      font-size: 1.25rem;
+    }
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .muted { color: var(--ink-muted); font-size: 13px; }
+
+    /* Filter Pills */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .filter-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-right: 4px;
+    }
+    .pill {
+      border: 1.5px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--tcs-blue);
+      color: #ffffff;
+      border-color: var(--tcs-blue);
+    }
+    html[data-theme="dark"] .pill.active {
+      color: #0c121c;
+    }
+
+    /* Badges & Code */
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .badge-ch { background: var(--emerald-soft); color: var(--emerald-ink); border: 1px solid currentColor; }
+    .badge-us { background: var(--yellow-soft); color: var(--amber-ink); border: 1px solid currentColor; }
+    .badge-local { background: var(--blue-soft); color: var(--tcs-blue); border: 1px solid currentColor; }
+    .badge-high { background: var(--red-soft); color: var(--tcs-red); border: 1px solid currentColor; }
+    .badge-med { background: var(--yellow-soft); color: var(--amber-ink); border: 1px solid currentColor; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 6px;
+      word-break: break-word;
+    }
+
+    /* SVG Diagram */
+    .svg-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface-muted);
+      padding: 12px;
+    }
+    svg.arch-svg {
+      display: block;
+      width: 100%;
+      min-width: 780px;
+      height: auto;
+    }
+    .svg-node { transition: opacity 0.2s ease, transform 0.2s ease; cursor: pointer; }
+    .svg-edge { transition: opacity 0.2s ease; }
+    .dimmed { opacity: 0.18; }
+
+    /* Grids & Tables */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 14px;
+    }
+    .model-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .chain-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+    }
+    .chain-list li { margin-bottom: 4px; }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: var(--surface-muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    /* Use Case Cards */
+    .uc-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .uc-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .uc-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: #004d99;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      margin-right: 8px;
+    }
+    .uc-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .meta-box {
+      background: var(--surface-muted);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .meta-box strong {
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    /* Audit Cards */
+    .audit-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-left-width: 6px;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .audit-high { border-left-color: var(--tcs-red); }
+    .audit-med { border-left-color: #d97706; }
+
+    .callout {
+      border: 1.5px solid var(--tcs-blue);
+      background: var(--blue-soft);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <span class="brand-eyebrow">TCS Vigie · AI Architecture &amp; FADP Audit</span>
+        <h1>AI Usage, Models &amp; Providers Report</h1>
+        <p class="subtitle">Verified against <code>src/</code>, <code>supabase/functions/</code>, and <code>docs/dataflow/tcs-vigie-dataflow.json</code></p>
+      </div>
+      <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle Light or Dark Theme">
+        <span id="themeIcon">🌙</span> <span id="themeText">Dark mode</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Strip -->
+    <section class="kpi-grid" aria-label="AI Architecture Summary">
+      <div class="kpi">
+        <div class="kpi-val">2</div>
+        <div class="kpi-label">Cloud AI Providers</div>
+        <div class="kpi-sub">Infomaniak (CH) &amp; ElevenLabs (US)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">5 + 1</div>
+        <div class="kpi-label">AI Models / Engines</div>
+        <div class="kpi-sub">Apertus, Qwen3.5, Ministral, Whisper, ElevenLabs + Web Speech</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">3</div>
+        <div class="kpi-label">AI Edge Proxies</div>
+        <div class="kpi-sub"><code>vigie-ai</code>, <code>vigie-transcribe</code>, <code>vigie-voice</code></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">5</div>
+        <div class="kpi-label">End-to-End Use Cases</div>
+        <div class="kpi-sub">4 citizen scan/voice + 1 admin drafting</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">0 / 0</div>
+        <div class="kpi-label">Local ML / Agentic Loops</div>
+        <div class="kpi-sub">Single-shot advisory only (FADP Art. 21)</div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tab-strip" role="tablist" aria-label="Report Sections">
+      <button class="tab-btn" role="tab" aria-selected="true" data-tab="overview">1. Overview &amp; Routing</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="models">2. AI Models &amp; Providers</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="usecases">3. 5 Use Cases</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="audit">4. Privacy &amp; Code Audit</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="nonai">5. Non-AI Boundaries</button>
+    </nav>
+
+    <!-- TAB 1: OVERVIEW & ROUTING -->
+    <section id="tab-overview" class="panel active">
+      <div class="card">
+        <h2>End-to-End AI Routing Topology</h2>
+        <p class="muted">All cloud AI calls are proxied through Supabase Edge Functions (<code>verify_jwt = false</code> in <code>supabase/config.toml</code>; CSP in <code>scripts/csp.mjs</code> restricts browser <code>connect-src</code> to <code>'self'</code> and Supabase). Filter by provider below:</p>
+
+        <div class="filter-row" id="archFilters">
+          <span class="filter-label">Highlight Provider:</span>
+          <button class="pill active" data-provider="all" type="button">All Flows</button>
+          <button class="pill" data-provider="infomaniak" type="button">Infomaniak AI (CH)</button>
+          <button class="pill" data-provider="elevenlabs" type="button">ElevenLabs (US)</button>
+          <button class="pill" data-provider="local" type="button">On-Device / Browser</button>
+        </div>
+
+        <div class="svg-wrap">
+          <svg class="arch-svg" viewBox="0 0 980 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TCS Vigie AI Routing Diagram">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" />
+              </marker>
+            </defs>
+
+            <!-- Stage Column Headers -->
+            <text x="115" y="24" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink-muted)">1. FRONTEND PWA (src/)</text>
+            <text x="415" y="24" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink-muted)">2. SUPABASE EDGE PROXIES</text>
+            <text x="765" y="24" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink-muted)">3. AI PROVIDERS &amp; MODELS</text>
+
+            <!-- Edges -->
+            <g id="edges" fill="none" stroke-width="2.2">
+              <!-- ScanView / AdminView -> vigie-ai -->
+              <path class="svg-edge" data-prov="infomaniak" d="M 215 95 C 265 95, 275 88, 320 88" stroke="var(--tcs-blue)" marker-end="url(#arrow)" />
+              <path class="svg-edge" data-prov="infomaniak" d="M 215 265 C 270 265, 270 105, 320 105" stroke="var(--tcs-blue)" stroke-dasharray="5 4" marker-end="url(#arrow)" />
+              <!-- ScanView -> vigie-transcribe -->
+              <path class="svg-edge" data-prov="infomaniak" d="M 215 120 C 265 120, 275 190, 320 190" stroke="var(--tcs-blue)" marker-end="url(#arrow)" />
+              <!-- ScanView -> vigie-voice -->
+              <path class="svg-edge" data-prov="elevenlabs" d="M 215 145 C 260 145, 265 288, 320 288" stroke="#d97706" marker-end="url(#arrow)" />
+
+              <!-- vigie-ai -> Infomaniak LLM & Vision -->
+              <path class="svg-edge" data-prov="infomaniak" d="M 510 78 L 595 78" stroke="var(--tcs-blue)" marker-end="url(#arrow)" />
+              <path class="svg-edge" data-prov="infomaniak" d="M 510 105 C 555 105, 555 148, 595 148" stroke="var(--tcs-blue)" marker-end="url(#arrow)" />
+              <!-- vigie-transcribe -> Infomaniak Whisper -->
+              <path class="svg-edge" data-prov="infomaniak" d="M 510 190 C 555 190, 555 215, 595 215" stroke="var(--tcs-blue)" marker-end="url(#arrow)" />
+              <!-- vigie-voice -> ElevenLabs -->
+              <path class="svg-edge" data-prov="elevenlabs" d="M 510 288 L 595 288" stroke="#d97706" marker-end="url(#arrow)" />
+              <!-- Local fallback -->
+              <path class="svg-edge" data-prov="local" d="M 115 168 L 115 332 L 595 362" stroke="#0f6b3e" stroke-dasharray="4 4" marker-end="url(#arrow)" />
+              <path class="svg-edge" data-prov="local" d="M 115 340 L 115 362 L 595 362" stroke="#0f6b3e" marker-end="url(#arrow)" />
+            </g>
+
+            <!-- Frontend Nodes -->
+            <g class="svg-node" data-prov="infomaniak elevenlabs local">
+              <rect x="20" y="55" width="195" height="113" rx="12" fill="var(--surface)" stroke="var(--tcs-blue)" stroke-width="2" />
+              <text x="32" y="78" font-size="13" font-weight="700" fill="var(--ink)">ScanView.tsx &amp; ResultCard</text>
+              <text x="32" y="97" font-size="12" fill="var(--ink-muted)">• runAiAnalysis (stripPii + sanitize)</text>
+              <text x="32" y="115" font-size="12" fill="var(--ink-muted)">• analyzeImage (no QR / scanned PDF)</text>
+              <text x="32" y="133" font-size="12" fill="var(--ink-muted)">• transcribeAudio (Mic / upload)</text>
+              <text x="32" y="151" font-size="12" fill="var(--ink-muted)">• speakWithCloud (Read aloud btn)</text>
+            </g>
+
+            <g class="svg-node" data-prov="infomaniak">
+              <rect x="20" y="232" width="195" height="62" rx="12" fill="var(--surface)" stroke="var(--tcs-blue)" stroke-width="1.5" />
+              <text x="32" y="255" font-size="13" font-weight="700" fill="var(--ink)">AdminView.tsx</text>
+              <text x="32" y="274" font-size="12" fill="var(--ink-muted)">draftCampaignSummary(facts)</text>
+            </g>
+
+            <g class="svg-node" data-prov="local">
+              <rect x="20" y="316" width="195" height="58" rx="12" fill="var(--surface)" stroke="#0f6b3e" stroke-width="1.5" />
+              <text x="32" y="339" font-size="13" font-weight="700" fill="var(--ink)">ScamGym.tsx</text>
+              <text x="32" y="358" font-size="12" fill="var(--ink-muted)">speakFallback() only (no cloud)</text>
+            </g>
+
+            <!-- Edge Proxy Nodes -->
+            <g class="svg-node" data-prov="infomaniak">
+              <rect x="320" y="55" width="190" height="72" rx="12" fill="var(--blue-soft)" stroke="var(--tcs-blue)" stroke-width="2" />
+              <text x="334" y="78" font-size="13" font-weight="700" fill="var(--ink)">vigie-ai</text>
+              <text x="334" y="96" font-size="12" fill="var(--ink-muted)">Text + Vision + gsw detect</text>
+              <text x="334" y="113" font-size="12" fill="var(--ink-muted)">Secret: INFOMANIAK_API_KEY</text>
+            </g>
+
+            <g class="svg-node" data-prov="infomaniak">
+              <rect x="320" y="156" width="190" height="68" rx="12" fill="var(--blue-soft)" stroke="var(--tcs-blue)" stroke-width="2" />
+              <text x="334" y="179" font-size="13" font-weight="700" fill="var(--ink)">vigie-transcribe</text>
+              <text x="334" y="197" font-size="12" fill="var(--ink-muted)">Async Whisper batch (≤24 MB)</text>
+              <text x="334" y="213" font-size="12" fill="var(--ink-muted)">Secret: INFOMANIAK_API_KEY</text>
+            </g>
+
+            <g class="svg-node" data-prov="elevenlabs">
+              <rect x="320" y="254" width="190" height="68" rx="12" fill="var(--yellow-soft)" stroke="#d97706" stroke-width="2" />
+              <text x="334" y="277" font-size="13" font-weight="700" fill="var(--ink)">vigie-voice</text>
+              <text x="334" y="295" font-size="12" fill="var(--ink-muted)">normalizeForSpeech → MP3</text>
+              <text x="334" y="311" font-size="12" fill="var(--ink-muted)">Secret: ELEVENLABS_API_KEY</text>
+            </g>
+
+            <!-- Provider / Model Nodes -->
+            <g class="svg-node" data-prov="infomaniak">
+              <rect x="595" y="48" width="365" height="60" rx="12" fill="var(--emerald-soft)" stroke="#0f6b3e" stroke-width="2" />
+              <text x="610" y="70" font-size="13" font-weight="700" fill="var(--ink)">Infomaniak CH — Text EXPLAIN_CHAIN</text>
+              <text x="610" y="89" font-size="12" fill="var(--ink-muted)">1. Apertus-v1.5-70B → 2. Qwen3.5-122B → 3. Ministral-3-14B</text>
+            </g>
+
+            <g class="svg-node" data-prov="infomaniak">
+              <rect x="595" y="118" width="365" height="58" rx="12" fill="var(--emerald-soft)" stroke="#0f6b3e" stroke-width="2" />
+              <text x="610" y="140" font-size="13" font-weight="700" fill="var(--ink)">Infomaniak CH — Vision VISION_CHAIN</text>
+              <text x="610" y="159" font-size="12" fill="var(--ink-muted)">1. Qwen/Qwen3.5-122B-A10B-FP8 → 2. Ministral-3-14B</text>
+            </g>
+
+            <g class="svg-node" data-prov="infomaniak">
+              <rect x="595" y="186" width="365" height="58" rx="12" fill="var(--emerald-soft)" stroke="#0f6b3e" stroke-width="2" />
+              <text x="610" y="208" font-size="13" font-weight="700" fill="var(--ink)">Infomaniak CH — Speech-to-Text</text>
+              <text x="610" y="227" font-size="12" fill="var(--ink-muted)">Model: whisper (async OpenAI-compatible transcription)</text>
+            </g>
+
+            <g class="svg-node" data-prov="elevenlabs">
+              <rect x="595" y="254" width="365" height="64" rx="12" fill="var(--yellow-soft)" stroke="#d97706" stroke-width="2" />
+              <text x="610" y="276" font-size="13" font-weight="700" fill="var(--ink)">ElevenLabs (US) — Neural TTS</text>
+              <text x="610" y="295" font-size="12" fill="var(--ink-muted)">Model: eleven_flash_v2_5 (5 voice IDs across 6 langs)</text>
+            </g>
+
+            <g class="svg-node" data-prov="local">
+              <rect x="595" y="330" width="365" height="58" rx="12" fill="var(--surface)" stroke="#0f6b3e" stroke-width="1.5" stroke-dasharray="4 3" />
+              <text x="610" y="352" font-size="13" font-weight="700" fill="var(--ink)">On-Device Browser Web Speech API</text>
+              <text x="610" y="371" font-size="12" fill="var(--ink-muted)">window.speechSynthesis (offline, gsw dialect, Scam Gym)</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Provider Breakdown</h3>
+          <p><span class="badge badge-ch">Infomaniak AI · Switzerland</span></p>
+          <p class="muted">Hosts all <strong>Text LLM</strong>, <strong>Vision LLM</strong>, and <strong>Whisper STT</strong> workloads at <code>https://api.infomaniak.com</code>. Primary model <code>swiss-ai/Apertus-v1.5-70B</code> enforces Swiss AI sovereignty before degrading to Qwen or Ministral.</p>
+        </div>
+        <div class="card">
+          <h3>Cross-Border TTS Provider</h3>
+          <p><span class="badge badge-us">ElevenLabs · United States</span></p>
+          <p class="muted">Hosts <code>eleven_flash_v2_5</code> neural speech synthesis at <code>https://api.elevenlabs.io</code> for on-demand verdict readouts. Bypassed offline, on errors, or when Schwizerdütsch (<code>gsw</code>) is detected.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: AI MODELS & PROVIDERS -->
+    <section id="tab-models" class="panel">
+      <div class="card">
+        <h2>AI Taxonomy: Models, Fallback Chains &amp; Parameters</h2>
+        <div class="filter-row" id="modelFilters">
+          <span class="filter-label">Filter AI Type:</span>
+          <button class="pill active" data-type="all" type="button">All Types (5)</button>
+          <button class="pill" data-type="text" type="button">Text LLM</button>
+          <button class="pill" data-type="vision" type="button">Vision LLM</button>
+          <button class="pill" data-type="stt" type="button">Speech-to-Text</button>
+          <button class="pill" data-type="tts" type="button">Text-to-Speech</button>
+          <button class="pill" data-type="local" type="button">Browser TTS</button>
+        </div>
+
+        <div class="grid-2" id="modelCards">
+          <article class="model-card" data-type="text">
+            <div>
+              <span class="badge badge-ch">Infomaniak AI · Switzerland</span>
+              <span class="badge badge-local">Text Reasoning LLM</span>
+            </div>
+            <h3>Plain-Language Fraud Analysis &amp; Drafting (<code>EXPLAIN_CHAIN</code>)</h3>
+            <ol class="chain-list">
+              <li><strong>Primary:</strong> <code>swiss-ai/Apertus-v1.5-70B</code> (Swiss sovereign LLM; emits <code>&lt;think&gt;…&lt;/think&gt;</code> blocks stripped by <code>extractJson()</code>)</li>
+              <li><strong>Fallback 1:</strong> <code>Qwen/Qwen3.5-122B-A10B-FP8</code></li>
+              <li><strong>Fallback 2:</strong> <code>Ministral-3-14B-Instruct-2512</code></li>
+            </ol>
+            <div class="meta-box">
+              <strong>Endpoint &amp; Parameters</strong>
+              <code>POST /1/ai/models/chat/completions</code> · <code>temperature: 0.2</code> · <code>max_tokens: 800</code> · 25s timeout per model · <code>vigie-ai/index.ts</code>
+            </div>
+            <div class="meta-box">
+              <strong>Output &amp; Languages</strong>
+              Strict JSON <code>{"flags": ["ai_urgency" | "ai_payment_request" | "ai_generic"], "explanation": string}</code>. Supports <code>fr</code>, <code>de</code>, <code>it</code>, <code>en</code>, <code>es</code>, <code>rm</code> + Schwizerdütsch (<code>gsw</code>) heuristic (≥2 markers → forces Standard German <code>de</code>).
+            </div>
+          </article>
+
+          <article class="model-card" data-type="vision">
+            <div>
+              <span class="badge badge-ch">Infomaniak AI · Switzerland</span>
+              <span class="badge badge-local">Multimodal Vision / OCR</span>
+            </div>
+            <h3>Screenshot &amp; Scanned-PDF Text Extraction (<code>VISION_CHAIN</code>)</h3>
+            <ol class="chain-list">
+              <li><strong>Primary:</strong> <code>Qwen/Qwen3.5-122B-A10B-FP8</code></li>
+              <li><strong>Fallback 1:</strong> <code>Ministral-3-14B-Instruct-2512</code></li>
+            </ol>
+            <div class="meta-box">
+              <strong>Endpoint &amp; Input</strong>
+              <code>POST /1/ai/models/chat/completions</code> · Base64 <code>image_url</code> (<code>png</code>, <code>jpg/jpeg</code>, <code>webp</code>, <code>gif</code>) · <code>max_tokens: 800</code> · <code>vigie-ai/index.ts</code>
+            </div>
+            <div class="meta-box">
+              <strong>Output &amp; Chaining</strong>
+              Strict JSON <code>{"text": string}</code> preserving sender, amounts, IBANs, deadlines, and links. If non-empty, <code>vigie-ai</code> immediately chains into <code>explainText()</code>.
+            </div>
+          </article>
+
+          <article class="model-card" data-type="stt">
+            <div>
+              <span class="badge badge-ch">Infomaniak AI · Switzerland</span>
+              <span class="badge badge-local">Speech-to-Text (STT)</span>
+            </div>
+            <h3>Voicemail &amp; Audio Clip Transcription</h3>
+            <ol class="chain-list">
+              <li><strong>Model:</strong> <code>whisper</code> (Infomaniak-hosted Whisper)</li>
+            </ol>
+            <div class="meta-box">
+              <strong>Async Batch Flow</strong>
+              <code>POST /1/ai/{pid}/openai/audio/transcriptions</code> → polls <code>GET /1/ai/{pid}/results/{batchId}</code> every 2s (max 45s) → optional <code>/download</code>. Product ID via <code>INFOMANIAK_PRODUCT_ID</code> or <code>GET /1/ai</code>.
+            </div>
+            <div class="meta-box">
+              <strong>Constraints &amp; Retention</strong>
+              <code>512 B</code> min, <code>24 MB</code> max (<code>mp3</code>, <code>wav</code>, <code>ogg/opus</code>, <code>m4a/mp4</code>, <code>flac</code>). Transcript returned transiently; not persisted on backend.
+            </div>
+          </article>
+
+          <article class="model-card" data-type="tts">
+            <div>
+              <span class="badge badge-us">ElevenLabs · United States</span>
+              <span class="badge badge-med">Neural Text-to-Speech</span>
+            </div>
+            <h3>Cloud Verdict Read-Aloud</h3>
+            <ol class="chain-list">
+              <li><strong>Model:</strong> <code>eleven_flash_v2_5</code></li>
+            </ol>
+            <div class="meta-box">
+              <strong>Endpoint &amp; Voice Mapping (<code>VOICE_IDS</code>)</strong>
+              <code>POST /v1/text-to-speech/{voiceId}</code> → <code>audio/mpeg</code> (<code>Cache-Control: no-store</code>).<br />
+              <code>fr</code>: <code>21m00Tcm4TlvDq8ikWAM</code> · <code>de</code>/<code>rm</code>: <code>pNInz6obpgDQGcFmaJgB</code> · <code>it</code>: <code>AZnzlk1XvdvUeBnXmlld</code> · <code>en</code>: <code>9BWtsMINqrJLrRacOk9x</code> · <code>es</code>: <code>Xb7hH8MSUJpSbxdYzwlk</code>
+            </div>
+            <div class="meta-box">
+              <strong>Speech Normalization</strong>
+              <code>normalizeForSpeech()</code> expands <code>CHF &lt;n&gt;</code>, spells <code>IBAN</code> as <code>I-B-A-N</code>, strips <code>http(s)://</code>, replaces <code>.</code> with <code>Punkt</code>/<code>point</code>.
+            </div>
+          </article>
+
+          <article class="model-card" data-type="local">
+            <div>
+              <span class="badge badge-local">On-Device · No Cloud Call</span>
+              <span class="badge badge-ch">Local Browser Speech</span>
+            </div>
+            <h3>Browser Web Speech API (<code>window.speechSynthesis</code>)</h3>
+            <ol class="chain-list">
+              <li><strong>Engine:</strong> Native OS/browser <code>SpeechSynthesisUtterance</code> (<code>rate: 0.95</code>)</li>
+            </ol>
+            <div class="meta-box">
+              <strong>Locale Mapping</strong>
+              <code>fr-CH</code>, <code>de-CH</code>, <code>it-CH</code>, <code>en-GB</code>, <code>es-ES</code> (<code>rm</code> → <code>de-CH</code>) in <code>src/lib/voice.ts</code>.
+            </div>
+            <div class="meta-box">
+              <strong>When Used</strong>
+              1. Offline or ElevenLabs failure fallback.<br />
+              2. Forced when Schwizerdütsch (<code>gsw</code>) is detected.<br />
+              3. Exclusive TTS engine for <code>ScamGym.tsx</code>.
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 5 USE CASES -->
+    <section id="tab-usecases" class="panel">
+      <div class="uc-card">
+        <div class="uc-header">
+          <div><span class="uc-num">1</span><strong>Message / URL / Transcript Fraud Analysis &amp; Plain-Language Explanation</strong></div>
+          <div><span class="badge badge-ch">Infomaniak · EXPLAIN_CHAIN</span></div>
+        </div>
+        <p class="muted">Triggered in <code>ScanView.tsx:371-393</code> (<code>runAnalysis</code>) → <code>src/lib/ai.ts</code> (<code>runAiAnalysis</code>) → <code>vigie-ai</code> → <code>ResultCard.tsx:154-171</code>.</p>
+        <div class="uc-meta">
+          <div class="meta-box"><strong>Gating</strong>Online only. Explicitly skipped for Swiss <code>qr_bill</code> payloads and clean allowlisted HTTPS URLs.</div>
+          <div class="meta-box"><strong>Pre-LLM Hygiene</strong>Client runs <code>stripPii()</code> + <code>sanitizeForAi()</code> (flags <code>prompt_injection</code> as <code>high</code> severity). Server runs <code>sanitizeIndicators()</code> (masks emails, 6+ digit runs, 4,000-char limit).</div>
+          <div class="meta-box"><strong>Risk Weight &amp; Fallback</strong><code>ai_urgency</code>, <code>ai_payment_request</code>, <code>ai_generic</code> are <code>medium</code> severity in <code>risk.ts</code> (advisory-only; cannot reach <code>high</code> alone). Offline: deterministic Line 1 forensics only.</div>
+        </div>
+      </div>
+
+      <div class="uc-card">
+        <div class="uc-header">
+          <div><span class="uc-num">2</span><strong>Screenshot / Photo &amp; Scanned-PDF Fallback OCR</strong></div>
+          <div><span class="badge badge-ch">Infomaniak · VISION_CHAIN → EXPLAIN_CHAIN</span></div>
+        </div>
+        <p class="muted">Triggered in <code>ScanView.tsx:707-734</code> (<code>onImage</code>) and <code>754-776</code> (<code>onPdf</code>) → <code>src/lib/ai.ts</code> (<code>analyzeImage</code>) → <code>vigie-ai</code>.</p>
+        <div class="uc-meta">
+          <div class="meta-box"><strong>Gating</strong>Only invoked when local <code>jsQR</code> finds no QR code in an image, or when <code>extractPdf()</code> detects an image-only PDF (<code>pageImageBase64</code>).</div>
+          <div class="meta-box"><strong>Pipeline</strong>Sends image base64 to Qwen3.5 / Ministral Vision to transcribe visible text; feeds extracted text into <code>decodePayload()</code> and <code>runAnalysis()</code>.</div>
+          <div class="meta-box"><strong>Offline Fallback</strong>No local OCR engine; displays an offline prompt asking the user for a clearer QR photo.</div>
+        </div>
+      </div>
+
+      <div class="uc-card">
+        <div class="uc-header">
+          <div><span class="uc-num">3</span><strong>Voicemail / Live Microphone Audio Transcription</strong></div>
+          <div><span class="badge badge-ch">Infomaniak · Whisper → EXPLAIN_CHAIN</span></div>
+        </div>
+        <p class="muted">Triggered in <code>ScanView.tsx:787-853</code> (<code>toggleRecording</code> via <code>MediaRecorder</code> or file upload → <code>onAudio</code>) → <code>transcribeAudio()</code> → <code>vigie-transcribe</code>.</p>
+        <div class="uc-meta">
+          <div class="meta-box"><strong>Input</strong>Browser-recorded <code>audio/webm</code> / <code>audio/mp4</code> or uploaded audio up to 24 MB.</div>
+          <div class="meta-box"><strong>Pipeline</strong><code>vigie-transcribe</code> submits audio to Infomaniak Whisper, polls batch status, returns transient transcript → <code>decodePayload()</code> → <code>runAnalysis()</code>.</div>
+          <div class="meta-box"><strong>Offline Fallback</strong>Disabled offline (shows offline notice).</div>
+        </div>
+      </div>
+
+      <div class="uc-card">
+        <div class="uc-header">
+          <div><span class="uc-num">4</span><strong>Verdict Read-Aloud (Accessibility Voice Mode)</strong></div>
+          <div><span class="badge badge-us">ElevenLabs · eleven_flash_v2_5</span> <span class="badge badge-local">Web Speech Fallback</span></div>
+        </div>
+        <p class="muted">Triggered by explicit tap on <em>Read aloud</em> in <code>ResultCard.tsx:212-224</code> (requires <code>voiceMode</code> ON in <code>ConfigMenu.tsx</code>, defaults ON) → <code>ScanView.tsx:521-543</code> → <code>speakWithCloud()</code> → <code>vigie-voice</code>.</p>
+        <div class="uc-meta">
+          <div class="meta-box"><strong>Payload Spoken</strong>Risk tier, localized short reasons, and key fields (for QR-bills: <code>creditorName</code>, <code>amount</code>, <code>currency</code>, <code>iban</code>; for URLs: <code>rootDomain</code>).</div>
+          <div class="meta-box"><strong>Cloud vs. Local Routing</strong>Calls ElevenLabs when online and not Schwizerdütsch; otherwise plays local <code>window.speechSynthesis</code>.</div>
+          <div class="meta-box"><strong>Controls</strong>Does not autoplay; user can tap Stop anytime (<code>stopSpeech()</code>).</div>
+        </div>
+      </div>
+
+      <div class="uc-card">
+        <div class="uc-header">
+          <div><span class="uc-num">5</span><strong>Admin Multilingual Scam-Campaign Summary Drafting</strong></div>
+          <div><span class="badge badge-ch">Infomaniak · EXPLAIN_CHAIN (Human-in-the-Loop)</span></div>
+        </div>
+        <p class="muted">Triggered in <code>AdminView.tsx:287-356</code> (<code>draftSummary</code> / <code>draftAllLanguages</code>) → <code>draftCampaignSummary()</code> → <code>vigie-ai</code> → <code>RadarView.tsx:53-62</code>.</p>
+        <div class="uc-meta">
+          <div class="meta-box"><strong>Input Data</strong>Anonymized cluster facts only: report count, domain or artifact kinds, cantons, and channels (never raw user messages).</div>
+          <div class="meta-box"><strong>Governance</strong>Editable in FR/DE/IT/EN; saved to <code>campaign_summaries</code> and surfaced on public Radar only when <code>approved = true</code>.</div>
+          <div class="meta-box"><strong>Offline / Error Fallback</strong>Deterministic localized template via <code>buildFallbackSummary()</code> in <code>AdminView.tsx:269-285</code>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PRIVACY & CODE AUDIT -->
+    <section id="tab-audit" class="panel">
+      <div class="card">
+        <h2>Privacy, FADP &amp; Code Audit Findings</h2>
+        <p class="muted">Concrete discrepancies and architectural nuances observed when comparing <code>src/</code> and <code>supabase/functions/</code> against <code>docs/dataflow/tcs-vigie-dataflow.json</code>.</p>
+      </div>
+
+      <article class="audit-card audit-high">
+        <div class="uc-header">
+          <h3>1. ElevenLabs Cross-Border Payload vs. <code>"no PII"</code> Label</h3>
+          <span class="badge badge-high">Privacy / Dataflow Gap</span>
+        </div>
+        <p><code>ScanView.tsx:526-539</code> constructs <code>summaryText</code> with QR-bill <code>creditorName</code>, <code>amount</code>, <code>currency</code>, and full <code>iban</code> (or URL <code>rootDomain</code>) and sends it unredacted to <code>vigie-voice</code> → ElevenLabs (US). Notably, <code>summaryText</code> omits <code>ai.explanation</code>.</p>
+        <p class="muted"><strong>Dataflow comparison:</strong> <code>docs/dataflow/tcs-vigie-dataflow.json</code> notes the IBAN on edge <code>f_dev_voice</code> and in the <em>Cross-border &amp; access</em> card, yet node <code>eleven</code> and edge <code>f_voice_el</code> still display tag/classification <code>"no PII"</code>, and <code>creditorName</code> (which can be a private individual's name) is not flagged.</p>
+      </article>
+
+      <article class="audit-card audit-med">
+        <div class="uc-header">
+          <h3>2. Double <code>explainText</code> LLM Call &amp; Unredacted Image on Vision OCR</h3>
+          <span class="badge badge-med">Efficiency &amp; Minimization</span>
+        </div>
+        <p>In <code>supabase/functions/vigie-ai/index.ts:192-193</code>, the vision path already calls <code>explainText(extracted, lang)</code> after <code>extractImageText()</code>. However, <code>ScanView.tsx:715-733</code> (and <code>761-774</code>) discards <code>flags</code> and <code>explanation</code> from <code>analyzeImage()</code> and passes <code>text</code> into <code>runAnalysis()</code>, which invokes <code>runAiAnalysis()</code> a <strong>second time</strong>.</p>
+        <p class="muted">Additionally, raw screenshots/photos and page-1 PDF JPEGs reach Infomaniak Vision before on-device <code>stripPii()</code> can redact debtor names or IBANs.</p>
+      </article>
+
+      <article class="audit-card audit-med">
+        <div class="uc-header">
+          <h3>3. Opt-In Consent Scope Boundary</h3>
+          <span class="badge badge-med">FADP Governance</span>
+        </div>
+        <p><code>getConsent() === true</code> (<code>src/lib/consent.ts</code>) gates Radar lookups, community scam reporting, and <code>recordScanEvent</code> telemetry. Online AI endpoints (<code>vigie-ai</code>, <code>vigie-transcribe</code>, <code>vigie-voice</code>) are gated by connectivity, payload kind, and explicit user actions rather than the sharing-consent toggle.</p>
+      </article>
+
+      <article class="audit-card audit-med">
+        <div class="uc-header">
+          <h3>4. Admin Campaign Drafting Reuses Citizen Scam-Analysis System Prompt</h3>
+          <span class="badge badge-med">Prompt Architecture</span>
+        </div>
+        <p><code>draftCampaignSummary()</code> (<code>src/lib/ai.ts:133-151</code>) calls the same <code>vigie-ai</code> text endpoint whose system prompt instructs the model to analyze a citizen's suspicious message and emit <code>{"flags", "explanation"}</code>, relying on the user prompt in <code>AdminView.tsx:287-296</code> to place the public campaign warning inside <code>explanation</code>.</p>
+      </article>
+    </section>
+
+    <!-- TAB 5: NON-AI BOUNDARIES -->
+    <section id="tab-nonai" class="panel">
+      <div class="card">
+        <h2>Deterministic &amp; Non-AI Components (Line 1 &amp; Supporting Services)</h2>
+        <p class="muted">Explicitly separated from AI pipelines so airplane-mode guarantees and deterministic verdicts remain clear.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Component / File</th>
+                <th>Technology Used</th>
+                <th>Role in TCS Vigie</th>
+                <th>Works Offline?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>src/engine/forensicAnalyzer.ts</code></td>
+                <td>Deterministic rules, Levenshtein, Shannon entropy, homoglyph folding, SIX IID lookup</td>
+                <td>Line 1 forensic flags for Swiss QR-bills, URLs, parking zones, urgency/payment heuristics</td>
+                <td>Yes (100%)</td>
+              </tr>
+              <tr>
+                <td><code>src/lib/qrBill.ts</code>, <code>qrScan.ts</code>, <code>urlCheck.ts</code></td>
+                <td><code>jsqr</code>, SIX IG v2.4 parser, IBAN mod-97, allowlist</td>
+                <td>Camera &amp; image QR decoding, QR-bill structure &amp; URL validation</td>
+                <td>Yes (100%)</td>
+              </tr>
+              <tr>
+                <td><code>src/lib/pdfExtract.ts</code>, <code>pdfSignals.ts</code></td>
+                <td><code>pdfjs-dist</code> + <code>@firecrawl/anydoc-wasm</code></td>
+                <td>Client-side PDF QR extraction, EOF revision &amp; producer tamper detection</td>
+                <td>Yes (warmed SW assets)</td>
+              </tr>
+              <tr>
+                <td><code>src/lib/audioFeedback.ts</code></td>
+                <td>Web Audio API oscillators + <code>navigator.vibrate</code></td>
+                <td>Verdict audio tones (<code>high</code>, <code>uncertain</code>, neutral) and Scam Gym chimes</td>
+                <td>Yes (100%)</td>
+              </tr>
+              <tr>
+                <td><code>src/components/ScamGym.tsx</code></td>
+                <td><code>speakFallback()</code> (<code>window.speechSynthesis</code>)</td>
+                <td>Interactive fraud-training quiz voice readout (never calls ElevenLabs)</td>
+                <td>Yes (100%)</td>
+              </tr>
+              <tr>
+                <td><code>supabase/functions/vigie-resolve</code></td>
+                <td>Server-side HTTP <code>fetch</code> (15 known shortener hosts)</td>
+                <td>Resolves short-link redirects so the user's phone never visits suspect URLs</td>
+                <td>No (online only)</td>
+              </tr>
+              <tr>
+                <td><code>supabase/functions/vigie-feed</code></td>
+                <td>Web Crypto ECDSA P-256 / SHA-256 signing</td>
+                <td>Serves signed offline snapshot of provider alerts &amp; <code>k &gt;= 3</code> Radar clusters</td>
+                <td>Cached in <code>localStorage</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <strong>Advisory-Only Guarantee (FADP Art. 21):</strong> Neither deterministic Line 1 signals nor Infomaniak AI verdicts automatically block payments or execute autonomous actions. Users retain full decision authority and can manually export evidence to TCS Assista.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const toggleBtn = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+      const themeText = document.getElementById('themeText');
+
+      toggleBtn.addEventListener('click', function () {
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        themeIcon.textContent = next === 'dark' ? '☀️' : '🌙';
+        themeText.textContent = next === 'dark' ? 'Light mode' : 'Dark mode';
+      });
+
+      const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+      const panels = Array.from(document.querySelectorAll('.panel'));
+      tabBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const target = btn.getAttribute('data-tab');
+          tabBtns.forEach(function (b) { b.setAttribute('aria-selected', b === btn ? 'true' : 'false'); });
+          panels.forEach(function (p) { p.classList.toggle('active', p.id === 'tab-' + target); });
+        });
+      });
+
+      // Architecture provider highlighter
+      const archPills = Array.from(document.querySelectorAll('#archFilters .pill'));
+      const svgNodes = Array.from(document.querySelectorAll('.svg-node'));
+      const svgEdges = Array.from(document.querySelectorAll('.svg-edge'));
+      archPills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          const prov = pill.getAttribute('data-provider');
+          archPills.forEach(function (p) { p.classList.toggle('active', p === pill); });
+          svgNodes.forEach(function (n) {
+            const list = (n.getAttribute('data-prov') || '').split(/\s+/);
+            n.classList.toggle('dimmed', prov !== 'all' && !list.includes(prov));
+          });
+          svgEdges.forEach(function (e) {
+            const list = (e.getAttribute('data-prov') || '').split(/\s+/);
+            e.classList.toggle('dimmed', prov !== 'all' && !list.includes(prov));
+          });
+        });
+      });
+
+      // Model type filter
+      const modelPills = Array.from(document.querySelectorAll('#modelFilters .pill'));
+      const modelCards = Array.from(document.querySelectorAll('#modelCards .model-card'));
+      modelPills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          const type = pill.getAttribute('data-type');
+          modelPills.forEach(function (p) { p.classList.toggle('active', p === pill); });
+          modelCards.forEach(function (c) {
+            c.style.display = (type === 'all' || c.getAttribute('data-type') === type) ? 'flex' : 'none';
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -20,10 +20,10 @@ export function securityHeaders(env = process.env) {
 }
 
 /**
- * Headers for /dataflow.html — a self-contained generated diagram viewer
- * with inline <script>/<style> that App.tsx embeds same-origin via
- * <iframe>. It keeps every app header except CSP (relaxed for its inline
- * code) and framing (must stay embeddable by this origin).
+ * Headers for /dataflow.html and /ai-report.html — self-contained generated
+ * report/diagram viewers with inline <script>/<style> that App.tsx embeds
+ * same-origin via <iframe>. They keep every app header except CSP (relaxed
+ * for inline code) and framing (must stay embeddable by this origin).
  */
 export function dataflowCspHeader(env = process.env) {
   return `${buildCsp(env, { dataflow: true })}; frame-ancestors 'self'`;
@@ -33,10 +33,10 @@ export function dataflowCspHeader(env = process.env) {
  * Cloudflare Pages `_headers` file contents.
  *
  * Pages merges every matching rule and joins duplicate header values with
- * commas, so the strict /* policy would also hit /dataflow.html. The
- * narrower rule below therefore detaches (`!`) the two conflicting
- * headers before setting the relaxed ones — detach only removes values
- * added by earlier rules, so file order matters.
+ * commas, so the strict /* policy would also hit /dataflow.html and
+ * /ai-report.html. The narrower rules below therefore detach (`!`) the two
+ * conflicting headers before setting the relaxed ones — detach only removes
+ * values added by earlier rules, so file order matters.
  */
 export function pagesHeaders(env = process.env) {
   const lines = ["/*"];
@@ -45,9 +45,15 @@ export function pagesHeaders(env = process.env) {
   }
   lines.push(
     "",
-    "# /dataflow.html is framed same-origin by the app and ships inline",
-    "# <script>/<style>; detach the strict /* values, then set relaxed ones.",
+    "# /dataflow.html and /ai-report.html are framed same-origin by the app and",
+    "# ship inline <script>/<style>; detach the strict /* values, then set relaxed ones.",
     "/dataflow.html",
+    "  ! Content-Security-Policy",
+    "  ! X-Frame-Options",
+    `  Content-Security-Policy: ${dataflowCspHeader(env)}`,
+    "  X-Frame-Options: SAMEORIGIN",
+    "",
+    "/ai-report.html",
     "  ! Content-Security-Policy",
     "  ! X-Frame-Options",
     `  Content-Security-Policy: ${dataflowCspHeader(env)}`,

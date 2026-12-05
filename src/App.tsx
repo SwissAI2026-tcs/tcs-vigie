@@ -51,6 +51,18 @@ function DataflowView() {
   );
 }
 
+function AiReportView() {
+  return (
+    <div className="min-h-screen bg-white">
+      <iframe
+        src="/ai-report.html"
+        title="AI report"
+        className="w-full h-[100dvh] border-0"
+      />
+    </div>
+  );
+}
+
 function EscalatePage() {
   const location = useLocation();
   // Refresh/back loses location.state — fall back to the sessionStorage copy
@@ -126,6 +138,7 @@ function Shell() {
   }, []);
 
   if (location.pathname.endsWith('/dataflow')) return <DataflowView />;
+  if (location.pathname.endsWith('/ai-report')) return <AiReportView />;
   if (location.pathname.endsWith('/escalate')) return <EscalatePage />;
   if (location.pathname.endsWith('/admin')) return <AdminView />;
 

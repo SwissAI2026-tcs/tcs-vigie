@@ -15,14 +15,14 @@ const BUILD_ID = Date.now().toString(36);
 
 type Env = Record<string, string | undefined>;
 
-function isDataflowRequest(url: string | undefined): boolean {
+function isEmbeddedReportRequest(url: string | undefined): boolean {
   const path = (url ?? '').split('?')[0].split('#')[0];
-  return path === '/dataflow.html';
+  return path === '/dataflow.html' || path === '/ai-report.html';
 }
 
 // Emits dist/_headers during build (Cloudflare Pages / Netlify-style
 // static hosts) and mirrors the identical headers on `vite preview`
-// responses, with the relaxed variant for the embeddable dataflow page.
+// responses, with the relaxed variant for the embeddable report pages.
 function securityHeadersPlugin(env: Env): Plugin {
   return {
     name: 'tcs-vigie-security-headers',
@@ -35,7 +35,7 @@ function securityHeadersPlugin(env: Env): Plugin {
     },
     configurePreviewServer(server) {
       server.middlewares.use((req, res, next) => {
-        const headers = isDataflowRequest(req.url)
+        const headers = isEmbeddedReportRequest(req.url)
           ? { ...securityHeaders(env), 'Content-Security-Policy': dataflowCspHeader(env), 'X-Frame-Options': 'SAMEORIGIN' }
           : securityHeaders(env);
         for (const [name, value] of Object.entries(headers)) {

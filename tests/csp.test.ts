@@ -70,14 +70,16 @@ describe('securityHeaders', () => {
 });
 
 describe('pagesHeaders', () => {
-  it('emits a /* block plus a detached relaxed /dataflow.html block', () => {
+  it('emits a /* block plus detached relaxed /dataflow.html and /ai-report.html blocks', () => {
     const file = pagesHeaders(ENV);
     expect(file).toContain('/*');
     expect(file).toContain('/dataflow.html');
+    expect(file).toContain('/ai-report.html');
     expect(file).toContain('! Content-Security-Policy');
     expect(file).toContain('! X-Frame-Options');
     expect(file).toContain("X-Frame-Options: SAMEORIGIN");
     expect(file).toContain("frame-ancestors 'self'");
     expect(file.indexOf('/*')).toBeLessThan(file.indexOf('/dataflow.html'));
+    expect(file.indexOf('/*')).toBeLessThan(file.indexOf('/ai-report.html'));
   });
 });

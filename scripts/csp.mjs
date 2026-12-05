@@ -30,8 +30,8 @@ function directives(env, { dataflow = false } = {}) {
     "default-src 'self'",
     // 'wasm-unsafe-eval' is required by @firecrawl/anydoc-wasm
     // (WebAssembly.instantiate). It does NOT permit eval()/new Function.
-    // public/dataflow.html is a self-contained generated diagram viewer
-    // with inline <script> blocks, so it gets its own relaxed policy.
+    // public/dataflow.html and public/ai-report.html are self-contained
+    // viewers with inline <script> blocks, so they get their own relaxed policy.
     dataflow
       ? "script-src 'self' 'unsafe-inline'"
       : "script-src 'self' 'wasm-unsafe-eval'",
@@ -50,7 +50,7 @@ function directives(env, { dataflow = false } = {}) {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
-    // /dataflow.html is embedded same-origin via <iframe> in App.tsx.
+    // /dataflow.html and /ai-report.html are embedded same-origin via <iframe> in App.tsx.
     "frame-src 'self'",
   ];
 }

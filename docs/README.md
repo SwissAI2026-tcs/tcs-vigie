@@ -25,6 +25,18 @@ The same self-contained diagram is also served inside the app at `/dataflow` and
 
 ---
 
+## Interactive AI Usage, Models & Providers Report
+
+View the live interactive report online:
+**<https://tcs-vigie-anti-scam-78wd.bolt.host/ai-report>**
+
+The same self-contained report is also served inside the app at `/ai-report` (via `public/ai-report.html`) and stored in `docs/ai-report/`:
+
+- [`ai-report/tcs-vigie-ai-report.html`](ai-report/tcs-vigie-ai-report.html) — Standalone interactive HTML report (Overview & Routing, AI Models & Providers, 5 Use Cases, Privacy & Code Audit, Non-AI Boundaries)
+- [`ai-report/README.md`](ai-report/README.md) — Markdown companion inventorying Infomaniak (CH: `Apertus-v1.5-70B`, `Qwen3.5-122B-A10B-FP8`, `Ministral-3-14B-Instruct-2512`, `whisper`) and ElevenLabs (US: `eleven_flash_v2_5`) integrations plus FADP audit findings
+
+---
+
 ## Documents in `docs/`
 
 | Document | Description |
