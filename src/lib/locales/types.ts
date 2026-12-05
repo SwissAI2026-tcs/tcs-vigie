@@ -184,6 +184,7 @@ export interface Dict {
   radarTrendUp: string;
   radarTrendDown: string;
   radarOfflineStale: string;
+  threatListsUpdated: string;
   radarCountLegend: string;
   radarMapLabel: string;
   radarVerifyHint: string;

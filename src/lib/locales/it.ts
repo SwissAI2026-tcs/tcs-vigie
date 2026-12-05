@@ -228,6 +228,7 @@ export const it: Dict = {
   radarTrendUp: 'in aumento',
   radarTrendDown: 'in calo',
   radarOfflineStale: 'Offline \u2014 dati dell\u2019ultimo caricamento.',
+  threatListsUpdated: 'Elenchi di minacce aggiornati {when}',
   radarCountLegend: 'I numeri indicano persone.',
   radarMapLabel: 'Mappa della Svizzera con zone di allerta',
   radarVerifyHint: 'Arrivi dal Radar — scansiona l\u2019elemento segnalato per verificare che sia lo stesso.',

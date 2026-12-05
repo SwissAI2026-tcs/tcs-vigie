@@ -227,6 +227,7 @@ export const en: Dict = {
   radarTrendUp: 'up',
   radarTrendDown: 'down',
   radarOfflineStale: 'Offline \u2014 showing last loaded data.',
+  threatListsUpdated: 'Threat lists updated {when}',
   radarCountLegend: 'Numbers show people.',
   radarMapLabel: 'Map of Switzerland with alert areas',
   radarVerifyHint: 'You came from the Radar — scan the flagged item to check whether it is the same one.',

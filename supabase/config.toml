@@ -15,3 +15,9 @@ entrypoint = "./functions/vigie-transcribe/index.ts"
 [functions.vigie-resolve]
 verify_jwt = false
 entrypoint = "./functions/vigie-resolve/index.ts"
+
+# Public signed threat feed (issue #7) — serves only anonymous aggregated
+# provider alerts / radar summaries; deployment + secrets are manual steps.
+[functions.vigie-feed]
+verify_jwt = false
+entrypoint = "./functions/vigie-feed/index.ts"
