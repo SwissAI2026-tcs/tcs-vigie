@@ -26,6 +26,7 @@ import { findAppHandoffProvider } from '../lib/appHandoff';
 import CameraScanner from '../components/CameraScanner';
 import ResultCard from '../components/ResultCard';
 import { extractPdf, warmPdfAssets } from '../lib/pdfExtract';
+import { recordScan } from '../lib/progress';
 
 type Stage = 'input' | 'context' | 'result';
 type BusyKind = 'local' | 'cloud' | 'image' | 'audio' | 'pdf' | null;
@@ -288,7 +289,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
     };
   }, []);
 
-  const runAnalysis = useCallback(async (payload: DecodedPayload, extractedText: string | null = null, pdfTamper: Analysis['pdfTamper'] = null) => {
+  const runAnalysis = useCallback(async (payload: DecodedPayload, extractedText: string | null = null, pdfTamper: Analysis['pdfTamper'] = null, source: 'pdf' | 'demo' | null = null) => {
     try {
       sessionStorage.removeItem(EVIDENCE_KEY);
     } catch {
@@ -409,6 +410,18 @@ export default function ScanView({ lang }: { lang: Lang }) {
     setStage('context');
     setReportState('idle');
     if (!offlineRef.current && share) void recordScanEvent(payload.kind, assessRisk(riskInput).tier);
+    // Local, privacy-safe progression: silent +10 for a unique artifact
+    // (one-way fingerprint of kind + IBAN / domain — never bill content).
+    // Reporting, consent changes and demo scans never award points.
+    if (source !== 'demo') {
+      recordScan(
+        [
+          source === 'pdf' ? 'pdf' : payload.kind,
+          payload.qrBill?.fields.iban ?? payload.url?.rootDomain ?? payload.raw.slice(0, 160),
+        ],
+        source === 'pdf' ? 'pdf' : payload.kind,
+      );
+    }
   }, [lang, expectedRadarHash]);
 
   const handleContext = async (answer: boolean | null, gpsConsent?: boolean) => {
@@ -697,7 +710,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
       return;
     }
     if (outcome.payload) {
-      void runAnalysis(outcome.payload, outcome.text, outcome.tamper);
+      void runAnalysis(outcome.payload, outcome.text, outcome.tamper, 'pdf');
       return;
     }
     // Image-only (scanned) PDF: read page 1 with the vision model when online,
@@ -720,7 +733,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
         return;
       }
       const text = vision.analysis.text.trim();
-      await runAnalysis({ raw: text, qrBill: null, url: null, kind: 'sms' as const }, text);
+      await runAnalysis({ raw: text, qrBill: null, url: null, kind: 'sms' as const }, text, null, 'pdf');
       return;
     }
     const text = (outcome.text || '').trim();
@@ -729,7 +742,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
       return;
     }
     // Text extracted but no QR payload: treat the notice text as an SMS.
-    await runAnalysis({ raw: text, qrBill: null, url: null, kind: 'sms' as const }, text);
+    await runAnalysis({ raw: text, qrBill: null, url: null, kind: 'sms' as const }, text, null, 'pdf');
   };
 
   const onAudio = async (file: File) => {
@@ -1047,13 +1060,13 @@ export default function ScanView({ lang }: { lang: Lang }) {
               </summary>
               <div className="mt-3 flex flex-wrap gap-3">
                 <button
-                  onClick={() => void runAnalysis(demoPayload('bill'))}
+                  onClick={() => void runAnalysis(demoPayload('bill'), null, null, 'demo')}
                   className="flex-1 min-w-[140px] rounded-[14px] bg-surface border-2 border-dashed border-slate-300 px-4 py-3 text-sm font-bold text-ink hover:border-tcs-blue hover:text-tcs-blue transition"
                 >
                   <Sparkles size={16} className="inline mr-1.5 -mt-0.5 text-tcs-blue" /> {t.demoBill}
                 </button>
                 <button
-                  onClick={() => void runAnalysis(demoPayload('parking'))}
+                  onClick={() => void runAnalysis(demoPayload('parking'), null, null, 'demo')}
                   className="flex-1 min-w-[140px] rounded-[14px] bg-surface border-2 border-dashed border-slate-300 px-4 py-3 text-sm font-bold text-ink hover:border-tcs-blue hover:text-tcs-blue transition"
                 >
                   <Sparkles size={16} className="inline mr-1.5 -mt-0.5 text-tcs-blue" /> {t.demoParking}
