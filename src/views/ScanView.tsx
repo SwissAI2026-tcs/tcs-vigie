@@ -6,9 +6,9 @@ import {
 import { LANGS, dict, type Lang } from '../lib/i18n';
 import { decodePayload, decodeImageFile } from '../lib/decode';
 import type { DecodedPayload } from '../lib/decode';
-import { assessRisk } from '../lib/risk';
+import { assessRisk, hasBrokenQrBillFlag } from '../lib/risk';
 import type { RiskResult, RiskTier } from '../lib/risk';
-import { playVerdictCue } from '../lib/audioFeedback';
+import { playNeutralCue, playVerdictCue, unlockAudio } from '../lib/audioFeedback';
 import { buildRadarArtifact, REGIONS } from '../lib/privacy';
 import { lookupRadarHit, submitReport, matchProviderAlerts, recordScanEvent } from '../lib/radar';
 import type { ProviderAlert } from '../lib/radar';
@@ -404,9 +404,10 @@ export default function ScanView({ lang }: { lang: Lang }) {
     };
 
     setBusy(null);
+    const risk = assessRisk(riskInput);
     const next: Analysis = {
       payload,
-      risk: assessRisk(riskInput),
+      risk,
       ai,
       extractedText,
       radarHits: radarCount,
@@ -419,11 +420,24 @@ export default function ScanView({ lang }: { lang: Lang }) {
       pdfSpecimen: !!pdf?.specimen,
       gps: null,
     };
+    const isBrokenQrBill = payload.kind === 'qr_bill' && hasBrokenQrBillFlag(payload.qrBill);
+    const isUnparseableQrBill =
+      payload.kind === 'qr_bill' &&
+      !isBrokenQrBill &&
+      !!payload.qrBill?.flags.some((f) => f.id === 'qr_invalid');
+    const nextStage: Stage = isBrokenQrBill || isUnparseableQrBill ? 'result' : 'context';
+
     setAnalysis(next);
-    persistScanState('context', next, 'idle');
-    setStage('context');
+    persistScanState(nextStage, next, 'idle');
+    setStage(nextStage);
     setReportState('idle');
-    if (!offlineRef.current && share) void recordScanEvent(payload.kind, assessRisk(riskInput).tier);
+    if (isBrokenQrBill) {
+      cueVerdict(next);
+    } else if (isUnparseableQrBill) {
+      verdictCueRef.current = { analysis: next, tier: next.risk.tier };
+      playNeutralCue();
+    }
+    if (!offlineRef.current && share) void recordScanEvent(payload.kind, risk.tier);
     // Local, privacy-safe progression: silent +10 for a unique artifact
     // (one-way fingerprint of kind + IBAN / domain — never bill content).
     // Reporting, consent changes and demo scans never award points.
@@ -440,6 +454,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
 
   const handleContext = async (answer: boolean | null, gpsConsent?: boolean) => {
     if (!analysis || contextBusy) return;
+    unlockAudio();
 
     // FR-1.4: coarse GPS feeds only the parking/url zone check. The browser
     // permission dialog is raised only after an explicit in-UI consent on the
@@ -576,6 +591,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
 
   const detectParkingGps = async () => {
     if (!analysis || gpsReportBusy) return;
+    unlockAudio();
     if (!('geolocation' in navigator) || !navigator.geolocation) {
       setGpsReportError(true);
       return;
@@ -662,6 +678,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
     const payload = decodePayload(raw);
     if (!payload) {
       setError(t.nothingFound);
+      playNeutralCue();
       return;
     }
     void runAnalysis(payload);
@@ -690,6 +707,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
     if (offlineRef.current) {
       setBusy(null);
       setError(err === 'no_qr' ? t.decodeError : t.cameraError);
+      playNeutralCue();
       return;
     }
     setBusy('image');
@@ -698,11 +716,13 @@ export default function ScanView({ lang }: { lang: Lang }) {
     setBusy(null);
     if (!outcome.analysis) {
       setError(outcome.error === 'offline' ? t.aiOfflineNote : t.aiUnavailable);
+      playNeutralCue();
       return;
     }
     const text = outcome.analysis.text.trim();
     if (!text) {
       setError(t.decodeError);
+      playNeutralCue();
       return;
     }
     const inner = decodePayload(text);
@@ -721,6 +741,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
     setBusy(null);
     if (outcome.error) {
       setError(t.pdfError);
+      playNeutralCue();
       return;
     }
     if (outcome.payload) {
@@ -732,6 +753,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
     if (outcome.pageImageBase64) {
       if (!navigator.onLine) {
         setError(t.pdfScanned);
+        playNeutralCue();
         return;
       }
       setBusy('image');
@@ -744,6 +766,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
       setBusy(null);
       if (!vision.analysis || !vision.analysis.text.trim()) {
         setError(t.pdfScanned);
+        playNeutralCue();
         return;
       }
       const text = vision.analysis.text.trim();
@@ -753,6 +776,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
     const text = (outcome.text || '').trim();
     if (!text) {
       setError(t.pdfError);
+      playNeutralCue();
       return;
     }
     // Text extracted but no QR payload: treat the notice text as an SMS.
@@ -828,9 +852,11 @@ export default function ScanView({ lang }: { lang: Lang }) {
   };
 
   const onPaste = () => {
+    unlockAudio();
     const payload = decodePayload(pasteText);
     if (!payload) {
       setError(pasteText.trim() ? t.nothingFound : t.pasteError);
+      if (pasteText.trim()) playNeutralCue();
       return;
     }
     setError(null);
@@ -838,6 +864,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
   };
 
   const reset = () => {
+    verdictCueRef.current = { analysis: null, tier: null };
     stopSpeech();
     setSpeaking(false);
     stopRecording();
@@ -900,7 +927,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
 
             <div className="grid gap-3">
               <button
-                onClick={() => { setPasteMode(false); setCameraOn((v) => !v); }}
+                onClick={() => { setPasteMode(false); setCameraOn((v) => { if (!v) unlockAudio(); return !v; }); }}
                 className="flex items-center gap-4 rounded-[20px] border-2 border-tcs-blue bg-tcs-yellow text-ink p-5 text-left font-bold text-lg hover:bg-tcs-yellow-hover active:translate-y-px transition"
               >
                 <Camera size={28} className="text-tcs-blue flex-shrink-0" /> {cameraOn ? t.stopCamera : t.startCamera}
@@ -919,7 +946,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
               />
               <button
                 type="button"
-                onClick={() => imgRef.current?.click()}
+                onClick={() => { unlockAudio(); imgRef.current?.click(); }}
                 className="flex w-full items-center gap-4 rounded-[20px] bg-surface border-2 border-border p-5 text-left font-bold text-lg text-ink hover:border-tcs-blue active:scale-[0.99] transition"
               >
                 <ImagePlus size={28} className="text-tcs-blue flex-shrink-0" />
@@ -953,7 +980,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
                 />
                 <button
                   type="button"
-                  onClick={() => pdfRef.current?.click()}
+                  onClick={() => { unlockAudio(); pdfRef.current?.click(); }}
                   className="w-full flex items-center gap-3 rounded-[16px] bg-surface border-2 border-border p-4 text-left font-bold text-base text-ink hover:border-tcs-blue active:scale-[0.99] transition"
                 >
                   <FileText size={24} className="text-tcs-blue flex-shrink-0" />
@@ -1074,13 +1101,13 @@ export default function ScanView({ lang }: { lang: Lang }) {
               </summary>
               <div className="mt-3 flex flex-wrap gap-3">
                 <button
-                  onClick={() => void runAnalysis(demoPayload('bill'), null, null, 'demo')}
+                  onClick={() => { unlockAudio(); void runAnalysis(demoPayload('bill'), null, null, 'demo'); }}
                   className="flex-1 min-w-[140px] rounded-[14px] bg-surface border-2 border-dashed border-slate-300 px-4 py-3 text-sm font-bold text-ink hover:border-tcs-blue hover:text-tcs-blue transition"
                 >
                   <Sparkles size={16} className="inline mr-1.5 -mt-0.5 text-tcs-blue" /> {t.demoBill}
                 </button>
                 <button
-                  onClick={() => void runAnalysis(demoPayload('parking'), null, null, 'demo')}
+                  onClick={() => { unlockAudio(); void runAnalysis(demoPayload('parking'), null, null, 'demo'); }}
                   className="flex-1 min-w-[140px] rounded-[14px] bg-surface border-2 border-dashed border-slate-300 px-4 py-3 text-sm font-bold text-ink hover:border-tcs-blue hover:text-tcs-blue transition"
                 >
                   <Sparkles size={16} className="inline mr-1.5 -mt-0.5 text-tcs-blue" /> {t.demoParking}

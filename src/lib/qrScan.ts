@@ -88,33 +88,4 @@ export const scanCanvasSource: ScanSource = async (source, width, height) => {
   return null;
 };
 
-const SOUND_KEY = 'vigie:soundfx';
-
-export function soundFxEnabled(): boolean {
-  try {
-    return localStorage.getItem(SOUND_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-let audioCtx: AudioContext | null = null;
-
-export function playScanBeep(): boolean {
-  if (!soundFxEnabled()) return false;
-  try {
-    audioCtx ??= new AudioContext();
-    if (audioCtx.state === 'suspended') void audioCtx.resume();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.frequency.value = 880;
-    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
-    osc.connect(gain).connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + 0.12);
-    return true;
-  } catch {
-    return false;
-  }
-}
+export { isSoundFxEnabled as soundFxEnabled, playScannerBeep as playScanBeep } from './audioFeedback';

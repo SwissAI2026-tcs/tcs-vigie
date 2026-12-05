@@ -30,6 +30,22 @@ const STRONG_FLAGS = new Set(['iban_bad', 'qrr_bad', 'qrr_missing', 'iban_foreig
 const MEDIUM_FLAGS = new Set(['qr_invalid', 'modified_after_creation', 'suspicious_producer', 'pdf_eof_revisions', 'pdf_producer_mismatch', 'contact_domain_lookalike', 'amount_high', 'currency_bad', 'qrr_format', 'no_https', 'shortener', 'odd_port', 'payee_missing', 'creditor_foreign', 'iban_format', 'ai_urgency', 'ai_payment_request', 'ai_generic', 'radar_k3', 'iid_unknown', 'amount_outlier', 'qrr_country_mismatch', 'entropy_high', 'zone_mismatch', 'provider_alert', 'hidden_chars', 'sender_domain_mismatch']);
 const GOOD_FLAGS = new Set(['bank_registered']);
 
+export const BROKEN_QR_BILL_FLAGS = new Set([
+  'iban_bad',
+  'iban_foreign',
+  'qr_ref_on_normal_iban',
+  'qrr_bad',
+  'qrr_missing',
+  'qr_iban_currency',
+  'qr_ref_missing',
+  'scor_invalid',
+  'non_reference',
+]);
+
+export function hasBrokenQrBillFlag(qrBill?: QrBillResult | null): boolean {
+  return !!qrBill?.flags.some((f) => BROKEN_QR_BILL_FLAGS.has(f.id));
+}
+
 export function assessRisk(input: AnalyzeInput): RiskResult {
   const reasons: RiskReason[] = [];
 
@@ -60,9 +76,11 @@ export function assessRisk(input: AnalyzeInput): RiskResult {
     else reasons.push({ id, severity: 'low' });
   }
 
+  const brokenQrBill = input.kind === 'qr_bill' && hasBrokenQrBillFlag(input.qrBill);
+
   if (input.expectingPayment === false) {
     reasons.push({ id: 'mismatch_context_no', severity: 'high' });
-  } else if (input.expectingPayment === null) {
+  } else if (input.expectingPayment === null && !brokenQrBill) {
     reasons.push({ id: 'missing_context', severity: 'medium' });
   } else if (input.expectingPayment === true && reasons.length === 0) {
     reasons.push({ id: 'context_ok', severity: 'good' });
@@ -79,7 +97,7 @@ export function assessRisk(input: AnalyzeInput): RiskResult {
   const medium = reasons.filter((r) => r.severity === 'medium').length;
 
   let tier: RiskTier;
-  if (providerAlertHigh || high >= 2 || (high >= 1 && medium >= 1)) tier = 'high';
+  if (providerAlertHigh || brokenQrBill || high >= 2 || (high >= 1 && medium >= 1)) tier = 'high';
   else if (high === 1 || medium >= 1) tier = 'uncertain';
   else tier = 'low';
 

@@ -5,22 +5,26 @@ import type { RiskTier } from './risk';
 // camera scanner beep via the same localStorage key.
 export const SOUNDFX_KEY = 'vigie:soundfx';
 
-let soundFx: boolean = (() => {
+let soundFx = true;
+
+function readStoredSoundFx(): boolean {
   try {
     return localStorage.getItem(SOUNDFX_KEY) !== '0';
   } catch {
-    return true;
+    return soundFx;
   }
-})();
+}
+
+soundFx = readStoredSoundFx();
 
 const listeners = new Set<() => void>();
 
 export function getSoundFx(): boolean {
-  return soundFx;
+  return readStoredSoundFx();
 }
 
 export function isSoundFxEnabled(): boolean {
-  return soundFx;
+  return readStoredSoundFx();
 }
 
 export function setSoundFx(enabled: boolean): void {
@@ -39,7 +43,7 @@ function subscribe(cb: () => void): () => void {
 }
 
 export function useSoundFx(): boolean {
-  return useSyncExternalStore(subscribe, () => soundFx);
+  return useSyncExternalStore(subscribe, readStoredSoundFx);
 }
 
 let audioContext: AudioContext | null = null;
@@ -57,6 +61,25 @@ function ensureAudio(): AudioContext | null {
     return audioContext;
   } catch {
     return null;
+  }
+}
+
+/** Resume/create the shared AudioContext synchronously inside a user gesture (iOS Safari). */
+export function unlockAudio(): AudioContext | null {
+  return ensureAudio();
+}
+
+export function closeAudio(): void {
+  if (!audioContext) return;
+  const context = audioContext;
+  audioContext = null;
+  try {
+    const closing = context.close();
+    if (closing && typeof closing.catch === 'function') {
+      closing.catch(() => {});
+    }
+  } catch {
+    // The audio context may already be closed.
   }
 }
 
@@ -91,14 +114,16 @@ function vibrate(pattern: number[]): void {
   }
 }
 
-function playNotes(notes: Tone[]): void {
-  if (!soundFx || !notes.length) return;
+function playNotes(notes: Tone[]): boolean {
+  if (!readStoredSoundFx() || !notes.length) return false;
   const context = ensureAudio();
-  if (!context) return;
+  if (!context) return false;
   try {
     for (const note of notes) playTone(context, note);
+    return true;
   } catch {
     // A blocked audio context must not affect the verdict.
+    return false;
   }
 }
 
@@ -110,14 +135,24 @@ export function playVerdictCue(tier: RiskTier): void {
   if (tier === 'high') {
     vibrate([140]);
     playNotes([
-      { freq: 740, duration: 0.18, volume: 0.22, type: 'square' },
+      { freq: 740, at: 0, duration: 0.18, volume: 0.22, type: 'square' },
       { freq: 466, at: 0.22, duration: 0.28, volume: 0.22, type: 'square' },
     ]);
   } else if (tier === 'uncertain') {
     vibrate([80]);
-    playNotes([{ freq: 622, duration: 0.22, volume: 0.1, type: 'sine' }]);
+    playNotes([{ freq: 622, at: 0, duration: 0.22, volume: 0.1, type: 'sine' }]);
   }
   // 'low' is intentionally silent: calm verdicts get no cue at all.
+}
+
+/** Quiet neutral tone for unreadable / non-QR-bill ("blue") outcomes; no vibration. */
+export function playNeutralCue(): void {
+  playNotes([{ freq: 415, at: 0, duration: 0.18, volume: 0.07, type: 'sine' }]);
+}
+
+/** Short camera QR lock-on beep (880 Hz). */
+export function playScannerBeep(): boolean {
+  return playNotes([{ freq: 880, at: 0, duration: 0.13, volume: 0.2, type: 'sine' }]);
 }
 
 // Scam Gym cues deliberately use disjoint notes from every scan verdict so a
@@ -125,10 +160,10 @@ export function playVerdictCue(tier: RiskTier): void {
 export function playGymCue(kind: 'correct' | 'wrong'): void {
   if (kind === 'correct') {
     playNotes([
-      { freq: 660, duration: 0.12, volume: 0.16, type: 'sine' },
-      { freq: 990, at: 0.12, duration: 0.2, volume: 0.16, type: 'sine' },
+      { freq: 523, at: 0, duration: 0.12, volume: 0.18, type: 'sine' },
+      { freq: 784, at: 0.12, duration: 0.18, volume: 0.18, type: 'sine' },
     ]);
   } else {
-    playNotes([{ freq: 233, duration: 0.3, volume: 0.12, type: 'sine' }]);
+    playNotes([{ freq: 196, at: 0, duration: 0.28, volume: 0.13, type: 'sine' }]);
   }
 }

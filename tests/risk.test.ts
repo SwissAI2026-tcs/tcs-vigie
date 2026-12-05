@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { assessRisk, nextSteps } from '../src/lib/risk';
+import { BROKEN_QR_BILL_FLAGS, assessRisk, hasBrokenQrBillFlag, nextSteps } from '../src/lib/risk';
 import type { AnalyzeInput, RiskResult } from '../src/lib/risk';
+import type { QrBillResult } from '../src/lib/qrBill';
 
 function risk(partial: Partial<AnalyzeInput>): RiskResult {
   return assessRisk({ kind: 'url', expectingPayment: true, ...partial });
@@ -85,6 +86,62 @@ describe('assessRisk — tier thresholds', () => {
     expect(r.tier).toBe('uncertain');
     expect(risk({ radarHits: 3, forensicFlags: ['entropy_high'] }).tier).toBe('high');
     expect(risk({ radarHits: 2 }).tier).toBe('low');
+  });
+
+  it('broken QR-bill rule triggers immediate high risk even with a single flag and no context', () => {
+    const makeBill = (flagId: string): QrBillResult => ({
+      kind: 'qr_bill',
+      fields: {
+        iban: 'CH4431999123000889012',
+        ibanValid: true,
+        isQrIban: true,
+        addressType: 'S',
+        refType: 'NON',
+        qrReferenceValid: false,
+        creditorName: 'Test AG',
+        creditorCountry: 'CH',
+        amount: 100,
+        currency: 'CHF',
+        billInformation: '',
+      },
+      flags: [{ id: flagId, severity: 'high' }],
+      raw: 'SPC',
+    });
+
+    for (const id of BROKEN_QR_BILL_FLAGS) {
+      const bill = makeBill(id);
+      expect(hasBrokenQrBillFlag(bill)).toBe(true);
+
+      const immediate = assessRisk({ kind: 'qr_bill', qrBill: bill, expectingPayment: null });
+      expect(immediate.tier).toBe('high');
+      expect(immediate.reasons.some((r) => r.id === 'missing_context')).toBe(false);
+
+      const expectedYes = assessRisk({ kind: 'qr_bill', qrBill: bill, expectingPayment: true });
+      expect(expectedYes.tier).toBe('high');
+    }
+  });
+
+  it('unparseable qr_invalid-only QR-bill stays uncertain rather than high', () => {
+    const bill: QrBillResult = {
+      kind: 'qr_bill',
+      fields: {
+        iban: '',
+        ibanValid: false,
+        isQrIban: false,
+        addressType: '',
+        refType: '',
+        qrReferenceValid: null,
+        creditorName: '',
+        creditorCountry: '',
+        amount: null,
+        currency: '',
+        billInformation: '',
+      },
+      flags: [{ id: 'qr_invalid', severity: 'medium' }],
+      raw: 'SPC\nbad',
+    };
+    expect(hasBrokenQrBillFlag(bill)).toBe(false);
+    expect(assessRisk({ kind: 'qr_bill', qrBill: bill, expectingPayment: null }).tier).toBe('uncertain');
   });
 
   it('provider alert severities map high/warning/info', () => {

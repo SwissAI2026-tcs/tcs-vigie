@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Flashlight, FlashlightOff, ImagePlus } from 'lucide-react';
 import type { Dict } from '../lib/i18n';
+import { unlockAudio } from '../lib/audioFeedback';
 import { playScanBeep, scanCanvasSource } from '../lib/qrScan';
 import type { ScanResult } from '../lib/qrScan';
 
@@ -172,6 +173,7 @@ export default function CameraScanner({ active, onDecode, onError, onChoosePhoto
 
     (async () => {
       try {
+        unlockAudio();
         const stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: 'environment' },
           audio: false,
