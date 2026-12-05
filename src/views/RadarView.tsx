@@ -328,15 +328,25 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
         </div>
       )}
 
-      {hits !== null && visible.length > 0 && (
-        <SwitzerlandMap
-          lang={lang}
-          mapLabel={t.radarMapLabel}
-          counts={countsByRegion}
-          clusters={clustersByRegion}
-          selected={regionFilter}
-          onSelect={setRegionFilter}
-        />
+      {hits !== null && !showError && (
+        <>
+          <SwitzerlandMap
+            lang={lang}
+            mapLabel={t.radarMapLabel}
+            safeLabel={t.radarMapLegendSafe}
+            uncoveredLabel={t.radarMapLegendUncovered}
+            counts={countsByRegion}
+            clusters={clustersByRegion}
+            showCantonStates
+            selected={regionFilter}
+            onSelect={setRegionFilter}
+          />
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 px-1 text-xs font-semibold text-slate-500">
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-red-600" />{t.radarMapLegendAlert}</span>
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />{t.radarMapLegendSafe}</span>
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-slate-300" />{t.radarMapLegendUncovered}</span>
+          </div>
+        </>
       )}
 
       {hits !== null && visible.length > 0 && filtered.length === 0 && (
@@ -382,7 +392,7 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
                   </p>
                 )}
                 <button
-                  onClick={() => navigate(`/${lang}/scan`)}
+                  onClick={() => navigate(`/${lang}/scan?radar=${h.artifact_hash}`)}
                   className="mt-3 rounded-xl bg-red-700 text-white font-bold px-4 py-2.5 text-sm hover:bg-red-600 active:scale-[0.98] transition"
                 >
                   {t.radarHitCheckCta}

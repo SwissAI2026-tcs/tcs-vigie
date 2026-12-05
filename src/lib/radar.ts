@@ -57,6 +57,25 @@ export interface ReportOutcome {
   error?: string;
 }
 
+// Per-install random ID used to count DISTINCT people on the radar. It never
+// leaves the device in the clear: the server stores only an HMAC of
+// (artifact hash + this key + server pepper), bound to the artifact so the
+// same person reporting different scams stays unlinkable.
+const REPORTER_KEY = 'vigie:reporter-id';
+
+function getReporterKey(): string | null {
+  try {
+    let id = localStorage.getItem(REPORTER_KEY);
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem(REPORTER_KEY, id);
+    }
+    return id;
+  } catch {
+    return null;
+  }
+}
+
 // Radar hit lookup for one artifact. The keyed hash is computed server-side
 // (HMAC with a secret pepper); the client sends only the artifact key.
 export async function lookupRadarHit(artifact: RadarArtifact): Promise<RadarHit | null> {
@@ -66,7 +85,7 @@ export async function lookupRadarHit(artifact: RadarArtifact): Promise<RadarHit 
     if (error || !data || !data.length) return null;
     const row = data[0];
     return {
-      artifact_hash: '',
+      artifact_hash: row.artifact_hash || '',
       artifact_kind: row.artifact_kind,
       region: row.region,
       report_count: Number(row.report_count),
@@ -112,6 +131,9 @@ export async function submitReport(input: {
       p_region: input.region,
       p_risk: input.risk,
       p_synthetic: input.synthetic || false,
+      // Synthetic demo rows carry no reporter key: each counts as a distinct
+      // reporter server-side, so the k >= 3 demo wave still works.
+      p_reporter_key: input.synthetic ? null : getReporterKey(),
       p_lat: input.lat ?? null,
       p_lon: input.lon ?? null,
     });

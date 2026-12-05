@@ -181,6 +181,14 @@ export interface Dict {
   radarOfflineStale: string;
   radarCountLegend: string;
   radarMapLabel: string;
+  radarVerifyHint: string;
+  radarMatchTitle: string;
+  radarMatchBody: string;
+  radarMismatchTitle: string;
+  radarMismatchBody: string;
+  radarMapLegendAlert: string;
+  radarMapLegendSafe: string;
+  radarMapLegendUncovered: string;
   kindQrBill: string;
   kindParking: string;
   kindUrl: string;

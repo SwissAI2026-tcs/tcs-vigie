@@ -5,6 +5,9 @@ interface Props {
   lang: Lang;
   // Localized accessible name for the map image.
   mapLabel?: string;
+  // Localized status words used in marker labels/tooltips.
+  safeLabel?: string;
+  uncoveredLabel?: string;
   // region id -> total reports in active clusters (k >= 3 each)
   counts: Record<string, number>;
   // region id -> number of distinct active clusters
@@ -14,6 +17,9 @@ interface Props {
   onSelect?: (id: string | null) => void;
   // Admin-only: exact report locations (never shown in the public view).
   points?: { lat: number; lon: number; count: number }[];
+  // Public radar: draw every canton (green = covered & quiet, grey = not
+  // covered). Admin hotspot mode leaves this off to keep points readable.
+  showCantonStates?: boolean;
 }
 
 // Simplified Switzerland outline, traced as [lon, lat] points (clockwise from Geneva).
@@ -27,7 +33,8 @@ const OUTLINE: [number, number][] = [
   [7.1, 45.95], [6.85, 46.1], [6.6, 46.05],
 ];
 
-// Approximate canton centroids for the regions the app collects.
+// Approximate canton centroids. The 8 covered cantons (REGIONS) collect
+// reports; the other 18 are drawn grey so users see the real coverage.
 export const CENTROIDS: Record<string, [number, number]> = {
   geneve: [6.15, 46.2],
   vaud: [6.65, 46.6],
@@ -37,7 +44,48 @@ export const CENTROIDS: Record<string, [number, number]> = {
   neuchatel: [6.8, 47.05],
   ticino: [8.8, 46.3],
   zurich: [8.65, 47.4],
+  aargau: [8.1, 47.45],
+  'appenzell-ausserrhoden': [9.42, 47.5],
+  'appenzell-innerrhoden': [9.35, 47.33],
+  'basel-landschaft': [7.75, 47.52],
+  'basel-stadt': [7.6, 47.55],
+  graubuenden: [9.55, 46.75],
+  glarus: [9.08, 47.05],
+  jura: [7.3, 47.35],
+  luzern: [8.4, 47.05],
+  nidwalden: [8.45, 46.95],
+  obwalden: [8.3, 46.75],
+  schaffhausen: [8.65, 47.7],
+  schwyz: [8.85, 47.1],
+  solothurn: [7.6, 47.35],
+  'st-gallen': [9.35, 47.45],
+  thurgau: [9.15, 47.6],
+  uri: [8.65, 46.9],
+  zug: [8.55, 47.15],
 };
+
+// Cantons outside the 8-region coverage, with localized names for labels and
+// tooltips. Covered cantons reuse REGIONS labels instead.
+const UNCOVERED_CANTONS: { id: string; labels: Record<Lang, string> }[] = [
+  { id: 'aargau', labels: { fr: 'Argovie', de: 'Aargau', it: 'Argovia', en: 'Aargau', es: 'Argovia', rm: 'Argovia' } },
+  { id: 'appenzell-ausserrhoden', labels: { fr: 'Appenzell Rhodes-Extérieures', de: 'Appenzell Ausserrhoden', it: 'Appenzello Esterno', en: 'Appenzell Ausserrhoden', es: 'Appenzell Exterior', rm: 'Appenzell Aussen' } },
+  { id: 'appenzell-innerrhoden', labels: { fr: 'Appenzell Rhodes-Intérieures', de: 'Appenzell Innerrhoden', it: 'Appenzello Interno', en: 'Appenzell Innerrhoden', es: 'Appenzell Interior', rm: 'Appenzell Intern' } },
+  { id: 'basel-landschaft', labels: { fr: 'Bâle-Campagne', de: 'Basel-Landschaft', it: 'Basilea-Campagna', en: 'Basel-Landschaft', es: 'Basilea-Campaña', rm: 'Basilea-Chasa' } },
+  { id: 'basel-stadt', labels: { fr: 'Bâle-Ville', de: 'Basel-Stadt', it: 'Basilea-Città', en: 'Basel-Stadt', es: 'Basilea-Ciudad', rm: 'Basilea-Cità' } },
+  { id: 'graubuenden', labels: { fr: 'Grisons', de: 'Graubünden', it: 'Grigioni', en: 'Grisons', es: 'Grisones', rm: 'Grischuns' } },
+  { id: 'glarus', labels: { fr: 'Glaris', de: 'Glarus', it: 'Glarona', en: 'Glarus', es: 'Glaris', rm: 'Glaruna' } },
+  { id: 'jura', labels: { fr: 'Jura', de: 'Jura', it: 'Giura', en: 'Jura', es: 'Jura', rm: 'Giura' } },
+  { id: 'luzern', labels: { fr: 'Lucerne', de: 'Luzern', it: 'Lucerna', en: 'Lucerne', es: 'Lucerna', rm: 'Lucerna' } },
+  { id: 'nidwalden', labels: { fr: 'Nidwald', de: 'Nidwalden', it: 'Nidvaldo', en: 'Nidwalden', es: 'Nidvaldo', rm: 'Nidwald' } },
+  { id: 'obwalden', labels: { fr: 'Obwald', de: 'Obwalden', it: 'Obvaldo', en: 'Obwalden', es: 'Obwaldo', rm: 'Obwald' } },
+  { id: 'schaffhausen', labels: { fr: 'Schaffhouse', de: 'Schaffhausen', it: 'Sciase', en: 'Schaffhouse', es: 'Schaffhausen', rm: 'Schaffusa' } },
+  { id: 'schwyz', labels: { fr: 'Schwyz', de: 'Schwyz', it: 'Svitto', en: 'Schwyz', es: 'Schwyz', rm: 'Schwyz' } },
+  { id: 'solothurn', labels: { fr: 'Soleure', de: 'Solothurn', it: 'Soletta', en: 'Solothurn', es: 'Soleura', rm: 'Soloturn' } },
+  { id: 'st-gallen', labels: { fr: 'Saint-Gall', de: 'St. Gallen', it: 'San Gallo', en: 'St. Gallen', es: 'San Galo', rm: 'San Gallo' } },
+  { id: 'thurgau', labels: { fr: 'Thurgovie', de: 'Thurgau', it: 'Turgovia', en: 'Thurgau', es: 'Turgovia', rm: 'Turgovia' } },
+  { id: 'uri', labels: { fr: 'Uri', de: 'Uri', it: 'Uri', en: 'Uri', es: 'Uri', rm: 'Uri' } },
+  { id: 'zug', labels: { fr: 'Zoug', de: 'Zug', it: 'Zugo', en: 'Zug', es: 'Zug', rm: 'Zug' } },
+];
 
 const W = 460;
 const H = 300;
@@ -67,25 +115,55 @@ export function nearestRegion(lat: number, lon: number): string | null {
   return best;
 }
 
-export default function SwitzerlandMap({ lang, mapLabel, counts, clusters, selected, onSelect, points }: Props) {
-  const markers = Object.entries(counts)
-    .map(([id, count]) => {
-      const region = REGIONS.find((r) => r.id === id);
-      const centroid = CENTROIDS[id];
-      if (!region || !centroid) return null;
-      return {
-        id,
-        count,
-        clusterCount: clusters?.[id] || 0,
-        label: region.labels[lang],
-        xy: project(centroid[0], centroid[1]),
-      };
-    })
-    .filter((m): m is NonNullable<typeof m> => m !== null)
-    .sort((a, b) => b.count - a.count);
+type MarkerKind = 'alert' | 'safe' | 'uncovered';
 
-  const max = Math.max(1, ...markers.map((m) => m.count));
+interface Marker {
+  id: string;
+  label: string;
+  xy: [number, number];
+  kind: MarkerKind;
+  count: number;
+  clusterCount: number;
+}
+
+export default function SwitzerlandMap({ lang, mapLabel, safeLabel, uncoveredLabel, counts, clusters, selected, onSelect, points, showCantonStates }: Props) {
+  const safeText = safeLabel || 'No alerts';
+  const uncoveredText = uncoveredLabel || 'Not covered';
+
+  const coveredMarkers: Marker[] = REGIONS.map((r) => {
+    const count = counts[r.id] || 0;
+    const centroid = CENTROIDS[r.id];
+    return {
+      id: r.id,
+      label: r.labels[lang],
+      xy: centroid ? project(centroid[0], centroid[1]) : [0, 0],
+      kind: (count > 0 ? 'alert' : 'safe') as MarkerKind,
+      count,
+      clusterCount: clusters?.[r.id] || 0,
+    };
+  }).filter((m) => CENTROIDS[m.id] && (showCantonStates || m.kind === 'alert' || counts[m.id]));
+
+  const uncoveredMarkers: Marker[] = showCantonStates
+    ? UNCOVERED_CANTONS
+        .filter((c) => CENTROIDS[c.id])
+        .map((c) => ({
+          id: c.id,
+          label: c.labels[lang],
+          xy: project(CENTROIDS[c.id][0], CENTROIDS[c.id][1]),
+          kind: 'uncovered' as const,
+          count: 0,
+          clusterCount: 0,
+        }))
+    : [];
+
+  // Paint order: grey coverage dots under everything, green safe cantons,
+  // red alert markers on top.
+  const markers = [...uncoveredMarkers, ...coveredMarkers.filter((m) => m.kind === 'safe'), ...coveredMarkers.filter((m) => m.kind === 'alert')];
+
+  const alertCounts = coveredMarkers.filter((m) => m.kind === 'alert').map((m) => m.count);
+  const max = Math.max(1, ...alertCounts);
   const maxPoints = Math.max(1, ...(points || []).map((p) => p.count));
+  const interactive = Boolean(onSelect);
 
   return (
     <div className="rounded-2xl bg-white border-2 border-slate-200 p-4">
@@ -102,10 +180,20 @@ export default function SwitzerlandMap({ lang, mapLabel, counts, clusters, selec
           );
         })}
         {markers.map((m) => {
-          const r = 8 + (m.count / max) * 14;
+          if (m.kind === 'uncovered') {
+            return (
+              <g key={m.id} aria-hidden="true">
+                <circle cx={m.xy[0]} cy={m.xy[1]} r={4.5} fill="#cbd5e1" stroke="#fff" strokeWidth="1.5" />
+                <title>{`${m.label} — ${uncoveredText}`}</title>
+              </g>
+            );
+          }
+
           const dim = selected && selected !== m.id;
-          const interactive = Boolean(onSelect);
+          const isAlert = m.kind === 'alert';
+          const r = isAlert ? 8 + (m.count / max) * 14 : 7;
           const toggle = () => onSelect?.(selected === m.id ? null : m.id);
+          const statusText = isAlert ? `${m.count}` : safeText;
           return (
             <g
               key={m.id}
@@ -113,7 +201,7 @@ export default function SwitzerlandMap({ lang, mapLabel, counts, clusters, selec
               className={interactive ? 'swiss-marker cursor-pointer' : undefined}
               role={interactive ? 'button' : undefined}
               tabIndex={interactive ? 0 : undefined}
-              aria-label={interactive ? `${m.label} — ${m.count}` : undefined}
+              aria-label={interactive ? `${m.label} — ${statusText}` : undefined}
               aria-pressed={interactive ? selected === m.id : undefined}
               onClick={interactive ? toggle : undefined}
               onKeyDown={interactive ? (e) => {
@@ -127,31 +215,33 @@ export default function SwitzerlandMap({ lang, mapLabel, counts, clusters, selec
                   className="swiss-marker-focus"
                 />
               )}
-              <circle
-                cx={m.xy[0]} cy={m.xy[1]} r={r + 6}
-                fill="rgba(220,38,38,0.15)"
-                className={selected === m.id ? 'pulse-ring' : undefined}
-              />
+              {isAlert && (
+                <circle
+                  cx={m.xy[0]} cy={m.xy[1]} r={r + 6}
+                  fill="rgba(220,38,38,0.15)"
+                  className={selected === m.id ? 'pulse-ring' : undefined}
+                />
+              )}
               <circle
                 cx={m.xy[0]} cy={m.xy[1]} r={r}
-                fill={selected === m.id ? '#991b1b' : '#dc2626'}
+                fill={isAlert ? (selected === m.id ? '#991b1b' : '#dc2626') : (selected === m.id ? '#047857' : '#10b981')}
                 stroke={selected === m.id ? '#fbbf24' : '#fff'}
                 strokeWidth={selected === m.id ? 3.5 : 2.5}
               />
               <text
                 x={m.xy[0]}
-                y={m.xy[1] - r - 7}
+                y={m.xy[1] - r - (isAlert ? 7 : 5)}
                 textAnchor="middle"
-                fontSize="15"
+                fontSize={isAlert ? 15 : 12}
                 fontWeight="800"
-                fill="#7f1d1d"
+                fill={isAlert ? '#7f1d1d' : '#065f46'}
                 stroke="#fff"
                 strokeWidth="3"
                 paintOrder="stroke"
               >
-                {m.label} · {m.count}
+                {isAlert ? `${m.label} · ${m.count}` : m.label}
               </text>
-              <title>{`${m.label} — ${m.clusterCount} · ${m.count}`}</title>
+              <title>{isAlert ? `${m.label} — ${m.clusterCount} · ${m.count}` : `${m.label} — ${safeText}`}</title>
             </g>
           );
         })}

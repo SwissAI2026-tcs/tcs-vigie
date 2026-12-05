@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
-  Camera, ImagePlus, ClipboardPaste, FileText, Send, Loader2, Sparkles, Mic, Megaphone, Square, WifiOff, Navigation, ChevronDown,
+  Camera, ImagePlus, ClipboardPaste, FileText, Send, Loader2, Sparkles, Mic, Megaphone, Square, WifiOff, Navigation, ChevronDown, ShieldCheck, Radar as RadarIcon,
 } from 'lucide-react';
 import { LANGS, dict, type Lang } from '../lib/i18n';
 import { decodePayload, decodeImageFile } from '../lib/decode';
@@ -37,6 +37,7 @@ interface Analysis {
   ai: AiAnalysis | null;
   extractedText: string | null;
   radarHits: number;
+  radarCheck: 'match' | 'different' | null;
   artifactHash: string | null;
   expecting: boolean | null;
   providerAlerts: ProviderAlert[];
@@ -83,6 +84,8 @@ export default function ScanView({ lang }: { lang: Lang }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<Analysis | null>(stored?.analysis ?? null);
   const [reportState, setReportState] = useState<ReportState>(stored?.reportState ?? 'idle');
+  // Artifact hash carried over from a Radar alert card ("Vérifier dans Scanner").
+  const [expectedRadarHash, setExpectedRadarHash] = useState<string | null>(null);
   const [contextBusy, setContextBusy] = useState(false);
   const [region, setRegion] = useState<string>(REGIONS[0].id);
   const [consentAsk, setConsentAsk] = useState(false);
@@ -172,6 +175,23 @@ export default function ScanView({ lang }: { lang: Lang }) {
     }
   }, []);
 
+  // Radar handoff: ?radar=<artifact_hash> marks this scan as a verification of
+  // a specific community alert. The hash is already public (radar_summary);
+  // we keep it for the session and strip it from the URL.
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(location.search);
+      const h = params.get('radar');
+      if (!h || !/^[0-9a-f]{64}$/.test(h)) return;
+      setExpectedRadarHash(h);
+      params.delete('radar');
+      const qs = params.toString();
+      navigate({ pathname: location.pathname, search: qs ? `?${qs}` : '' }, { replace: true });
+    } catch {
+      // Handoff intake must never break the normal scan flow.
+    }
+  }, [location.search, location.pathname, navigate]);
+
   // FR-1: keep the queued-offline-report count fresh and sync on reconnect.
   useEffect(() => {
     void getQueuedCount().then(setPendingReports);
@@ -236,9 +256,15 @@ export default function ScanView({ lang }: { lang: Lang }) {
     // the artifact key; the HMAC is computed in the database. Gated by the
     // opt-in consent — no pseudonymised signal leaves the device otherwise.
     const share = getConsent() === true;
-    const hit = offlineRef.current || !share ? null : await lookupRadarHit(artifact);
+    const lookupRan = !offlineRef.current && share;
+    const hit = lookupRan ? await lookupRadarHit(artifact) : null;
     if (signal?.aborted) return;
     const radarCount = hit?.report_count || 0;
+    // Verification mode: the scanned artifact's server-side hash either is or
+    // isn't the alert the user came from the Radar to check.
+    const radarCheck = expectedRadarHash && lookupRan
+      ? (hit?.artifact_hash === expectedRadarHash ? 'match' : 'different')
+      : null;
 
     let ai: AiAnalysis | null = null;
     if (!offlineRef.current && payload.kind !== 'qr_bill') {
@@ -274,6 +300,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
       ai,
       extractedText,
       radarHits: radarCount,
+      radarCheck,
       artifactHash: hit?.artifact_hash || null,
       expecting: null,
       providerAlerts: matchedAlerts,
@@ -284,7 +311,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
     setStage('context');
     setReportState('idle');
     if (!offlineRef.current && share) void recordScanEvent(payload.kind, assessRisk(riskInput).tier);
-  }, [lang]);
+  }, [lang, expectedRadarHash]);
 
   const handleContext = async (answer: boolean | null) => {
     if (!analysis || contextBusy) return;
@@ -627,6 +654,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
     setCameraOn(false);
     setReportState('idle');
     setConsentAsk(false);
+    setExpectedRadarHash(null);
   };
 
   useEffect(() => {
@@ -644,6 +672,11 @@ export default function ScanView({ lang }: { lang: Lang }) {
         {pendingReports > 0 && (
           <div className="rounded-2xl bg-sky-50 border border-sky-300 px-4 py-3 text-sky-900 font-semibold text-sm">
             {t.pendingReports.replace('{n}', String(pendingReports))}
+          </div>
+        )}
+        {expectedRadarHash && stage === 'input' && (
+          <div className="rounded-2xl bg-brand-50 border border-brand-200 px-4 py-3 flex items-center gap-2.5 text-brand-950 font-semibold text-sm">
+            <RadarIcon size={18} className="flex-shrink-0 text-brand-700" /> {t.radarVerifyHint}
           </div>
         )}
         {stage === 'input' && (
@@ -871,6 +904,25 @@ export default function ScanView({ lang }: { lang: Lang }) {
                     <p className="mt-1 text-xs font-semibold text-slate-500">{t.providerAlertExpiry}: {new Date(a.expires_at).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}</p>
                   </div>
                 ))}
+              </div>
+            )}
+
+            {analysis.radarCheck === 'match' && (
+              <div className="rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-5" role="status">
+                <p className="font-extrabold text-emerald-900 flex items-center gap-2">
+                  <ShieldCheck size={22} className="flex-shrink-0" /> {t.radarMatchTitle}
+                </p>
+                <p className="mt-1.5 text-sm font-semibold text-emerald-800 leading-snug">
+                  {t.radarMatchBody.replace('{count}', String(analysis.radarHits))}
+                </p>
+              </div>
+            )}
+            {analysis.radarCheck === 'different' && (
+              <div className="rounded-2xl border-2 border-slate-300 bg-slate-50 p-5" role="status">
+                <p className="font-extrabold text-slate-800 flex items-center gap-2">
+                  <RadarIcon size={20} className="flex-shrink-0 text-slate-500" /> {t.radarMismatchTitle}
+                </p>
+                <p className="mt-1.5 text-sm font-semibold text-slate-600 leading-snug">{t.radarMismatchBody}</p>
               </div>
             )}
 
