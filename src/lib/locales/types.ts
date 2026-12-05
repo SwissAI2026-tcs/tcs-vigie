@@ -56,6 +56,7 @@ export interface Dict {
   currency: string;
   payee: string;
   iban: string;
+  bank: string;
   domain: string;
   operator: string;
   operatorKnown: string;
