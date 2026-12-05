@@ -123,7 +123,7 @@ export async function submitReport(input: {
         ? normalizeTemplateKey(input.extractedText || '')
         : null;
     const { supabase } = await import('./supabase');
-    const { data, error } = await supabase.rpc('submit_scam_report', {
+    const baseParams = {
       p_kind: input.kind,
       p_artifact_key: artifact.artifactKey,
       p_template_key: templateKey,
@@ -131,12 +131,22 @@ export async function submitReport(input: {
       p_region: input.region,
       p_risk: input.risk,
       p_synthetic: input.synthetic || false,
+      p_lat: input.lat ?? null,
+      p_lon: input.lon ?? null,
+    };
+    let { data, error } = await supabase.rpc('submit_scam_report', {
+      ...baseParams,
       // Synthetic demo rows carry no reporter key: each counts as a distinct
       // reporter server-side, so the k >= 3 demo wave still works.
       p_reporter_key: input.synthetic ? null : getReporterKey(),
-      p_lat: input.lat ?? null,
-      p_lon: input.lon ?? null,
     });
+    // Fallback to the 9-argument signature when 20261205100000_distinct_reporter_count.sql
+    // has not yet been applied on the target Supabase instance (PostgREST PGRST202).
+    if (error && (error.code === 'PGRST202' || /p_reporter_key/.test(error.message))) {
+      const retry = await supabase.rpc('submit_scam_report', baseParams);
+      data = retry.data;
+      error = retry.error;
+    }
     if (error) return { ok: false, error: error.message };
     return { ok: true, hash: (data as string) || undefined };
   } catch (e) {
