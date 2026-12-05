@@ -13,9 +13,9 @@ export default function InfoView({ t }: { t: Dict }) {
         <h2 className="mt-3 text-xl font-extrabold text-slate-900">{t.privacyTitle}</h2>
         <p className="mt-2 text-slate-700 leading-relaxed">{t.privacyBody}</p>
         <ul className="mt-4 space-y-2 text-sm text-slate-700">
-          <li className="flex gap-2"><Scale size={18} className="text-brand-700 flex-shrink-0 mt-0.5" /> nLPD / FADP Art. 5, 6, 19 &amp; 21 — avis indicatif, décision humaine</li>
-          <li className="flex gap-2"><Globe2 size={18} className="text-brand-700 flex-shrink-0 mt-0.5" /> Infomaniak (Suisse) — aucune donnée personnelle hors de Suisse</li>
-          <li className="flex gap-2"><ShieldAlert size={18} className="text-brand-700 flex-shrink-0 mt-0.5" /> Empreintes anonymisées, agrégation k ≥ 3, aucun profil individuel</li>
+          <li className="flex gap-2"><Scale size={18} className="text-brand-700 flex-shrink-0 mt-0.5" /> {t.privacyBulletLegal}</li>
+          <li className="flex gap-2"><Globe2 size={18} className="text-brand-700 flex-shrink-0 mt-0.5" /> {t.privacyBulletInfra}</li>
+          <li className="flex gap-2"><ShieldAlert size={18} className="text-brand-700 flex-shrink-0 mt-0.5" /> {t.privacyBulletRadar}</li>
         </ul>
       </div>
 

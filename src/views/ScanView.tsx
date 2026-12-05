@@ -26,7 +26,7 @@ import { extractPdf, warmPdfAssets } from '../lib/pdfExtract';
 
 type Stage = 'input' | 'context' | 'result';
 type BusyKind = 'local' | 'cloud' | 'image' | 'audio' | 'pdf' | null;
-type ReportState = 'idle' | 'sending' | 'done' | 'error';
+type ReportState = 'idle' | 'sending' | 'done' | 'queued' | 'error';
 
 const STORE_KEY = 'vigie:scan-state';
 const EVIDENCE_KEY = 'vigie:evidence';
@@ -388,9 +388,10 @@ export default function ScanView({ lang }: { lang: Lang }) {
     };
     if (offlineRef.current) {
       // FR-1: queue in IndexedDB; synced automatically when back online.
+      // Honest copy: nothing has been sent yet — it is stored on-device.
       await queueReport(report);
       setPendingReports((n) => n + 1);
-      setReportState('done');
+      setReportState('queued');
       return;
     }
     const outcome = await submitReport({
@@ -813,10 +814,14 @@ export default function ScanView({ lang }: { lang: Lang }) {
               ← {t.back}
             </button>
             <div className="rounded-3xl bg-white border-2 border-slate-200 p-6 text-center">
-              <h2 className="text-2xl font-extrabold leading-snug text-slate-900">{t.contextQuestion}</h2>
-              <p className="mt-3 text-xs font-semibold text-slate-500 flex items-center justify-center gap-1.5">
-                <Navigation size={12} /> {t.gpsNote}
-              </p>
+              <h2 className="text-2xl font-extrabold leading-snug text-slate-900">
+                {analysis.payload.kind === 'qr_bill' || analysis.payload.kind === 'parking_url' ? t.contextQuestion : t.contextQuestionMsg}
+              </h2>
+              {(analysis.payload.kind === 'parking_url' || analysis.payload.kind === 'url') && (
+                <p className="mt-3 text-xs font-semibold text-slate-500 flex items-center justify-center gap-1.5">
+                  <Navigation size={12} /> {t.gpsNote}
+                </p>
+              )}
               <div className="mt-6 grid gap-3">
                 <button onClick={() => void handleContext(true)} disabled={contextBusy} className="rounded-2xl bg-emerald-600 text-white font-bold text-xl py-5 hover:bg-emerald-700 active:scale-[0.98] transition disabled:opacity-50">{t.yes}</button>
                 <button onClick={() => void handleContext(false)} disabled={contextBusy} className="rounded-2xl bg-red-600 text-white font-bold text-xl py-5 hover:bg-red-700 active:scale-[0.98] transition disabled:opacity-50">{t.no}</button>
@@ -893,15 +898,15 @@ export default function ScanView({ lang }: { lang: Lang }) {
                 )}
                 <button
                   onClick={() => void handleReport()}
-                  disabled={reportState === 'sending' || reportState === 'done'}
+                  disabled={reportState === 'sending' || reportState === 'done' || reportState === 'queued'}
                   className="w-full rounded-2xl bg-brand-700 text-white font-bold text-lg py-4 disabled:opacity-50 hover:bg-brand-800 active:scale-[0.98] transition"
                 >
-                  {reportState === 'sending' ? t.analyzing : reportState === 'done' ? t.reported : t.reportButton}
+                  {reportState === 'sending' ? t.sendingReport : reportState === 'done' ? t.reported : reportState === 'queued' ? t.reportQueued : t.reportButton}
                 </button>
                 {reportState === 'error' && (
-                  <p className="text-sm text-red-700 font-semibold">{t.aiOfflineNote}</p>
+                  <p className="text-sm text-red-700 font-semibold">{t.reportError}</p>
                 )}
-                {reportState === 'done' && (
+                {(reportState === 'done' || reportState === 'queued') && (
                   <button
                     onClick={goEvidence}
                     className="w-full rounded-2xl border-2 border-brand-700 text-brand-800 font-bold py-3 hover:bg-brand-50 transition"
@@ -912,7 +917,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
               </div>
             )}
 
-            {reportState === 'done' && analysis.risk.tier === 'low' && (
+            {(reportState === 'done' || reportState === 'queued') && analysis.risk.tier === 'low' && (
               <button
                 onClick={goEvidence}
                 className="w-full rounded-2xl border-2 border-brand-700 text-brand-800 font-bold py-3 hover:bg-brand-50 transition"
@@ -925,7 +930,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
               onClick={reset}
               className="w-full rounded-2xl bg-slate-200 text-slate-800 font-bold py-4 hover:bg-slate-300 active:scale-[0.98] transition"
             >
-              {t.scanTab}
+              {t.newScan}
             </button>
           </div>
         )}

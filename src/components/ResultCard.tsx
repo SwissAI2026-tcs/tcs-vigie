@@ -84,8 +84,8 @@ export default function ResultCard({ t, payload, risk, ai, extractedText, speaki
           <>
             <BigField label={t.domain} value={payload.url.rootDomain || payload.url.url} danger={!payload.url.onAllowlist} ok={payload.url.onAllowlist} />
             <div className="grid grid-cols-2 gap-3">
-              <BigField label="HTTPS" value={payload.url.isHttps ? 'Oui / Ja' : 'Non / Nein'} danger={!payload.url.isHttps} />
-              <BigField label={t.operator} value={payload.url.onAllowlist ? 'CH — ok' : '?'} danger={!payload.url.onAllowlist} ok={payload.url.onAllowlist} />
+              <BigField label="HTTPS" value={payload.url.isHttps ? t.yes : t.no} danger={!payload.url.isHttps} />
+              <BigField label={t.operator} value={payload.url.onAllowlist ? t.operatorKnown : t.operatorUnknown} danger={!payload.url.onAllowlist} ok={payload.url.onAllowlist} />
             </div>
           </>
         )}

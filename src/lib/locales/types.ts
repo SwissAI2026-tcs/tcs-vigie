@@ -98,6 +98,9 @@ export interface Dict {
   evidenceBody: string;
   privacyTitle: string;
   privacyBody: string;
+  privacyBulletLegal: string;
+  privacyBulletInfra: string;
+  privacyBulletRadar: string;
   aboutTitle: string;
   aboutBody: string;
   footer: string;
