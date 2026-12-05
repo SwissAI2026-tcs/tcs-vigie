@@ -41,6 +41,7 @@ export const fr: Dict = {
   analyzing: 'Analyse en cours\u2026',
   analyzingCloud: 'Analyse IA en cours (Infomaniak, Suisse)\u2026',
   cameraError: 'Impossible d\u2019accéder à la caméra. Utilisez l\u2019import d\u2019image.',
+  choosePhoto: 'Choisir une photo à la place',
   decodeError: 'Aucun QR-code trouvé dans cette image.',
   nothingFound: 'Contenu non reconnu. Collez le texte ou l\u2019URL manuellement.',
   pasteError: 'Veuillez saisir du texte à analyser.',

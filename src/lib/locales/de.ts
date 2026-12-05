@@ -41,6 +41,7 @@ export const de: Dict = {
   analyzing: 'Analyse läuft\u2026',
   analyzingCloud: 'KI-Analyse läuft (Infomaniak, Schweiz)\u2026',
   cameraError: 'Kein Kamerazugriff. Bitte Bild-Upload verwenden.',
+  choosePhoto: 'Stattdessen ein Foto wählen',
   decodeError: 'Kein QR-Code in diesem Bild gefunden.',
   nothingFound: 'Inhalt nicht erkannt. Bitte Text oder URL manuell einfügen.',
   pasteError: 'Bitte Text zum Analysieren eingeben.',

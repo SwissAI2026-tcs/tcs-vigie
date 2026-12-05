@@ -43,6 +43,7 @@ export const rm: Dict = {
   analyzing: 'Analisa en curs\u2026',
   analyzingCloud: 'Analisa cun IA en curs (Infomaniak, Svizra)\u2026',
   cameraError: 'Impussibel dad acceder a la camera. Duvrai la telechargiament da perfecziuns.',
+  choosePhoto: 'Tria ina foto enstagl',
   decodeError: 'Nagin code QR chattà en questa perfecziun.',
   nothingFound: 'Cuntegn betg enconuschent. Encagliai il text u l\u2019URL a maun.',
   pasteError: 'Endatai in text per analisar.',

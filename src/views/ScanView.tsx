@@ -966,7 +966,13 @@ export default function ScanView({ lang }: { lang: Lang }) {
             </details>
 
             {cameraOn && (
-              <CameraScanner active t={t} onDecode={onDecode} onError={() => { setCameraOn(false); setError(t.cameraError); }} />
+              <CameraScanner
+                active
+                t={t}
+                onDecode={onDecode}
+                onError={() => { setCameraOn(false); setError(t.cameraError); }}
+                onChoosePhoto={() => imgRef.current?.click()}
+              />
             )}
 
             {pasteMode && (
