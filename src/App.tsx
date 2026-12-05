@@ -1,5 +1,5 @@
 import { HashRouter, Route, Routes, useLocation, useNavigate, Navigate } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Wifi, WifiOff, ScanLine, Radar as RadarIcon, Target, Info,
 } from 'lucide-react';
@@ -90,6 +90,24 @@ function Shell() {
   const view = viewFromPath(location.pathname, base);
   const consent = useConsent();
   const [online, setOnline] = useState(navigator.onLine);
+  const navRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    const sync = () => {
+      const h = Math.ceil(el.getBoundingClientRect().height);
+      if (h > 0) document.documentElement.style.setProperty('--bottom-nav-h', `${h}px`);
+    };
+    sync();
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(sync);
+      observer.observe(el);
+      return () => observer.disconnect();
+    }
+    window.addEventListener('resize', sync);
+    return () => window.removeEventListener('resize', sync);
+  }, [location.pathname]);
 
   // Keep <html lang> in sync so screen readers and hyphenation follow the UI language.
   useEffect(() => {
@@ -155,7 +173,7 @@ function Shell() {
         {view === 'info' && <InfoView t={t} lang={lang} />}
       </main>
 
-      <nav className="fixed bottom-0 inset-x-0 z-40 bg-surface border-t-2 border-border" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      <nav ref={navRef} className="fixed bottom-0 inset-x-0 z-40 bg-surface border-t-2 border-border" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <div className="max-w-xl mx-auto grid grid-cols-4">
           {tabs.map((tab) => {
             const Icon = tab.icon;

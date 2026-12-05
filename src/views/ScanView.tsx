@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
-  Camera, ImagePlus, ClipboardPaste, FileText, Send, Loader2, Sparkles, Mic, Megaphone, Square, WifiOff, Navigation, ChevronDown, Shield, Radar as RadarIcon,
+  Camera, ImagePlus, ClipboardPaste, FileText, Send, Loader2, Sparkles, Mic, Megaphone, Square, WifiOff, Navigation, ChevronDown, Shield, Radar as RadarIcon, ScanLine,
 } from 'lucide-react';
 import { LANGS, dict, type Lang } from '../lib/i18n';
 import { decodePayload, decodeImageFile } from '../lib/decode';
@@ -886,6 +886,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
     setGpsDeclined(false);
     setGpsReportBusy(false);
     setGpsReportError(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   useEffect(() => {
@@ -1245,7 +1246,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
         )}
 
         {stage === 'result' && analysis && (
-          <div className="space-y-4">
+          <div className="space-y-4 pb-24">
             {analysis.providerAlerts.length > 0 && (
               <div className="rounded-[20px] border-2 border-tcs-yellow bg-verdict-caution-soft p-5 animate-pop">
                 <h2 className="font-bold text-xl flex items-center gap-2 text-ink">
@@ -1391,12 +1392,21 @@ export default function ScanView({ lang }: { lang: Lang }) {
               {t.evidenceButton}
             </button>
 
-            <button
-              onClick={reset}
-              className="w-full rounded-[16px] border-2 border-tcs-blue bg-tcs-yellow text-ink font-bold text-lg py-4 hover:bg-tcs-yellow-hover active:scale-[0.98] transition"
+            <div
+              className="fixed inset-x-0 z-30 bg-surface/95 border-t-2 border-border shadow-[0_-4px_12px_rgba(0,0,0,0.08)]"
+              style={{ bottom: 'var(--bottom-nav-h, 70px)' }}
             >
-              {t.newScan}
-            </button>
+              <div className="max-w-xl mx-auto px-4 py-2.5">
+                <button
+                  type="button"
+                  onClick={reset}
+                  className="w-full min-h-[54px] flex items-center justify-center gap-2.5 rounded-[16px] border-2 border-tcs-blue bg-tcs-yellow text-ink font-bold text-lg px-5 py-3 hover:bg-tcs-yellow-hover active:scale-[0.98] transition"
+                >
+                  <ScanLine size={22} className="text-tcs-blue flex-shrink-0" aria-hidden="true" />
+                  <span>{t.newScan}</span>
+                </button>
+              </div>
+            </div>
           </div>
         )}
 
