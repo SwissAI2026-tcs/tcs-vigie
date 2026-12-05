@@ -61,6 +61,7 @@ export const en: Dict = {
   currency: 'Currency',
   payee: 'Payee',
   iban: 'IBAN',
+  bank: 'Bank',
   domain: 'Website',
   operator: 'Operator',
   qrRef: 'Reference',

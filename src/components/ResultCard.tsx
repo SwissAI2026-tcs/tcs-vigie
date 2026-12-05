@@ -5,6 +5,7 @@ import { nextSteps } from '../lib/risk';
 import type { DecodedPayload } from '../lib/decode';
 import type { AiAnalysis } from '../lib/ai';
 import { resolveAppHandoff } from '../lib/appHandoff';
+import { resolveBankByIid } from '../data/swissBanks';
 
 interface Props {
   t: Dict;
@@ -68,6 +69,8 @@ export default function ResultCard({ t, payload, risk, ai, extractedText, voiceM
   // fields — Ruth shouldn't have to scroll past the IBAN to reach "Que faire".
   const actionFirst = risk.tier !== 'low';
   const appHandoff = resolveAppHandoff(payload, risk);
+  const qrIid = payload.qrBill && payload.qrBill.fields.ibanValid ? payload.qrBill.fields.iban.slice(4, 9) : null;
+  const bankName = qrIid && /^\d+$/.test(qrIid) ? resolveBankByIid(qrIid)?.name || null : null;
 
   const fieldsGrid = (
     <div className="grid gap-3">
@@ -84,6 +87,7 @@ export default function ResultCard({ t, payload, risk, ai, extractedText, voiceM
                   ? t.qrRefInvalidShort
                   : t.qrRefUnknownShort
             } danger={payload.qrBill.fields.qrReferenceValid === false} ok={payload.qrBill.fields.qrReferenceValid === true} />
+            {bankName && <BigField label={t.bank} value={bankName} ok />}
           </div>
         </>
       )}
