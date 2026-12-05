@@ -37,8 +37,7 @@ function systemPrompt(lang: string): string {
   ].join(' ');
 }
 
-function visionPrompt(lang: string): string {
-  const language = LANG_NAME[lang] || 'French';
+function visionPrompt(): string {
   return [
     'This is a photo or screenshot that may contain a fraudulent QR code, parking ticket, Swiss Post notice, SMS or letter.',
     'Transcribe ALL visible text exactly (preserve sender name, amounts, IBANs, deadlines, links).',
@@ -114,10 +113,10 @@ async function explainText(text: string, lang: string, forcedLang: string | null
   }
 }
 
-async function extractImageText(imageBase64: string, imageMime: string, lang: string): Promise<string | null> {
+async function extractImageText(imageBase64: string, imageMime: string): Promise<string | null> {
   const { content } = await callChatChain(VISION_CHAIN, [
     { role: 'user', content: [
-      { type: 'text', text: visionPrompt(lang) },
+      { type: 'text', text: visionPrompt() },
       { type: 'image_url', image_url: { url: `data:${imageMime};base64,${imageBase64}` } },
     ] },
   ], 800);
@@ -178,7 +177,7 @@ Deno.serve(async (req: Request) => {
     // Vision path (FR-3.1): extract text from a screenshot/photo, then explain it.
     if (typeof body.imageBase64 === 'string' && body.imageBase64.length > 100) {
       const mime = /^image\/(png|jpe?g|webp|gif)$/i.test(body.imageMime || '') ? body.imageMime! : 'image/jpeg';
-      const extracted = await extractImageText(body.imageBase64, mime, lang);
+      const extracted = await extractImageText(body.imageBase64, mime);
       if (extracted === null) {
         return new Response(JSON.stringify({ error: 'upstream_error' }), {
           status: 502,

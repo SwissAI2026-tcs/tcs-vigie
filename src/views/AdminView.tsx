@@ -326,22 +326,16 @@ export default function AdminView() {
     setWorkMsg(t.wbSeeded);
   };
 
-  // Demo control (PRD FR-4.2): push reports toward one synthetic campaign so
-  // it crosses the k >= 3 threshold live on the public radar.
+  // Demo control (PRD FR-4.2): push reports toward one synthetic URL campaign
+  // so it crosses the k >= 3 threshold live on the public radar.
   const simulateWave = async () => {
     setWorkBusy('sim');
     setWorkMsg(null);
-    const target = SYNTHETIC_FRAUD_EVENTS[0]; // Lausanne parking QR campaign
-    const [kindPart, ...rest] = target.artifactKey.split(':');
-    const value = rest.join(':');
-    let kind: 'parking_url' | 'url' = 'parking_url';
-    let rootDomain: string | null = null;
-    if (kindPart === 'url') {
-      rootDomain = value;
-      kind = target.artifactKey.startsWith('url:park') || target.artifactKey.startsWith('url:pay') ? 'parking_url' : 'url';
-    }
-    for (let i = 0; i < 2; i++) {
-      await submitReport({ kind, rootDomain, region: target.region, risk: target.risk, synthetic: true });
+    const target = SYNTHETIC_FRAUD_EVENTS.find((e) => e.artifactKey.startsWith('url:')) || SYNTHETIC_FRAUD_EVENTS[0];
+    const domain = target.artifactKey.replace(/^url:/, '');
+    const kind: 'parking_url' | 'url' = /park|pay/i.test(domain) ? 'parking_url' : 'url';
+    for (let i = 0; i < 3; i++) {
+      await submitReport({ kind, rootDomain: domain, region: target.region, risk: target.risk, synthetic: true });
     }
     await Promise.all([loadRows(), loadCampaigns()]);
     setWorkBusy(null);
