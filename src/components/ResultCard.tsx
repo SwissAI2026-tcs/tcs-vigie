@@ -1,5 +1,10 @@
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { ExternalLink, Info, OctagonX, Shield, Smartphone, TriangleAlert, Volume2, VolumeX } from 'lucide-react';
 import type { Dict } from '../lib/i18n';
+import { langFromPath } from '../lib/langFromPath';
+import { loadSnapshot } from '../lib/threatSnapshot';
+import { threatListsUpdatedLabel } from '../lib/feedDate';
 import type { RiskResult } from '../lib/risk';
 import { nextSteps } from '../lib/risk';
 import type { DecodedPayload } from '../lib/decode';
@@ -68,6 +73,25 @@ export default function ResultCard({ t, payload, risk, ai, extractedText, voiceM
   // fields — Ruth shouldn't have to scroll past the IBAN to reach "Que faire".
   const actionFirst = risk.tier !== 'low';
   const appHandoff = resolveAppHandoff(payload, risk);
+
+  // Issue #7: freshness of the offline threat snapshot (shown only when one
+  // exists). loadSnapshot re-verifies signed envelopes on every call.
+  const lang = langFromPath(useLocation().pathname);
+  const [snapshotSavedAt, setSnapshotSavedAt] = useState<number | null>(null);
+  useEffect(() => {
+    let active = true;
+    void loadSnapshot().then((snap) => {
+      if (active) setSnapshotSavedAt(snap.savedAt);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+  const freshnessLabel = threatListsUpdatedLabel(
+    snapshotSavedAt,
+    lang,
+    (key) => (t as unknown as Record<string, string>)[key] ?? key,
+  );
 
   const fieldsGrid = (
     <div className="grid gap-3">
@@ -213,6 +237,10 @@ export default function ResultCard({ t, payload, risk, ai, extractedText, voiceM
       {actionFirst ? stepsCard : extractedDetails}
       {actionFirst ? fieldsGrid : whyCard}
       {actionFirst ? extractedDetails : stepsCard}
+
+      {freshnessLabel && (
+        <p className="text-center text-xs font-semibold text-slate-500 px-2">{freshnessLabel}</p>
+      )}
     </div>
   );
 }

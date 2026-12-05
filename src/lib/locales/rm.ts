@@ -222,6 +222,7 @@ export const rm: Dict = {
   radarTrendUp: 'augmentand',
   radarTrendDown: 'reducend',
   radarOfflineStale: 'Senza connectiun \u2014 datots da l\u2019ultim chargiada.',
+  threatListsUpdated: 'Listas da smanats actualisadas {when}',
   radarCountLegend: 'Ils demonstratifs inditgeschan ellasuntas.',
   radarMapLabel: 'Charta da la Svizra cun zonas d\u2019avertiment',
   radarVerifyHint: 'Vus provigns dal Radar — scannein Vus l\u2019element segnalà per intercurir sch\u2019i sa tracti da l\u2019medem.',

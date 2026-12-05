@@ -220,6 +220,7 @@ export const fr: Dict = {
   radarTrendUp: 'en hausse',
   radarTrendDown: 'en baisse',
   radarOfflineStale: 'Hors ligne \u2014 donn\u00e9es du dernier chargement.',
+  threatListsUpdated: 'Listes de menaces mises \u00e0 jour {when}',
   radarCountLegend: 'Les chiffres indiquent des personnes.',
   radarMapLabel: 'Carte de Suisse avec les zones d\u2019alerte',
   radarVerifyHint: 'Vous venez du Radar — scannez l\u2019élément signalé pour vérifier qu\u2019il s\u2019agit du même.',
