@@ -12,7 +12,8 @@ import { playVerdictCue } from '../lib/audioFeedback';
 import { buildRadarArtifact, REGIONS } from '../lib/privacy';
 import { lookupRadarHit, submitReport, matchProviderAlerts, recordScanEvent } from '../lib/radar';
 import type { ProviderAlert } from '../lib/radar';
-import { runForensics } from '../engine/forensicAnalyzer';
+import { runForensics, analyzeContactDomainFlags } from '../engine/forensicAnalyzer';
+import type { ForensicFlag } from '../engine/forensicAnalyzer';
 import { runAiAnalysis, analyzeImage, transcribeAudio, speakWithCloud, resolveShortLink } from '../lib/ai';
 import type { AiAnalysis } from '../lib/ai';
 import { getVoiceMode, speak, stopSpeech, useVoiceMode } from '../lib/voice';
@@ -26,6 +27,7 @@ import { findAppHandoffProvider } from '../lib/appHandoff';
 import CameraScanner from '../components/CameraScanner';
 import ResultCard from '../components/ResultCard';
 import { extractPdf, warmPdfAssets } from '../lib/pdfExtract';
+import type { PdfSignals } from '../lib/pdfExtract';
 import { recordScan } from '../lib/progress';
 
 type Stage = 'input' | 'context' | 'result';
@@ -63,7 +65,8 @@ interface Analysis {
   expecting: boolean | null;
   providerAlerts: ProviderAlert[];
   forensicDetails: string[];
-  pdfTamper: 'modified_after_creation' | 'suspicious_producer' | null;
+  pdfFlags: ForensicFlag[];
+  pdfSpecimen: boolean;
   gps: { lat: number; lon: number } | null;
 }
 
@@ -289,7 +292,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
     };
   }, []);
 
-  const runAnalysis = useCallback(async (payload: DecodedPayload, extractedText: string | null = null, pdfTamper: Analysis['pdfTamper'] = null, source: 'pdf' | 'demo' | null = null) => {
+  const runAnalysis = useCallback(async (payload: DecodedPayload, extractedText: string | null = null, pdf: PdfSignals | null = null, source: 'pdf' | 'demo' | null = null) => {
     try {
       sessionStorage.removeItem(EVIDENCE_KEY);
     } catch {
@@ -332,6 +335,16 @@ export default function ScanView({ lang }: { lang: Lang }) {
       rootDomain: payload.url?.rootDomain,
       iid: payload.qrBill ? payload.qrBill.fields.iban.slice(4, 9) : null,
     });
+
+    // PDF integrity + contact-domain signals (issue #3): tamper ids and the
+    // neutral specimen mark come from the file itself; contact domains are
+    // checked against the same active alerts used for URL forensics.
+    const pdfFlags: ForensicFlag[] = [];
+    if (pdf) {
+      for (const id of pdf.tamper) pdfFlags.push({ id, severity: 'medium' });
+      if (pdf.specimen) pdfFlags.push({ id: 'pdf_specimen', severity: 'low' });
+      pdfFlags.push(...analyzeContactDomainFlags(pdf.contactDomains, alerts));
+    }
 
     const artifact = buildRadarArtifact({
       kind: payload.kind,
@@ -377,7 +390,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
         ai.flags = [...ai.flags, 'prompt_injection'];
       }
     }
-    if (pdfTamper) forensics.flags.push({ id: pdfTamper, severity: 'medium' });
+    forensics.flags.push(...pdfFlags);
 
     const riskInput = {
       kind: payload.kind,
@@ -402,7 +415,8 @@ export default function ScanView({ lang }: { lang: Lang }) {
       expecting: null,
       providerAlerts: matchedAlerts,
       forensicDetails: forensics.flags.map((f) => (f.detail ? `${f.id}:${f.detail}` : f.id)),
-      pdfTamper,
+      pdfFlags,
+      pdfSpecimen: !!pdf?.specimen,
       gps: null,
     };
     setAnalysis(next);
@@ -467,7 +481,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
         isParkingish: analysis.payload.kind === 'parking_url',
         gps,
       });
-      if (analysis.pdfTamper) forensics.flags.push({ id: analysis.pdfTamper, severity: 'medium' });
+      forensics.flags.push(...(analysis.pdfFlags || []));
       forensicDetails = forensics.flags.map((f) => (f.detail ? `${f.id}:${f.detail}` : f.id));
     }
 
@@ -595,7 +609,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
       isParkingish: analysis.payload.kind === 'parking_url',
       gps,
     });
-    if (analysis.pdfTamper) forensics.flags.push({ id: analysis.pdfTamper, severity: 'medium' });
+    forensics.flags.push(...(analysis.pdfFlags || []));
     const forensicDetails = forensics.flags.map((f) => (f.detail ? `${f.id}:${f.detail}` : f.id));
     const updated = assessRisk({
       kind: analysis.payload.kind,
@@ -710,7 +724,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
       return;
     }
     if (outcome.payload) {
-      void runAnalysis(outcome.payload, outcome.text, outcome.tamper, 'pdf');
+      void runAnalysis(outcome.payload, outcome.text, outcome.pdf, 'pdf');
       return;
     }
     // Image-only (scanned) PDF: read page 1 with the vision model when online,
@@ -733,7 +747,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
         return;
       }
       const text = vision.analysis.text.trim();
-      await runAnalysis({ raw: text, qrBill: null, url: null, kind: 'sms' as const }, text, null, 'pdf');
+      await runAnalysis({ raw: text, qrBill: null, url: null, kind: 'sms' as const }, text, outcome.pdf, 'pdf');
       return;
     }
     const text = (outcome.text || '').trim();
@@ -742,7 +756,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
       return;
     }
     // Text extracted but no QR payload: treat the notice text as an SMS.
-    await runAnalysis({ raw: text, qrBill: null, url: null, kind: 'sms' as const }, text, null, 'pdf');
+    await runAnalysis({ raw: text, qrBill: null, url: null, kind: 'sms' as const }, text, outcome.pdf, 'pdf');
   };
 
   const onAudio = async (file: File) => {
@@ -1243,6 +1257,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
               extractedText={analysis.extractedText}
               voiceMode={voiceMode}
               speaking={speaking}
+              pdfSpecimen={analysis.pdfSpecimen}
               onSpeak={() => void handleSpeak()}
               onStopSpeak={handleStopSpeak}
             />

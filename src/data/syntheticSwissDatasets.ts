@@ -77,6 +77,19 @@ export const OFFICIAL_PAYMENT_DOMAINS = [
   'paybyphone.ch', 'parkingpay.ch', 'easypark.ch', 'twint.ch', 'post.ch', 'sbb.ch',
 ];
 
+// Known Swiss brand/company domains for the offline PDF contact-domain
+// lookalike check (issue #3). Complements OFFICIAL_PAYMENT_DOMAINS with major
+// Swiss consumer brands; the last two are fictional demo-specimen brands
+// (demo/README.md) so the demo PDFs exercise the lookalike path offline.
+export const KNOWN_BRAND_DOMAINS = [
+  ...OFFICIAL_PAYMENT_DOMAINS,
+  ...PARKING_ZONES.flatMap((z) => z.officialDomains),
+  'postfinance.ch', 'swisscom.ch', 'bluewin.ch', 'sunrise.ch', 'salt.ch',
+  'ubs.com', 'raiffeisen.ch', 'migros.ch', 'coop.ch', 'digitec.ch', 'galaxus.ch',
+  'tcs.ch', 'admin.ch',
+  'mobileprovider.example', 'pay.parkleman.example',
+];
+
 // Amount z-score outlier check vs. the matched biller's sector/amount baseline (FR-1.3).
 export function amountZScore(biller: SwissBiller, amount: number): number {
   const [lo, hi] = biller.amountRange;

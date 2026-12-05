@@ -143,6 +143,7 @@ export interface Dict {
   tryDemo: string;
   demoBill: string;
   demoParking: string;
+  pdfSpecimenBadge: string;
   reason_short: Record<string, string>;
   step: Record<string, string>;
   adminTitle: string;

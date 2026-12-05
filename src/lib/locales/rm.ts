@@ -145,9 +145,15 @@ export const rm: Dict = {
   tryDemo: 'Provar in exempel',
   demoBill: 'Factura QR manipulada',
   demoParking: 'QR da parkar suspect',
+  pdfSpecimenBadge: 'Specimen da demonstraziun',
   reason_short: {
     'modified_after_creation': 'Document PDF midà suenter sia creaziun',
     'suspicious_producer': 'PDF creà cun ina utensila online nunusada',
+    'pdf_eof_revisions': 'Il PDF è vegniù salvà danov suenter sia creaziun (actualisaziun incrementala) — il cuntenut ha pudì davartir suenter.',
+    'pdf_producer_mismatch': 'Las metadatas dal productur PDF differenzieschan tranter document e bloc XMP — pussaivla modifica suenter la creaziun.',
+    'pdf_specimen': 'Document specimen da demonstraziun — example sintetic, ingia fishes vera.',
+    'contact_domain_scam': 'Ina adressa da contact en quest document correspunda a in domain annunzià sco sfradament.',
+    'contact_domain_lookalike': 'Ina adressa da contact en quest document imitescha in domain da marca enconuschent — phishing pussaivel.',
 
     iban_bad: 'La controlla matematica da l\u2019IBAN na funcziuna betg — quest conto existsa probablamain betg en questa furma.',
     qrr_bad: 'La referenza da pajament QR n\u2019è betg valida ( cifra da controllu fallada).',
