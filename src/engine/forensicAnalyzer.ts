@@ -107,10 +107,14 @@ export function analyzeUrlForensics(input: UrlForensicsInput): ForensicFlag[] {
   const { url, gps, isParkingish } = input;
   const host = url.rootDomain || '';
 
-  // Shannon entropy of the full host + path (random-looking domains).
-  const entropy = shannonEntropy(host + (url.url.split(host)[1] || ''));
-  if (entropy > 4.2) {
-    flags.push({ id: 'entropy_high', severity: 'medium', detail: entropy.toFixed(2) });
+  // Shannon entropy of the full host + path (random-looking unknown domains).
+  // Skip for allowlisted domains because legitimate TWINT / parking QR URLs
+  // carry opaque session/paylink tokens in their path or query string.
+  if (!url.onAllowlist) {
+    const entropy = shannonEntropy(host + (url.url.split(host)[1] || ''));
+    if (entropy > 4.2) {
+      flags.push({ id: 'entropy_high', severity: 'medium', detail: entropy.toFixed(2) });
+    }
   }
 
   // Punycode / homoglyph detection.

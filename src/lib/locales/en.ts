@@ -353,4 +353,6 @@ export const en: Dict = {
   regionRequired: 'Choose your region to continue.',
   checkingArea: 'Checking your area…',
   youAnswered: 'You answered:',
+  openAppButton: 'Open in {app}',
+  openAppHint: 'Opens the verified official link ({host}). If the {app} app is installed, your phone will open it automatically.',
 };

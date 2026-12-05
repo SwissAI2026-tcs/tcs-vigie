@@ -353,4 +353,6 @@ export const rm: Dict = {
   regionRequired: 'Tscherna tia regiun per cuntinuar.',
   checkingArea: 'Check da tia zona…',
   youAnswered: 'Ti has respundu:',
+  openAppButton: 'Avrir en {app}',
+  openAppHint: 'Avra la colliaziun uffiziala verifitgada ({host}). Sche l\u2019app {app} è installada, la avra Voss telefon automaticamain.',
 };

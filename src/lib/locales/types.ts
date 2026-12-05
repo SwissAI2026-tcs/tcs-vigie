@@ -290,4 +290,6 @@ export interface Dict {
   regionRequired: string;
   checkingArea: string;
   youAnswered: string;
+  openAppButton: string;
+  openAppHint: string;
 }

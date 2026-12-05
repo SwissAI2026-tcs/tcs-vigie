@@ -20,6 +20,7 @@ import { getActiveAlerts } from '../lib/threatSnapshot';
 import { sanitizeForAi } from '../lib/promptInjection';
 import { queueReport, flushOutbox, getQueuedCount, type OutboxReport } from '../lib/outbox';
 import { getConsent, setConsent } from '../lib/consent';
+import { findAppHandoffProvider } from '../lib/appHandoff';
 import CameraScanner from '../components/CameraScanner';
 import ResultCard from '../components/ResultCard';
 import { extractPdf, warmPdfAssets } from '../lib/pdfExtract';
@@ -306,8 +307,17 @@ export default function ScanView({ lang }: { lang: Lang }) {
       ? (hit?.artifact_hash === expectedRadarHash ? 'match' : 'different')
       : null;
 
+    const isPureCleanAllowlistedUrl =
+      !!payload.url &&
+      payload.url.onAllowlist &&
+      payload.url.isHttps &&
+      !payload.url.isShortener &&
+      payload.raw.trim() === payload.url.url.trim() &&
+      matchedAlerts.length === 0 &&
+      !forensics.flags.some((f) => f.severity === 'high' || f.severity === 'medium');
+
     let ai: AiAnalysis | null = null;
-    if (!offlineRef.current && payload.kind !== 'qr_bill') {
+    if (!offlineRef.current && payload.kind !== 'qr_bill' && !isPureCleanAllowlistedUrl) {
       setBusy(extractedText ? 'image' : 'cloud');
       // Prompt-injection hygiene: strip hidden chars / injected instructions
       // BEFORE any LLM call and surface the flag locally.
@@ -993,7 +1003,9 @@ export default function ScanView({ lang }: { lang: Lang }) {
                 )}
               </div>
               <h2 className="mt-4 font-display text-2xl font-extrabold leading-snug text-slate-900 text-balance">
-                {analysis.payload.kind === 'qr_bill' || analysis.payload.kind === 'parking_url' ? t.contextQuestion : t.contextQuestionMsg}
+                {analysis.payload.kind === 'qr_bill' || analysis.payload.kind === 'parking_url' || !!findAppHandoffProvider(analysis.payload.url?.rootDomain)
+                  ? t.contextQuestion
+                  : t.contextQuestionMsg}
               </h2>
               {(analysis.payload.kind === 'parking_url' || analysis.payload.kind === 'url') && (
                 <p className="mt-3 text-sm font-semibold text-slate-500 flex items-center justify-center gap-1.5">

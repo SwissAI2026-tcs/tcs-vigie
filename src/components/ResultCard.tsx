@@ -1,9 +1,10 @@
-import { AlertTriangle, CheckCircle2, HelpCircle, ShieldCheck, Volume2, VolumeX } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ExternalLink, HelpCircle, ShieldCheck, Smartphone, Volume2, VolumeX } from 'lucide-react';
 import type { Dict } from '../lib/i18n';
 import type { RiskResult } from '../lib/risk';
 import { nextSteps } from '../lib/risk';
 import type { DecodedPayload } from '../lib/decode';
 import type { AiAnalysis } from '../lib/ai';
+import { resolveAppHandoff } from '../lib/appHandoff';
 
 interface Props {
   t: Dict;
@@ -54,6 +55,7 @@ export default function ResultCard({ t, payload, risk, ai, extractedText, voiceM
   // On caution/danger the explanation and next steps matter more than the raw
   // fields — Ruth shouldn't have to scroll past the IBAN to reach "Que faire".
   const actionFirst = risk.tier !== 'low';
+  const appHandoff = resolveAppHandoff(payload, risk);
 
   const fieldsGrid = (
     <div className="grid gap-3">
@@ -173,6 +175,25 @@ export default function ResultCard({ t, payload, risk, ai, extractedText, voiceM
           {risk.tier === 'low' ? t.riskLowDesc : risk.tier === 'uncertain' ? t.riskUncertainDesc : t.riskHighDesc}
         </p>
       </div>
+
+      {appHandoff && (
+        <div className="rounded-2xl bg-white border-2 border-verdict-safe/40 p-4 space-y-2.5">
+          <a
+            href={appHandoff.href}
+            rel="noopener noreferrer"
+            className="flex w-full items-center justify-center gap-3 rounded-xl bg-brand-700 text-white px-5 py-4 text-xl font-bold hover:bg-brand-800 active:scale-[0.99] transition shadow-sm"
+          >
+            <Smartphone size={22} className="flex-shrink-0" />
+            <span>{t.openAppButton.replace('{app}', appHandoff.provider.appName)}</span>
+            <ExternalLink size={20} className="flex-shrink-0" />
+          </a>
+          <p className="text-sm text-slate-600 leading-snug text-center">
+            {t.openAppHint
+              .replace('{app}', appHandoff.provider.appName)
+              .replace('{host}', appHandoff.hostname)}
+          </p>
+        </div>
+      )}
 
       {actionFirst ? whyCard : fieldsGrid}
       {actionFirst ? stepsCard : extractedDetails}

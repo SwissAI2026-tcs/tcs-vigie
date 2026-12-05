@@ -1,6 +1,7 @@
 // Swiss parking / payment operator allowlist for offline quishing checks.
 const ALLOWED_ROOT_DOMAINS = new Set([
   'parkingpay.ch',
+  'paybyphone.ch',
   'parknow.ch',
   'twint.ch',
   'swissparking.ch',
