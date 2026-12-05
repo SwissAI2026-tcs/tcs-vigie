@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { CheckCircle2, Medal, RotateCcw, Target, Volume2, XCircle } from 'lucide-react';
 import type { Dict, Lang } from '../lib/i18n';
 import { speakFallback, stopSpeech, useVoiceMode } from '../lib/voice';
+import { playGymCue } from '../lib/audioFeedback';
 
 interface Props {
   lang: Lang;
@@ -73,6 +74,7 @@ export default function ScamGym({ lang, t }: Props) {
     const explain = t[`gymExplain${index + 1}` as keyof Dict] as string;
     setPicked(choice);
     setFeedback(ok ? 'correct' : 'wrong');
+    playGymCue(ok ? 'correct' : 'wrong');
     if (ok) {
       setCorrectCount((c) => c + 1);
       if (voiceMode) void speakFallback(`${t.gymCorrect} ${explain}`, lang);
