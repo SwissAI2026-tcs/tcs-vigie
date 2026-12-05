@@ -169,20 +169,20 @@ function Shell() {
   return (
     <div className="min-h-screen bg-slate-50">
       <header className="bg-brand-950 text-white sticky top-0 z-40 border-b border-white/10">
-        <div className="max-w-xl mx-auto px-4 pt-4 pb-3 flex items-center gap-2.5">
+        <div className="max-w-xl mx-auto px-4 pt-4 pb-3 flex flex-wrap items-center gap-x-2.5 gap-y-2">
           <div className="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center flex-shrink-0">
             <ShieldAlert size={22} />
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1 basis-36">
             <h1 className="font-display text-2xl font-extrabold leading-tight">{t.appName}</h1>
-            <p className="text-sm text-brand-200 truncate">{t.tagline}</p>
+            <p className="hidden min-[400px]:block text-sm text-brand-200 truncate">{t.tagline}</p>
           </div>
           <ConfigMenu
             t={t}
             lang={lang}
             onLangChange={(l) => navigate(`/${l}/${view}`, { replace: true })}
           />
-          <span className={`flex items-center gap-1 text-sm font-bold px-2 py-1 rounded-full ${!online ? 'bg-verdict-caution/40 text-white' : 'bg-verdict-safe/40 text-white'}`}>
+          <span className={`flex items-center gap-1 text-sm font-bold px-2 py-1 rounded-full ${!online ? 'bg-verdict-caution-soft text-verdict-caution-deep' : 'bg-verdict-safe-soft text-verdict-safe'}`}>
             {!online ? <WifiOff size={12} /> : <Wifi size={12} />}
             {!online ? t.offline : t.online}
           </span>
@@ -196,7 +196,7 @@ function Shell() {
         {view === 'info' && <InfoView t={t} />}
       </main>
 
-      <nav className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      <nav className="fixed bottom-0 inset-x-0 z-40 bg-paper border-t border-taupe-light" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <div className="max-w-xl mx-auto grid grid-cols-4">
           {tabs.map((tab) => {
             const Icon = tab.icon;

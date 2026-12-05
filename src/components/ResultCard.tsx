@@ -146,7 +146,7 @@ export default function ResultCard({ t, payload, risk, ai, extractedText, speaki
   return (
     <div className="animate-slide-up space-y-4">
       <div className={`rounded-2xl border border-taupe-light ${tier.card} p-5`}>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <span className={`${tier.badge} text-white rounded-full p-2`}>
             <TierIcon size={28} strokeWidth={2.4} />
           </span>

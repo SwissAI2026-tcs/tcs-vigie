@@ -13,8 +13,20 @@ export default function ConfigMenu({
   onLangChange: (l: Lang) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
   const consent = useConsent();
+
+  // Position the panel in the viewport, not relative to the trigger: on
+  // narrow screens a right-anchored dropdown renders off-canvas.
+  useEffect(() => {
+    if (!open || !btnRef.current) return;
+    const r = btnRef.current.getBoundingClientRect();
+    const w = Math.min(320, window.innerWidth - 16);
+    const left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 8));
+    setPos({ left, top: r.bottom + 8 });
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -24,17 +36,21 @@ export default function ConfigMenu({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);
     };
+    const onScroll = () => setOpen(false);
     document.addEventListener('pointerdown', onDown);
     document.addEventListener('keydown', onKey);
+    window.addEventListener('scroll', onScroll, true);
     return () => {
       document.removeEventListener('pointerdown', onDown);
       document.removeEventListener('keydown', onKey);
+      window.removeEventListener('scroll', onScroll, true);
     };
   }, [open]);
 
   return (
     <div ref={ref} className="relative ml-auto">
       <button
+        ref={btnRef}
         onClick={() => setOpen((v) => !v)}
         aria-label={t.settingsLabel}
         aria-expanded={open}
@@ -50,8 +66,11 @@ export default function ConfigMenu({
         )}
       </button>
 
-      {open && (
-        <div className="absolute right-0 top-full mt-2 w-80 max-w-[calc(100vw-2rem)] max-h-[70dvh] overflow-y-auto rounded-2xl bg-white text-slate-900 shadow-xl border border-slate-200 p-4 z-50">
+      {open && pos && (
+        <div
+          className="fixed z-50 overflow-y-auto rounded-2xl bg-white text-slate-900 shadow-xl border border-slate-200 p-4"
+          style={{ left: pos.left, top: pos.top, width: 'min(20rem, calc(100vw - 1rem))', maxHeight: '70dvh' }}
+        >
           <label className="block text-sm font-bold uppercase tracking-wide text-slate-500">
             {t.languageLabel}
           </label>

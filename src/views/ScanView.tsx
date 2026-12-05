@@ -112,6 +112,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
   const pdfRef = useRef<HTMLInputElement>(null);
   const audioRef = useRef<HTMLInputElement>(null);
   const [speaking, setSpeaking] = useState(false);
+  const speakSeq = useRef(0);
   const [recording, setRecording] = useState(false);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -418,6 +419,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
 
   const handleSpeak = async () => {
     if (!analysis) return;
+    const seq = ++speakSeq.current;
     setSpeaking(true);
     const tierLabel = analysis.risk.tier === 'low' ? t.riskLow : analysis.risk.tier === 'uncertain' ? t.riskUncertain : t.riskHigh;
     const fields = analysis.payload.qrBill
@@ -435,10 +437,11 @@ export default function ScanView({ lang }: { lang: Lang }) {
     if (!navigator.onLine || gsw) cloud = null;
     else cloud = await speakWithCloud(summaryText, lang).catch(() => null);
     await speak(summaryText, gsw ? 'de' : lang, cloud);
-    setSpeaking(false);
+    if (seq === speakSeq.current) setSpeaking(false);
   };
 
   const handleStopSpeak = () => {
+    speakSeq.current += 1;
     stopSpeech();
     setSpeaking(false);
   };
@@ -488,7 +491,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
   const buildEvidence = () => {
     if (!analysis) return null;
     return {
-      date: new Date().toISOString(),
+      date: new Date().toLocaleString(locale, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
       kind: analysis.payload.kind,
       risk: analysis.risk.tier,
       flags: analysis.risk.reasons.map((r) => r.id),
@@ -734,7 +737,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
           <div className="space-y-4">
             <div>
               <h2 className="font-display text-2xl font-extrabold text-slate-900 text-balance">{t.scanTitle}</h2>
-              <p className="mt-1 text-slate-600 leading-snug">{t.scanHelp}</p>
+              <p className="mt-1 text-slate-600 leading-snug text-balance">{t.scanHelp}</p>
             </div>
 
             <div className="grid gap-3">
@@ -779,7 +782,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
                 <ChevronDown size={22} className="text-slate-500 transition-transform group-open:rotate-180 flex-shrink-0" />
               </summary>
               <div className="grid gap-3 px-5 pb-5">
-                <div className="flex gap-3 min-w-0">
+                <div className="grid grid-cols-1 min-[380px]:grid-cols-3 gap-3 min-w-0">
                   <input
                     ref={pdfRef}
                     type="file"
@@ -829,7 +832,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
                     aria-pressed={recording}
                     className={`flex items-center justify-center gap-2 rounded-2xl px-4 min-w-0 transition active:scale-[0.99] ${
                       recording
-                        ? 'bg-verdict-danger text-white animate-pulse shadow-md shadow-verdict-danger/30'
+                        ? 'bg-verdict-danger text-white motion-safe:animate-pulse shadow-md shadow-verdict-danger/30'
                         : 'bg-white border-2 border-slate-200 hover:border-verdict-danger/60'
                     }`}
                   >
@@ -841,7 +844,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
                     ) : (
                       <>
                         <span className="relative flex h-6 w-6 items-center justify-center flex-shrink-0">
-                          <span className="absolute inline-flex h-6 w-6 rounded-full bg-verdict-danger animate-ping opacity-60" />
+                          <span className="absolute inline-flex h-6 w-6 rounded-full bg-verdict-danger motion-safe:animate-ping opacity-60" />
                           <span className="relative inline-flex h-5 w-5 rounded-full bg-verdict-danger" />
                         </span>
                         <span className="font-bold text-sm text-center">{t.recordButton}</span>
@@ -990,6 +993,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
               {gpsAsk ? (
                 <div className="mt-6 rounded-2xl border-2 border-brand-300 bg-brand-50 p-4 space-y-3">
                   <p className="font-bold text-slate-900">{t.gpsAskTitle}</p>
+                  <p className="text-sm font-semibold text-slate-500 leading-snug">{t.youAnswered} {gpsAsk.answer === true ? t.yes : gpsAsk.answer === false ? t.no : t.notSure}</p>
                   <p className="text-sm font-semibold text-slate-700 leading-snug">{t.gpsAskBody}</p>
                   <div className="grid gap-2.5">
                     <button
@@ -1016,7 +1020,9 @@ export default function ScanView({ lang }: { lang: Lang }) {
                 </div>
               )}
               {contextBusy && (
-                <Loader2 className="animate-spin mx-auto mt-4 text-brand-700" size={22} />
+                <p role="status" className="mt-4 flex items-center justify-center gap-2 text-sm font-semibold text-slate-600">
+                  <Loader2 className="animate-spin flex-shrink-0" size={18} /> {t.checkingArea}
+                </p>
               )}
             </div>
           </div>
@@ -1080,17 +1086,19 @@ export default function ScanView({ lang }: { lang: Lang }) {
                 <h2 className="font-bold text-xl flex items-center gap-2 text-slate-900">
                   <Send size={18} className="text-brand-700" /> {t.reportTitle}
                 </h2>
+                <label htmlFor="report-region" className="block text-sm font-bold text-slate-600">{t.regionLabel}</label>
                 <select
+                  id="report-region"
                   value={region}
                   onChange={(e) => setRegion(e.target.value)}
                   className="w-full rounded-xl border border-slate-300 p-3 text-base font-semibold"
-                  aria-label={t.regionLabel}
                 >
                   <option value="" disabled>{t.regionChoose}</option>
                   {REGIONS.map((r) => (
                     <option key={r.id} value={r.id}>{r.labels[lang]}</option>
                   ))}
                 </select>
+                {!region && <p className="text-sm font-semibold text-slate-500">{t.regionRequired}</p>}
                 {consentAsk && (
                   <div className="rounded-2xl border-2 border-brand-300 bg-brand-50 p-4 space-y-3">
                     <p className="text-sm font-semibold text-slate-800 leading-snug">{t.consentReportHint}</p>

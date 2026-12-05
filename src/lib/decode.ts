@@ -24,6 +24,13 @@ export function decodePayload(raw: string): DecodedPayload | null {
     return { raw: trimmed, qrBill: null, url, kind: url.rootDomain && isParkingish(trimmed) ? 'parking_url' : 'url' };
   }
 
+  // SMS/pasted text often embeds the dangerous link mid-sentence: keep the
+  // full raw message AND attach URL checks so domain/HTTPS evidence surfaces.
+  const embedded = trimmed.match(/(?:https?:\/\/|www\.)[^\s<>"']+/i);
+  if (embedded) {
+    return { raw: trimmed, qrBill: null, url: checkUrl(embedded[0]), kind: isParkingish(trimmed) ? 'parking_url' : 'text' };
+  }
+
   return { raw: trimmed, qrBill: null, url: null, kind: 'text' };
 }
 

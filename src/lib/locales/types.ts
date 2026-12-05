@@ -284,4 +284,7 @@ export interface Dict {
   evHash: string;
   evContact: string;
   regionChoose: string;
+  regionRequired: string;
+  checkingArea: string;
+  youAnswered: string;
 }
