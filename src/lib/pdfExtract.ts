@@ -35,6 +35,13 @@ export function rebuildSpcPayload(text: string): string | null {
     .filter((w) => !/(strasse|str\.|weg|gasse|platz|allee|avenue|route|via|lawful)$/i.test(w) && !/\d/.test(w))
     .join(' ');
 
+  // Best-effort Swiss postcode + town so the rebuilt bill can use the
+  // structured (S) creditor address; fall back to combined (K) when absent.
+  const addrMatch = afterIban.match(/\b([1-9]\d{3})\s+([A-ZÀ-Þ][\p{L}'’.-]+(?:\s+[\p{L}'’.-]+){0,2})/u);
+  const addrType = addrMatch ? 'S' : 'K';
+  const postcode = addrMatch?.[1] || '';
+  const town = addrMatch?.[2]?.trim() || '';
+
   const amount = text.match(/\b(\d{1,9}\.\d{2})\b/)?.[1] || '';
   const currency = text.match(/\b(CHF|EUR)\b/)?.[1] || '';
   const reference = text.match(/\b\d{27}\b/)?.[0] || '';
@@ -45,7 +52,12 @@ export function rebuildSpcPayload(text: string): string | null {
   lines[1] = '0200';
   lines[2] = '1';
   lines[3] = iban;
-  lines[4] = creditorName;
+  lines[4] = addrType;
+  lines[5] = creditorName;
+  if (addrType === 'S') {
+    lines[8] = postcode;
+    lines[9] = town;
+  }
   lines[10] = 'CH';
   lines[18] = amount;
   lines[19] = currency;

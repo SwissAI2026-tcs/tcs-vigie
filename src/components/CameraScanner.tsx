@@ -109,17 +109,17 @@ export default function CameraScanner({ active, onDecode, onError, t }: Props) {
   };
 
   return (
-    <div className="relative rounded-2xl overflow-hidden bg-black aspect-[4/3] w-full">
+    <div className="relative rounded-[20px] overflow-hidden bg-black aspect-[4/3] w-full">
       <video ref={videoRef} playsInline muted className="w-full h-full object-cover" />
-      <div className="absolute inset-8 border-2 border-white/80 rounded-xl pointer-events-none" />
-      <p className="absolute bottom-3 inset-x-3 text-center text-sm font-bold text-white bg-brand-950/70 rounded-lg px-3 py-2">
+      <div className="absolute inset-8 border-2 border-white/90 rounded-[20px] pointer-events-none" />
+      <p className="absolute bottom-3 inset-x-3 text-center text-sm font-bold text-white bg-tcs-blue/90 rounded-[12px] px-3 py-2">
         {t.cameraGuide}
       </p>
       {torchCapable && (
         <button
           onClick={() => void toggleTorch()}
           aria-pressed={torchOn}
-          className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-brand-950/70 text-white text-sm font-bold px-3 py-2 hover:bg-brand-950/90 transition"
+          className="absolute top-3 right-3 flex items-center gap-1.5 rounded-[14px] bg-tcs-yellow text-ink text-sm font-bold px-3.5 py-2 hover:bg-tcs-yellow-hover transition"
         >
           {torchOn ? <FlashlightOff size={16} /> : <Flashlight size={16} />}
           {torchOn ? t.torchOff : t.torchOn}

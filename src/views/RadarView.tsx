@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Radar as RadarIcon, Info, ShieldAlert, Megaphone, TrendingUp, RefreshCw, Filter, WifiOff } from 'lucide-react';
+import { Radar as RadarIcon, Info, OctagonX, TriangleAlert, Megaphone, TrendingUp, RefreshCw, Filter, WifiOff } from 'lucide-react';
 import { LANGS, type Lang, type Dict } from '../lib/i18n';
 import { REGIONS } from '../lib/privacy';
 import { supabase, supabaseConfigured } from '../lib/supabase';
@@ -172,18 +172,18 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
   return (
     <div className="animate-slide-up space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="w-12 h-12 rounded-lg bg-brand-100 flex items-center justify-center flex-shrink-0">
-          <RadarIcon size={26} className="text-brand-800" />
+        <div className="w-12 h-12 rounded-[14px] bg-tcs-blue flex items-center justify-center flex-shrink-0">
+          <RadarIcon size={26} className="text-white" />
         </div>
         <h2 className="font-display text-2xl font-extrabold text-ink min-w-[190px] flex-1 break-words">{t.radarTitle}</h2>
         {isOffline ? (
-          <span className="ml-auto flex items-center gap-1.5 rounded-md border border-verdict-caution/50 bg-verdict-caution-soft px-3 py-2 text-sm font-bold text-verdict-caution-deep">
+          <span className="ml-auto flex items-center gap-1.5 rounded-[12px] border border-tcs-yellow bg-verdict-caution-soft px-3 py-2 text-sm font-bold text-verdict-caution-deep">
             <WifiOff size={14} className="flex-shrink-0" /> {t.offline}
           </span>
         ) : (
           <button
             onClick={() => void load()}
-            className="ml-auto flex items-center gap-1.5 rounded-md border border-taupe bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:border-brand-700 hover:text-brand-800 transition"
+            className="ml-auto flex items-center gap-1.5 rounded-[12px] border-2 border-tcs-blue bg-surface px-3 py-2 text-sm font-bold text-tcs-blue hover:bg-brand-50 transition"
             aria-label={t.radarRefresh}
           >
             <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} /> {t.radarRefresh}
@@ -191,24 +191,24 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
         )}
       </div>
 
-      <div className="flex items-start gap-3 rounded-lg bg-brand-50 border border-brand-200 p-4">
-        <Info size={20} className="text-brand-800 flex-shrink-0 mt-0.5" />
+      <div className="flex items-start gap-3 rounded-[16px] bg-surface border border-border border-l-4 border-l-tcs-blue p-4">
+        <Info size={20} className="text-tcs-blue flex-shrink-0 mt-0.5" />
         <p className="text-sm leading-snug text-ink">{t.radarNote}</p>
       </div>
 
       {isOffline && (
-        <p className="rounded-lg bg-verdict-caution-soft border border-verdict-caution/50 px-4 py-2.5 text-sm font-semibold text-verdict-caution-deep">
+        <p className="rounded-[16px] bg-verdict-caution-soft border border-border border-l-4 border-l-tcs-yellow px-4 py-2.5 text-sm font-semibold text-verdict-caution-deep">
           {t.radarOfflineStale}
         </p>
       )}
 
       {/* Trend context */}
       {trend && (
-        <div className="flex items-center gap-3 rounded-lg bg-white border border-taupe-light p-4">
-          <TrendingUp size={20} className={`flex-shrink-0 ${trend.last7 >= trend.prev7 ? 'text-verdict-danger' : 'text-verdict-safe'}`} />
+        <div className="flex items-center gap-3 rounded-[16px] bg-surface border border-border p-4">
+          <TrendingUp size={20} className={`flex-shrink-0 ${trend.last7 >= trend.prev7 ? 'text-tcs-red' : 'text-tcs-blue'}`} />
           <p className="text-sm font-semibold text-ink min-w-0">
             {t.radarTrend.replace('{last}', String(trend.last7)).replace('{prev}', String(trend.prev7))}
-            <span className={`ml-2 inline-block rounded-md px-2 py-0.5 text-sm font-bold ${trend.last7 >= trend.prev7 ? 'bg-verdict-danger-soft text-verdict-danger-deep' : 'bg-verdict-safe-soft text-brand-800'}`}>
+            <span className={`ml-2 inline-block rounded-[8px] px-2 py-0.5 text-sm font-bold ${trend.last7 >= trend.prev7 ? 'bg-verdict-danger-soft text-tcs-red-deep' : 'bg-brand-50 text-tcs-blue'}`}>
               {trend.last7 >= trend.prev7 ? t.radarTrendUp : t.radarTrendDown}
             </span>
           </p>
@@ -218,16 +218,16 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
       {/* Live cluster totals — all three cards share the same filtered scope */}
       {hits !== null && visible.length > 0 && (
         <div className="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2">
-          <div className="min-w-0 rounded-lg bg-verdict-danger-soft border border-verdict-danger/30 p-3 text-center">
-            <p className="text-2xl font-extrabold text-verdict-danger-deep">{filtered.length}</p>
+          <div className="min-w-0 rounded-[16px] bg-verdict-danger-soft border border-tcs-red/40 p-3 text-center">
+            <p className="text-2xl font-extrabold text-tcs-red-deep">{filtered.length}</p>
             <p className="text-sm font-bold text-ink break-words">{t.radarStatClusters}</p>
           </div>
-          <div className="min-w-0 rounded-lg bg-verdict-danger-soft border border-verdict-danger/30 p-3 text-center">
-            <p className="text-2xl font-extrabold text-verdict-danger-deep">{filtered.reduce((s, h) => s + h.report_count, 0)}</p>
+          <div className="min-w-0 rounded-[16px] bg-verdict-danger-soft border border-tcs-red/40 p-3 text-center">
+            <p className="text-2xl font-extrabold text-tcs-red-deep">{filtered.reduce((s, h) => s + h.report_count, 0)}</p>
             <p className="text-sm font-bold text-ink break-words">{t.radarStatReports}</p>
           </div>
-          <div className="min-w-0 rounded-lg bg-paper border border-taupe-light p-3 text-center">
-            <p className="text-2xl font-extrabold text-ink">{filteredRegionCount}</p>
+          <div className="min-w-0 rounded-[16px] bg-surface border border-border p-3 text-center">
+            <p className="text-2xl font-extrabold text-tcs-blue">{filteredRegionCount}</p>
             <p className="text-sm font-bold text-slate-600 break-words">{t.radarStatCantons}</p>
           </div>
         </div>
@@ -242,12 +242,12 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
           {providerAlerts.map((a) => (
             <div
               key={a.id}
-              className={`rounded-lg border p-4 ${
+              className={`rounded-[16px] border border-border border-l-4 p-4 ${
                 a.severity === 'high'
-                  ? 'bg-verdict-danger-soft border-verdict-danger/40'
+                  ? 'bg-verdict-danger-soft border-l-tcs-red'
                   : a.severity === 'warning'
-                    ? 'bg-verdict-caution-soft border-verdict-caution/50'
-                    : 'bg-paper border-taupe-light'
+                    ? 'bg-verdict-caution-soft border-l-tcs-yellow'
+                    : 'bg-surface border-l-tcs-blue'
               }`}
             >
               <p className="font-bold text-ink">{a.provider_name}</p>
@@ -261,22 +261,22 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
       )}
 
       {hits === null && (
-        <div className="rounded-lg bg-white border border-taupe-light p-6 text-center" role="status" aria-live="polite">
-          <RadarIcon className="mx-auto animate-spin text-brand-700" size={28} />
+        <div className="rounded-[20px] bg-surface border border-border p-6 text-center" role="status" aria-live="polite">
+          <RadarIcon className="mx-auto animate-spin text-tcs-blue" size={28} />
           <p className="mt-3 text-sm font-bold text-slate-600">{t.radarLoading}</p>
         </div>
       )}
 
       {showError && (
-        <div className="rounded-lg bg-verdict-caution-soft border border-verdict-caution/50 p-5" role="alert">
+        <div className="rounded-[20px] bg-verdict-caution-soft border border-border border-l-4 border-l-tcs-yellow p-5" role="alert">
           <div className="flex items-start gap-3">
-            <ShieldAlert size={24} className="text-verdict-caution-deep flex-shrink-0 mt-0.5" />
+            <TriangleAlert size={24} className="text-verdict-caution-deep flex-shrink-0 mt-0.5" />
             <div className="flex-1 min-w-0">
               <p className="font-extrabold text-verdict-caution-deep">{t.radarError}</p>
               {!isOffline && (
                 <button
                   onClick={() => void load()}
-                  className="mt-3 rounded-md bg-verdict-caution-deep text-white font-bold px-4 py-2.5 text-sm hover:bg-verdict-caution active:scale-[0.98] transition"
+                  className="mt-3 rounded-[12px] border-2 border-tcs-blue bg-tcs-yellow text-ink font-bold px-4 py-2.5 text-sm hover:bg-tcs-yellow-hover active:scale-[0.98] transition"
                 >
                   {t.radarRefresh}
                 </button>
@@ -300,18 +300,18 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
             onSelect={setRegionFilter}
           />
           <div className="flex flex-wrap gap-x-4 gap-y-1.5 px-1 text-sm font-semibold text-slate-600">
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-verdict-danger" />{t.radarMapLegendAlert}</span>
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-verdict-safe" />{t.radarMapLegendSafe}</span>
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-taupe-light" />{t.radarMapLegendUncovered}</span>
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-tcs-red" />{t.radarMapLegendAlert}</span>
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-tcs-blue" />{t.radarMapLegendSafe}</span>
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-border border border-slate-400" />{t.radarMapLegendUncovered}</span>
           </div>
         </div>
       )}
 
       {/* Filters: compact labeled selects replacing 15 simultaneous pills */}
       {hits !== null && activeRegions.length > 0 && (
-        <div className="rounded-lg bg-white border border-taupe-light p-4 space-y-3">
+        <div className="rounded-[20px] bg-surface border border-border p-4 space-y-3">
           <p className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-wide text-slate-600">
-            <Filter size={14} className="flex-shrink-0" /> {t.radarFilters}
+            <Filter size={14} className="text-tcs-blue flex-shrink-0" /> {t.radarFilters}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -322,7 +322,7 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
                 id="radar-filter-region"
                 value={regionFilter ?? ''}
                 onChange={(e) => setRegionFilter(e.target.value || null)}
-                className="w-full rounded-md border border-taupe bg-paper px-3 py-2.5 text-base font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-brand-700"
+                className="w-full rounded-[12px] border-2 border-border bg-surface px-3 py-2.5 text-base font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-tcs-blue"
               >
                 <option value="">{t.radarFilterAll}</option>
                 {activeRegions.map((r) => (
@@ -340,7 +340,7 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
                 id="radar-filter-kind"
                 value={kindFilter}
                 onChange={(e) => setKindFilter(e.target.value as KindFilter)}
-                className="w-full rounded-md border border-taupe bg-paper px-3 py-2.5 text-base font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-brand-700"
+                className="w-full rounded-[12px] border-2 border-border bg-surface px-3 py-2.5 text-base font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-tcs-blue"
               >
                 <option value="all">{t.radarFilterAnyKind}</option>
                 {KINDS.map((k) => (
@@ -356,13 +356,13 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
       )}
 
       {hits !== null && visible.length > 0 && filtered.length === 0 && (
-        <div className="rounded-lg bg-white border border-dashed border-taupe p-6 text-center text-slate-600 font-semibold leading-snug">
+        <div className="rounded-[20px] bg-surface border border-dashed border-slate-300 p-6 text-center text-slate-600 font-semibold leading-snug">
           {t.radarFilterEmpty}
         </div>
       )}
 
       {showEmpty && (
-        <div className="rounded-lg bg-white border border-dashed border-taupe p-6 text-center text-slate-600 font-semibold leading-snug">
+        <div className="rounded-[20px] bg-surface border border-dashed border-slate-300 p-6 text-center text-slate-600 font-semibold leading-snug">
           {t.radarEmpty}
         </div>
       )}
@@ -377,9 +377,9 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
         const summary = summaries[h.artifact_hash] || fill(t.radarFallbackSummary, { kind: kindText });
         const when = fmtWhen(h.last_reported_at);
         return (
-          <div key={h.artifact_hash} className="rounded-lg bg-white border border-verdict-danger/40 p-5">
+          <div key={h.artifact_hash} className="rounded-[20px] bg-surface border border-border border-l-4 border-l-tcs-red p-5">
             <div className="flex items-start gap-3">
-              <ShieldAlert size={24} className="text-verdict-danger flex-shrink-0 mt-0.5" />
+              <OctagonX size={24} className="text-tcs-red flex-shrink-0 mt-0.5" />
               <div className="flex-1 min-w-0">
                 <p className="text-lg font-extrabold text-ink leading-snug">{headline}</p>
                 <p className="mt-1.5 text-base text-slate-700 leading-snug text-pretty">{summary}</p>
@@ -389,14 +389,14 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
                     {when ? ` · ${t.radarHitLastReported.replace('{when}', when)}` : ''}
                   </span>
                   {h.region && spikingRegions.has(h.region) && (
-                    <span className="inline-flex items-center rounded-md bg-verdict-danger-soft text-verdict-danger-deep border border-verdict-danger/30 px-2 py-0.5 text-sm font-bold">
+                    <span className="inline-flex items-center rounded-[8px] bg-verdict-danger-soft text-tcs-red-deep border border-tcs-red/40 px-2 py-0.5 text-sm font-bold">
                       <TrendingUp size={12} className="mr-1 flex-shrink-0" />{t.spikeBadge}
                     </span>
                   )}
                 </p>
                 <button
                   onClick={() => navigate(`/${lang}/scan?radar=${h.artifact_hash}`)}
-                  className="mt-3 rounded-md border border-brand-700 bg-paper text-brand-800 font-bold px-4 py-2.5 text-sm hover:bg-brand-50 active:scale-[0.98] transition"
+                  className="mt-3 rounded-[12px] border-2 border-tcs-blue bg-tcs-yellow text-ink font-bold px-4 py-2.5 text-sm hover:bg-tcs-yellow-hover active:scale-[0.98] transition"
                 >
                   {t.radarHitCheckCta}
                 </button>

@@ -306,4 +306,10 @@ export interface Dict {
   gymExplain2: string;
   gymExplain3: string;
   radarFallbackSummary: string;
+  defaultRegionLabel: string;
+  defaultRegionNone: string;
+  regionFromGps: string;
+  regionParkingGpsHint: string;
+  regionUseGps: string;
+  regionGpsFailed: string;
 }

@@ -1,18 +1,19 @@
-// Demo artifacts for the jury flow — a tampered QR-bill with a foreign,
+// Demo artifacts for the jury flow — a tampered QR-bill with a foreign
 // check-digit-invalid IBAN, plus a lookalike parking payment domain.
-// QR-bill payload layout: 1 SPC, 2 version, 3 coding, 4 IBAN, 5-11 creditor,
-// 12-18 ultimate creditor, 19 amount, 20 currency, 21-27 debtor, 28 ref type,
-// 29 reference, 30 message, 31 EPD trailer.
+// QR-bill payload layout (SIX IG v2.4, 0-indexed): 0-2 header, 3 IBAN,
+// 4 address type (S/K), 5-10 creditor, 11-17 ultimate creditor (empty),
+// 18 amount, 19 currency, 20-26 debtor, 27 ref type, 28 reference,
+// 29 message, 30 EPD trailer, 31-33 billing info.
 
 export const DEMO_TAMPERED_BILL = [
   'SPC',
   '0200',
   '1',
-  'DE89370400440532013000', // foreign IBAN, invalid mod-97 check digits
+  'DE89370400440532013000', // foreign IBAN — valid mod-97, non-CH/LI country
+  'S',
   'Muster Garage AG',
   'Hauptstrasse 1',
-  '',
-  '',
+  '1',
   '8000',
   'Zuerich',
   'CH',

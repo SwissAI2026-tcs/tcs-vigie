@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Settings, ShieldCheck, Volume2, VolumeX } from 'lucide-react';
+import { Check, Languages, Settings, Share2, Volume2, VolumeX } from 'lucide-react';
 import { LANGS, type Dict, type Lang } from '../lib/i18n';
 import { setConsent, useConsent } from '../lib/consent';
 import { setVoiceMode, useVoiceMode } from '../lib/voice';
+import { REGIONS } from '../lib/privacy';
+import { setDefaultRegion, useDefaultRegion } from '../lib/region';
 
 export default function ConfigMenu({
   t,
@@ -19,6 +21,7 @@ export default function ConfigMenu({
   const btnRef = useRef<HTMLButtonElement>(null);
   const consent = useConsent();
   const voiceMode = useVoiceMode();
+  const defaultRegion = useDefaultRegion();
 
   // Position the panel in the viewport, not relative to the trigger: on
   // narrow screens a right-anchored dropdown renders off-canvas.
@@ -38,7 +41,10 @@ export default function ConfigMenu({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);
     };
-    const onScroll = () => setOpen(false);
+    const onScroll = (e: Event) => {
+      if (ref.current?.contains(e.target as Node)) return;
+      setOpen(false);
+    };
     document.addEventListener('pointerdown', onDown);
     document.addEventListener('keydown', onKey);
     window.addEventListener('scroll', onScroll, true);
@@ -57,12 +63,12 @@ export default function ConfigMenu({
         aria-label={t.settingsLabel}
         aria-expanded={open}
         aria-haspopup="true"
-        className="relative rounded-xl bg-brand-800/70 border border-brand-600 p-3 text-white hover:bg-brand-700 transition"
+        className="relative rounded-[12px] bg-white border-2 border-white p-2.5 text-tcs-blue hover:bg-tcs-yellow hover:text-ink transition"
       >
         <Settings size={20} />
         {consent === null && (
           <span
-            className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-verdict-caution border-2 border-brand-950"
+            className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-tcs-yellow border-2 border-tcs-blue"
             title={t.consentStatusOff}
           />
         )}
@@ -70,16 +76,17 @@ export default function ConfigMenu({
 
       {open && pos && (
         <div
-          className="fixed z-50 overflow-y-auto rounded-2xl bg-white text-slate-900 shadow-xl border border-slate-200 p-4"
+          className="fixed z-50 overflow-y-auto rounded-[16px] bg-surface text-ink shadow-xl border-2 border-border p-4"
           style={{ left: pos.left, top: pos.top, width: 'min(20rem, calc(100vw - 1rem))', maxHeight: '70dvh' }}
         >
-          <label className="block text-sm font-bold uppercase tracking-wide text-slate-500">
-            {t.languageLabel}
+          <label className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-wide text-slate-600">
+            <Languages size={16} className="text-tcs-blue flex-shrink-0" />
+            <span>{t.languageLabel}</span>
           </label>
           <select
             value={lang}
             onChange={(e) => onLangChange(e.target.value as Lang)}
-            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-base font-semibold bg-white"
+            className="mt-1 w-full rounded-[12px] border-2 border-border px-3 py-3 text-base font-semibold bg-surface text-ink"
             aria-label={t.languageLabel}
           >
             {LANGS.map((l) => (
@@ -87,29 +94,46 @@ export default function ConfigMenu({
             ))}
           </select>
 
-          <div className="mt-4 border-t border-slate-200 pt-4">
+          <div className="mt-4 border-t border-border pt-4">
+            <label htmlFor="config-default-region" className="block text-sm font-bold uppercase tracking-wide text-slate-600">
+              {t.defaultRegionLabel}
+            </label>
+            <select
+              id="config-default-region"
+              value={defaultRegion}
+              onChange={(e) => setDefaultRegion(e.target.value)}
+              className="mt-1 w-full rounded-[12px] border-2 border-border px-3 py-3 text-base font-semibold bg-surface text-ink"
+            >
+              <option value="">{t.defaultRegionNone}</option>
+              {REGIONS.map((r) => (
+                <option key={r.id} value={r.id}>{r.labels[lang]}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="mt-4 border-t border-border pt-4">
             <button
               type="button"
               role="switch"
               aria-checked={voiceMode}
               onClick={() => setVoiceMode(!voiceMode)}
-              className="flex w-full items-center justify-between gap-3 rounded-xl py-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              className="flex w-full items-center justify-between gap-3 rounded-xl py-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tcs-blue"
             >
               <span className="flex items-center gap-2.5 min-w-0">
                 {voiceMode ? (
-                  <Volume2 size={18} className="text-brand-700 flex-shrink-0" />
+                  <Volume2 size={18} className="text-tcs-blue flex-shrink-0" />
                 ) : (
-                  <VolumeX size={18} className="text-slate-400 flex-shrink-0" />
+                  <VolumeX size={18} className="text-slate-500 flex-shrink-0" />
                 )}
                 <span className="min-w-0">
-                  <span className="block text-sm font-bold text-slate-900">{t.voiceModeLabel}</span>
+                  <span className="block text-sm font-bold text-ink">{t.voiceModeLabel}</span>
                   <span className="block text-sm text-slate-600">{voiceMode ? t.voiceModeOn : t.voiceModeOff}</span>
                 </span>
               </span>
               <span
                 aria-hidden="true"
                 className={`relative inline-flex h-7 w-12 flex-shrink-0 items-center rounded-full transition-colors ${
-                  voiceMode ? 'bg-brand-700' : 'bg-slate-300'
+                  voiceMode ? 'bg-tcs-blue' : 'bg-slate-300'
                 }`}
               >
                 <span
@@ -121,10 +145,10 @@ export default function ConfigMenu({
             </button>
           </div>
 
-          <div className="mt-4 border-t border-slate-200 pt-4">
+          <div className="mt-4 border-t border-border pt-4">
             <div className="flex items-center gap-2">
-              <ShieldCheck size={18} className={consent ? 'text-verdict-safe' : 'text-slate-400'} />
-              <p className="text-sm font-bold text-slate-900">
+              <Share2 size={18} className={consent ? 'text-tcs-blue flex-shrink-0' : 'text-slate-500 flex-shrink-0'} />
+              <p className="text-sm font-bold text-ink">
                 {consent ? t.consentStatusOn : t.consentStatusOff}
               </p>
             </div>
@@ -132,19 +156,21 @@ export default function ConfigMenu({
             <div className="mt-3 grid grid-cols-2 gap-2.5">
               <button
                 onClick={() => setConsent(true)}
-                className={`rounded-xl font-bold py-3.5 text-base transition active:scale-[0.99] ${
-                  consent ? 'bg-verdict-safe text-white' : 'bg-white border-2 border-slate-300 text-slate-800 hover:border-verdict-safe'
+                className={`flex items-center justify-center gap-1.5 rounded-[12px] font-bold py-3.5 px-2 text-base transition active:scale-[0.99] ${
+                  consent ? 'border-[3px] border-tcs-blue bg-tcs-yellow text-ink' : 'border-2 border-border bg-surface text-ink hover:border-tcs-blue'
                 }`}
               >
-                {t.consentAllow}
+                <span>{t.consentAllow}</span>
+                {consent ? <Check size={18} className="text-tcs-blue flex-shrink-0" /> : null}
               </button>
               <button
                 onClick={() => setConsent(false)}
-                className={`rounded-xl font-bold py-3.5 text-base transition active:scale-[0.99] ${
-                  consent === false ? 'bg-slate-700 text-white' : 'bg-white border-2 border-slate-300 text-slate-800 hover:border-slate-500'
+                className={`flex items-center justify-center gap-1.5 rounded-[12px] font-bold py-3.5 px-2 text-base transition active:scale-[0.99] ${
+                  consent === false ? 'border-[3px] border-tcs-blue bg-tcs-yellow text-ink' : 'border-2 border-border bg-surface text-ink hover:border-tcs-blue'
                 }`}
               >
-                {t.consentDeny}
+                <span>{t.consentDeny}</span>
+                {consent === false ? <Check size={18} className="text-tcs-blue flex-shrink-0" /> : null}
               </button>
             </div>
           </div>

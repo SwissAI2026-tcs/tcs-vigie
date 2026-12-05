@@ -84,7 +84,7 @@ export default function EscalationSheet({ t, onClose, summary }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="escalation-sheet-title"
-        className="bg-white rounded-t-3xl sm:rounded-3xl border border-taupe-light w-full max-w-lg max-h-[85vh] overflow-y-auto p-6"
+        className="bg-surface rounded-t-[24px] sm:rounded-[24px] border border-border w-full max-w-lg max-h-[85vh] overflow-y-auto p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3">
@@ -92,43 +92,43 @@ export default function EscalationSheet({ t, onClose, summary }: Props) {
             id="escalation-sheet-title"
             className="font-display text-xl font-extrabold flex items-center gap-2 text-ink min-w-0"
           >
-            <FileText className="text-brand-700 flex-shrink-0" />
+            <FileText className="text-tcs-blue flex-shrink-0" />
             <span className="truncate">{t.evidenceTitle}</span>
           </h2>
           <button
             onClick={onClose}
-            className="p-2.5 rounded-md hover:bg-cream text-ink flex-shrink-0"
+            className="p-2.5 rounded-[10px] hover:bg-surface-muted text-ink flex-shrink-0"
             aria-label={t.closeLabel}
           >
             <X size={22} />
           </button>
         </div>
 
-        <pre className="mt-4 whitespace-pre-wrap break-words text-sm bg-paper border border-taupe-light rounded-lg p-4 font-mono leading-relaxed text-ink">
+        <pre className="mt-4 whitespace-pre-wrap break-words text-sm bg-surface-muted border border-border rounded-[16px] p-4 font-mono leading-relaxed text-ink">
           {text}
         </pre>
 
         <div className="mt-4 grid gap-3">
           <button
             onClick={copy}
-            className="w-full rounded-md bg-brand-700 text-white font-bold text-lg py-4 px-4 flex items-center justify-center gap-2 hover:bg-brand-800 active:scale-[0.98] transition"
+            className="w-full rounded-[16px] border-2 border-tcs-blue bg-tcs-yellow text-ink font-bold text-lg py-4 px-4 flex items-center justify-center gap-2 hover:bg-tcs-yellow-hover active:scale-[0.98] transition"
           >
-            <Copy size={20} className="flex-shrink-0" />
+            <Copy size={20} className="text-tcs-blue flex-shrink-0" />
             <span>{t.copySummary}</span>
           </button>
           {copyStatus === 'copied' && (
-            <p role="status" className="text-center text-brand-800 font-semibold text-sm">
+            <p role="status" className="text-center text-tcs-blue font-semibold text-sm">
               {t.evidenceCopied}
             </p>
           )}
           {copyStatus === 'error' && (
-            <p role="alert" className="text-center text-verdict-danger-deep font-semibold text-sm">
+            <p role="alert" className="text-center text-tcs-red-deep font-semibold text-sm">
               {t.evidenceCopyFailed}
             </p>
           )}
           <a
             href="tel:0842144144"
-            className="w-full rounded-md border-2 border-brand-700 text-brand-800 font-bold text-base py-3.5 px-4 flex items-center justify-center gap-2 hover:bg-brand-50 transition"
+            className="w-full rounded-[16px] border-2 border-tcs-blue bg-surface text-tcs-blue font-bold text-base py-3.5 px-4 flex items-center justify-center gap-2 hover:bg-brand-50 transition"
           >
             <Phone size={20} className="flex-shrink-0" />
             <span>{t.callAssista}</span>

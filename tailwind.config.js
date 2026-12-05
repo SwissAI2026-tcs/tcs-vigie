@@ -4,54 +4,63 @@ export default {
   theme: {
     extend: {
       colors: {
-        // TCS Vigie palette — "The Trusted Noticeboard" (see DESIGN.md).
-        // `brand` and `slate` scales are remapped onto the warm paper/green
-        // system so existing utility classes render on-palette.
+        // TCS Vigie palette — extracted from qrcatch (see DESIGN.md).
+        // `brand` and `slate` scales are mapped onto TCS Blue and crisp Swiss
+        // neutral grays so existing utility classes render on-palette.
         brand: {
-          50: '#f4f9ea',
-          100: '#e7f2d1',
-          200: '#d0e5a5',
-          300: '#b3d374',
-          400: '#97bd4b',
-          500: '#7fa632',
-          600: '#69a023', // tcs-green — decorative/large fills
-          700: '#567f22', // tcs-green-deep — interactive: buttons, links, active states (AA on paper/white)
-          800: '#47691a', // hover/active
-          900: '#3a5717',
-          950: '#1b4d47', // pine — high-emphasis surfaces (header)
+          50: '#eef5fc',
+          100: '#dbeafa',
+          200: '#b3d1f0',
+          300: '#80b5e8',
+          400: '#4d94db',
+          500: '#1a6ec4',
+          600: '#004d99',
+          700: '#004d99', // tcs-blue — primary brand chrome & borders
+          800: '#003a73', // tcs-blue-deep — hover/active
+          900: '#002c59',
+          950: '#004d99',
         },
         slate: {
-          50: '#f5f1e9', // paper
-          100: '#ede1cd', // cream
-          200: '#d6cebc', // taupe-light — borders/dividers
-          300: '#cbbba5', // taupe
-          400: '#a3977f',
-          500: '#686868', // helper text — darkened for AA on paper/white
-          600: '#575757', // slate
-          700: '#3a3a3a', // ink-soft
-          800: '#2b2b2b',
-          900: '#222222', // ink
-          950: '#191919',
+          50: '#f2f2f2', // surface-muted
+          100: '#e8e8e8',
+          200: '#d6d6d6', // border
+          300: '#c2c2c2',
+          400: '#8c8c8c',
+          500: '#595959',
+          600: '#4a4a4a',
+          700: '#333333',
+          800: '#242424',
+          900: '#1a1a1a', // ink
+          950: '#111111',
         },
-        paper: '#f5f1e9',
-        cream: '#ede1cd',
-        sand: '#e3ddd3',
-        taupe: '#cbbba5',
-        'taupe-light': '#d6cebc',
-        ink: '#222222',
-        pine: '#1b4d47',
+        'tcs-blue': '#004d99',
+        'tcs-blue-deep': '#003a73',
+        'tcs-yellow': '#ffeb00',
+        'tcs-yellow-hover': '#f2df00',
+        'tcs-red': '#e40000',
+        'tcs-red-deep': '#b80000',
+        surface: '#ffffff',
+        'surface-muted': '#f2f2f2',
+        border: '#d6d6d6',
+        paper: '#f2f2f2',
+        cream: '#e8e8e8',
+        sand: '#e2e2e2',
+        taupe: '#c2c2c2',
+        'taupe-light': '#d6d6d6',
+        ink: '#1a1a1a',
+        pine: '#004d99',
         'signal-yellow': '#ffeb00',
         verdict: {
-          safe: '#567f22',
-          caution: '#b07c00',
-          'caution-deep': '#8a5f00',
-          danger: '#cd0046',
-          'danger-deep': '#a8003a',
+          safe: '#004d99',
+          caution: '#ffeb00',
+          'caution-deep': '#7a5d00',
+          danger: '#e40000',
+          'danger-deep': '#b80000',
         },
-        'verdict-safe-soft': '#eef4e2',
-        'verdict-caution-soft': '#fdf3df',
-        'verdict-danger-soft': '#fdf0f4',
-        'info-blue': '#005aa0',
+        'verdict-safe-soft': '#eef5fc',
+        'verdict-caution-soft': '#fff8cc',
+        'verdict-danger-soft': '#fdecec',
+        'info-blue': '#004d99',
       },
       fontFamily: {
         sans: ['Source Sans 3', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],

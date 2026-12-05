@@ -1,7 +1,7 @@
 import { HashRouter, Route, Routes, useLocation, useNavigate, Navigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import {
-  ShieldAlert, Wifi, WifiOff, ScanLine, Radar as RadarIcon, Dumbbell, Info,
+  Wifi, WifiOff, ScanLine, Radar as RadarIcon, Target, Info,
 } from 'lucide-react';
 import ConfigMenu from './components/ConfigMenu';
 import { LANG_IDS, dict, type Lang } from './lib/i18n';
@@ -60,7 +60,7 @@ function EscalatePage() {
   if (!state) return <Navigate to="/" replace />;
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-surface-muted">
       <main className="max-w-xl mx-auto px-4 py-8">
         <EscalationSheet t={t} summary={state} onClose={() => history.back()} />
       </main>
@@ -154,27 +154,30 @@ function Shell() {
   const tabs = [
     { id: 'scan', label: t.scanTab, icon: ScanLine, path: `${base}/scan` },
     { id: 'radar', label: t.radarTab, icon: RadarIcon, path: `${base}/radar` },
-    { id: 'gym', label: t.gymTab, icon: Dumbbell, path: `${base}/gym` },
+    { id: 'gym', label: t.gymTab, icon: Target, path: `${base}/gym` },
     { id: 'info', label: t.infoTab, icon: Info, path: `${base}/info` },
   ] as const;
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="bg-brand-950 text-white sm:sticky sm:top-0 z-40 border-b border-white/10">
+    <div className="min-h-screen bg-surface-muted">
+      <header className="tcs-header bg-tcs-blue text-white sm:sticky sm:top-0 z-40 border-b border-white/15">
         <div className="max-w-xl mx-auto px-4 pt-4 pb-3 flex flex-wrap items-center gap-x-2.5 gap-y-2">
-          <div className="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center flex-shrink-0">
-            <ShieldAlert size={22} />
+          <div className="w-10 h-10 rounded-[10px] bg-tcs-blue border border-white/25 flex items-center justify-center flex-shrink-0" aria-hidden="true">
+            <svg viewBox="0 0 36 36" className="w-8 h-8">
+              <circle cx="18" cy="18" r="12" fill="none" stroke="#ffeb00" strokeWidth="4" />
+              <circle cx="18" cy="18" r="4" fill="#ffeb00" />
+            </svg>
           </div>
           <div className="min-w-0 flex-1 basis-36">
             <h1 className="font-display text-2xl font-extrabold leading-tight">{t.appName}</h1>
-            <p className="hidden min-[400px]:block text-sm text-brand-200 truncate">{t.tagline}</p>
+            <p className="hidden min-[400px]:block text-sm text-white/85 truncate">{t.tagline}</p>
           </div>
           <ConfigMenu
             t={t}
             lang={lang}
             onLangChange={(l) => navigate(`/${l}/${view}`, { replace: true })}
           />
-          <span className={`flex items-center gap-1 text-sm font-bold px-2 py-1 rounded-full ${!online ? 'bg-verdict-caution-soft text-verdict-caution-deep' : 'bg-verdict-safe-soft text-verdict-safe'}`}>
+          <span className={`flex items-center gap-1 text-sm font-bold px-2.5 py-1 rounded-full ${!online ? 'bg-tcs-yellow text-ink' : 'bg-white/15 text-white border border-white/30'}`}>
             {!online ? <WifiOff size={12} /> : <Wifi size={12} />}
             {!online ? t.offline : t.online}
           </span>
@@ -188,7 +191,7 @@ function Shell() {
         {view === 'info' && <InfoView t={t} />}
       </main>
 
-      <nav className="fixed bottom-0 inset-x-0 z-40 bg-paper border-t border-taupe-light" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      <nav className="fixed bottom-0 inset-x-0 z-40 bg-surface border-t-2 border-border" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <div className="max-w-xl mx-auto grid grid-cols-4">
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -198,9 +201,9 @@ function Shell() {
                 key={tab.id}
                 onClick={() => navigate(tab.path)}
                 aria-current={active ? 'page' : undefined}
-                className={`flex flex-col items-center gap-0.5 py-3 px-1 text-sm font-bold transition min-w-0 ${active ? 'text-brand-800 shadow-[inset_0_3px_0_0_#47691a]' : 'text-slate-600 hover:text-slate-800'}`}
+                className={`flex flex-col items-center justify-center gap-1 min-h-[68px] py-2.5 px-1 text-sm font-bold transition min-w-0 ${active ? 'bg-tcs-yellow text-ink' : 'bg-surface text-ink hover:bg-surface-muted'}`}
               >
-                <Icon size={24} strokeWidth={active ? 2.6 : 2} />
+                <Icon size={26} className="text-tcs-blue flex-shrink-0" strokeWidth={active ? 2.4 : 2} />
                 <span className="whitespace-normal break-words max-w-full leading-tight text-center">{tab.label}</span>
               </button>
             );

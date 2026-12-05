@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, ExternalLink, HelpCircle, ShieldCheck, Smartphone, Volume2, VolumeX } from 'lucide-react';
+import { ExternalLink, Info, OctagonX, Shield, Smartphone, TriangleAlert, Volume2, VolumeX } from 'lucide-react';
 import type { Dict } from '../lib/i18n';
 import type { RiskResult } from '../lib/risk';
 import { nextSteps } from '../lib/risk';
@@ -20,30 +20,42 @@ interface Props {
 
 const TIER_STYLE = {
   low: {
-    card: 'border-l-4 border-l-verdict-safe bg-verdict-safe-soft',
-    text: 'text-brand-800',
-    icon: CheckCircle2,
-    badge: 'bg-verdict-safe',
+    card: 'border-2 border-tcs-blue bg-surface text-ink',
+    eyebrow: 'text-tcs-blue',
+    title: 'text-ink',
+    desc: 'text-ink',
+    icon: Shield,
+    badge: 'h-14 w-14 rounded-full border-2 border-tcs-blue bg-white text-tcs-blue flex items-center justify-center',
+    iconSize: 28,
+    voiceBtn: 'border-2 border-tcs-blue bg-tcs-yellow text-ink hover:bg-tcs-yellow-hover',
   },
   uncertain: {
-    card: 'border-l-4 border-l-verdict-caution bg-verdict-caution-soft',
-    text: 'text-verdict-caution-deep',
-    icon: HelpCircle,
-    badge: 'bg-verdict-caution',
+    card: 'bg-tcs-yellow text-ink warning-enter',
+    eyebrow: 'text-ink/80',
+    title: 'text-ink',
+    desc: 'text-ink',
+    icon: TriangleAlert,
+    badge: 'text-ink flex items-center justify-center',
+    iconSize: 44,
+    voiceBtn: 'border-2 border-tcs-blue bg-tcs-blue text-white hover:bg-tcs-blue-deep',
   },
   high: {
-    card: 'border-l-4 border-l-verdict-danger bg-verdict-danger-soft',
-    text: 'text-verdict-danger-deep',
-    icon: AlertTriangle,
-    badge: 'bg-verdict-danger',
+    card: 'bg-tcs-red text-white warning-enter',
+    eyebrow: 'text-white/90',
+    title: 'text-white',
+    desc: 'text-white',
+    icon: OctagonX,
+    badge: 'text-white flex items-center justify-center',
+    iconSize: 44,
+    voiceBtn: 'border-2 border-white bg-white text-tcs-red-deep hover:bg-tcs-yellow hover:text-ink hover:border-tcs-yellow',
   },
 } as const;
 
 function BigField({ label, value, danger, ok, breakAll = false }: { label: string; value: string; danger?: boolean; ok?: boolean; breakAll?: boolean }) {
   return (
-    <div className={`rounded-lg px-4 py-3 border ${danger ? 'border-verdict-danger bg-verdict-danger-soft' : ok ? 'border-verdict-safe bg-verdict-safe-soft' : 'border-taupe-light bg-white'}`}>
-      <div className={`text-sm font-semibold text-ink uppercase tracking-wide`}>{label}</div>
-      <div className={`text-xl sm:text-2xl font-extrabold leading-tight ${breakAll ? 'break-all' : 'break-words'} font-display ${danger ? 'text-verdict-danger-deep' : 'text-ink'}`}>{value}</div>
+    <div className={`rounded-[14px] px-4 py-3 border ${danger ? 'border-2 border-tcs-red bg-verdict-danger-soft' : ok ? 'border-2 border-tcs-blue bg-brand-50' : 'border-border bg-surface'}`}>
+      <div className="text-sm font-semibold text-ink uppercase tracking-wide">{label}</div>
+      <div className={`text-xl sm:text-2xl font-extrabold leading-tight ${breakAll ? 'break-all' : 'break-words'} font-display ${danger ? 'text-tcs-red-deep' : 'text-ink'}`}>{value}</div>
     </div>
   );
 }
@@ -88,43 +100,43 @@ export default function ResultCard({ t, payload, risk, ai, extractedText, voiceM
   );
 
   const extractedDetails = extractedText && (
-    <details className="rounded-2xl bg-white border border-taupe-light p-5 group">
+    <details className="rounded-[24px] bg-surface border border-border p-5 group">
       <summary className="cursor-pointer text-sm font-semibold text-ink uppercase tracking-wide list-none flex items-center justify-between">
         {t.aiImageNote}
-        <span className="text-base normal-case font-bold text-brand-800 group-open:hidden">{t.aiTextExtracted}</span>
+        <span className="text-base normal-case font-bold text-tcs-blue group-open:hidden">{t.aiTextExtracted}</span>
       </summary>
       <p className="mt-3 text-sm font-semibold text-slate-700">{t.aiTextExtracted}</p>
-      <p className="mt-1 text-base leading-snug text-slate-800 whitespace-pre-wrap break-words">{extractedText.length > 600 ? `${extractedText.slice(0, 600)}…` : extractedText}</p>
+      <p className="mt-1 text-base leading-snug text-ink whitespace-pre-wrap break-words">{extractedText.length > 600 ? `${extractedText.slice(0, 600)}…` : extractedText}</p>
     </details>
   );
 
   const whyCard = (
-    <div className="rounded-2xl bg-white border border-taupe-light p-5">
+    <div className="rounded-[24px] bg-surface border border-border p-5">
       <h2 className="font-bold text-xl flex items-center gap-2 text-ink">
-        <ShieldCheck size={20} className="text-brand-700" /> {t.whyTitle}
+        <Info size={20} className="text-tcs-blue flex-shrink-0" /> {t.whyTitle}
       </h2>
       <ul className="mt-3 space-y-2">
         {risk.reasons.map((r, i) => (
           <li key={`${r.id}-${i}`} className="flex items-start gap-2 text-base leading-snug">
-            <span className={`mt-1 h-2.5 w-2.5 rounded-full flex-shrink-0 ${r.severity === 'high' ? 'bg-verdict-danger' : r.severity === 'medium' ? 'bg-verdict-caution' : r.severity === 'good' ? 'bg-verdict-safe' : 'bg-slate-300'}`} />
+            <span className={`mt-1.5 h-2.5 w-2.5 rounded-full flex-shrink-0 ${r.severity === 'high' ? 'bg-tcs-red' : r.severity === 'medium' ? 'bg-tcs-yellow ring-1 ring-ink/30' : r.severity === 'good' ? 'bg-tcs-blue' : 'bg-slate-300'}`} />
             <span className="text-ink">{t.reason_short[r.id] || r.id}</span>
           </li>
         ))}
         {ai?.explanation && (
-          <li className="flex items-start gap-2 text-base leading-snug border-t pt-3 mt-3 border-slate-200">
-            <span className="mt-1 h-2.5 w-2.5 rounded-full flex-shrink-0 bg-brand-500" />
+          <li className="flex items-start gap-2 text-base leading-snug border-t pt-3 mt-3 border-border">
+            <span className="mt-1.5 h-2.5 w-2.5 rounded-full flex-shrink-0 bg-tcs-blue" />
             <span className="text-ink italic">{ai.explanation}</span>
           </li>
         )}
         {!ai?.explanation && ai !== null && (
-          <li className="flex items-start gap-2 text-base leading-snug border-t pt-3 mt-3 border-slate-200">
-            <span className="mt-1 h-2.5 w-2.5 rounded-full flex-shrink-0 bg-slate-300" />
+          <li className="flex items-start gap-2 text-base leading-snug border-t pt-3 mt-3 border-border">
+            <span className="mt-1.5 h-2.5 w-2.5 rounded-full flex-shrink-0 bg-slate-300" />
             <span className="text-slate-500 italic">{t.aiExplanationFallback}</span>
           </li>
         )}
         {ai?.detectedLang === 'gsw' && (
-          <li className="flex items-start gap-2 text-base leading-snug border-t pt-3 mt-3 border-slate-200">
-            <span className="mt-1 h-2.5 w-2.5 rounded-full flex-shrink-0 bg-brand-500" />
+          <li className="flex items-start gap-2 text-base leading-snug border-t pt-3 mt-3 border-border">
+            <span className="mt-1.5 h-2.5 w-2.5 rounded-full flex-shrink-0 bg-tcs-blue" />
             <span className="text-slate-600 italic">{t.gswNote}</span>
           </li>
         )}
@@ -133,12 +145,12 @@ export default function ResultCard({ t, payload, risk, ai, extractedText, voiceM
   );
 
   const stepsCard = (
-    <div className="rounded-2xl bg-pine text-white p-5">
+    <div className="rounded-[24px] bg-tcs-blue text-white p-5">
       <h2 className="font-bold text-xl">{t.nextStepsTitle}</h2>
-      <ol className="mt-3 space-y-2">
+      <ol className="mt-3 space-y-2.5">
         {steps.map((s, i) => (
           <li key={s} className="flex items-start gap-3 text-base leading-snug">
-            <span className="flex-shrink-0 h-7 w-7 rounded-full bg-brand-700 flex items-center justify-center font-bold text-sm">{i + 1}</span>
+            <span className="flex-shrink-0 h-7 w-7 rounded-full bg-tcs-yellow text-ink flex items-center justify-center font-bold text-sm">{i + 1}</span>
             <span className="pt-0.5">{t.step[s] || s}</span>
           </li>
         ))}
@@ -148,19 +160,19 @@ export default function ResultCard({ t, payload, risk, ai, extractedText, voiceM
 
   return (
     <div className="animate-slide-up space-y-4">
-      <div className={`rounded-2xl border border-taupe-light ${tier.card} p-5`}>
-        <div className="flex items-start gap-3">
-          <span className={`${tier.badge} text-white rounded-full p-2 flex-shrink-0 mt-0.5`}>
-            <TierIcon size={28} strokeWidth={2.4} />
+      <div className={`rounded-[24px] ${tier.card} p-5`}>
+        <div className="flex items-start gap-3.5">
+          <span className={`${tier.badge} flex-shrink-0 mt-0.5`}>
+            <TierIcon size={tier.iconSize} strokeWidth={2.2} />
           </span>
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-bold uppercase tracking-wide text-ink">{t.riskTitle}</div>
-            <h2 className={`font-display font-bold text-3xl sm:text-5xl leading-tight break-words ${tier.text}`}>
+            <div className={`text-sm font-bold uppercase tracking-wide ${tier.eyebrow}`}>{t.riskTitle}</div>
+            <h2 className={`font-display font-bold text-3xl sm:text-5xl leading-tight break-words ${tier.title}`}>
               {risk.tier === 'low' ? t.riskLow : risk.tier === 'uncertain' ? t.riskUncertain : t.riskHigh}
             </h2>
           </div>
         </div>
-        <p className="mt-3 text-lg leading-snug font-semibold text-ink">
+        <p className={`mt-3 text-lg leading-snug font-semibold ${tier.desc}`}>
           {risk.tier === 'low' ? t.riskLowDesc : risk.tier === 'uncertain' ? t.riskUncertainDesc : t.riskHighDesc}
         </p>
         {voiceMode && (
@@ -168,7 +180,7 @@ export default function ResultCard({ t, payload, risk, ai, extractedText, voiceM
             <button
               onClick={speaking ? onStopSpeak : onSpeak}
               title={ai?.detectedLang === 'gsw' ? t.gswVoiceNote : undefined}
-              className="inline-flex max-w-full items-center gap-2 rounded-md bg-brand-700 text-white px-4 py-3 text-left hover:bg-brand-800 active:scale-95 transition"
+              className={`inline-flex max-w-full items-center gap-2 rounded-[12px] px-4 py-3 text-left active:scale-95 transition ${tier.voiceBtn}`}
               aria-label={speaking ? t.stopReading : t.readAloud}
             >
               {speaking ? <VolumeX size={22} className="flex-shrink-0" /> : <Volume2 size={22} className="flex-shrink-0" />}
@@ -179,15 +191,15 @@ export default function ResultCard({ t, payload, risk, ai, extractedText, voiceM
       </div>
 
       {appHandoff && (
-        <div className="rounded-2xl bg-white border-2 border-verdict-safe/40 p-4 space-y-2.5">
+        <div className="rounded-[20px] bg-surface border-2 border-tcs-blue p-4 space-y-2.5">
           <a
             href={appHandoff.href}
             rel="noopener noreferrer"
-            className="flex w-full items-center justify-center gap-3 rounded-xl bg-brand-700 text-white px-5 py-4 text-xl font-bold hover:bg-brand-800 active:scale-[0.99] transition shadow-sm"
+            className="flex w-full items-center justify-center gap-3 rounded-[16px] border-2 border-tcs-blue bg-tcs-yellow text-ink px-5 py-4 text-xl font-bold hover:bg-tcs-yellow-hover active:scale-[0.99] transition"
           >
-            <Smartphone size={22} className="flex-shrink-0" />
+            <Smartphone size={22} className="text-tcs-blue flex-shrink-0" />
             <span>{t.openAppButton.replace('{app}', appHandoff.provider.appName)}</span>
-            <ExternalLink size={20} className="flex-shrink-0" />
+            <ExternalLink size={20} className="text-tcs-blue flex-shrink-0" />
           </a>
           <p className="text-sm text-slate-600 leading-snug text-center">
             {t.openAppHint
