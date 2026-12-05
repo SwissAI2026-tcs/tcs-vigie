@@ -37,6 +37,7 @@ export interface Dict {
   analyzing: string;
   analyzingCloud: string;
   cameraError: string;
+  choosePhoto: string;
   decodeError: string;
   nothingFound: string;
   pasteError: string;

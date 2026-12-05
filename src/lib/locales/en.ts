@@ -43,6 +43,7 @@ export const en: Dict = {
   analyzing: 'Analysing\u2026',
   analyzingCloud: 'AI analysis in progress (Infomaniak, Switzerland)\u2026',
   cameraError: 'Cannot access the camera. Use image upload instead.',
+  choosePhoto: 'Choose a photo instead',
   decodeError: 'No QR code found in this image.',
   nothingFound: 'Content not recognised. Paste the text or URL manually.',
   pasteError: 'Please enter text to analyse.',

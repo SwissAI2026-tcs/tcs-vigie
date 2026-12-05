@@ -1,5 +1,5 @@
-import jsQR from 'jsqr';
 import { parseQrBill } from './qrBill';
+import { scanCanvasSource } from './qrScan';
 import { checkUrl } from './urlCheck';
 import type { QrBillResult } from './qrBill';
 import type { UrlCheckResult } from './urlCheck';
@@ -39,19 +39,35 @@ function isParkingish(text: string): boolean {
 }
 
 export async function decodeImageFile(file: File): Promise<{ payload: DecodedPayload | null; error: string | null }> {
+  let source: ImageBitmap | HTMLImageElement | null = null;
+  let objectUrl: string | null = null;
   try {
-    const bitmap = await createImageBitmap(file);
-    const canvas = document.createElement('canvas');
-    canvas.width = bitmap.width;
-    canvas.height = bitmap.height;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return { payload: null, error: 'canvas_unavailable' };
-    ctx.drawImage(bitmap, 0, 0);
-    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'attemptBoth' });
-    if (!code) return { payload: null, error: 'no_qr' };
-    return { payload: decodePayload(code.data), error: null };
+    if (typeof createImageBitmap === 'function') {
+      try {
+        source = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      } catch {
+        source = null;
+      }
+    }
+    if (!source) {
+      objectUrl = URL.createObjectURL(file);
+      const image = new Image();
+      image.src = objectUrl;
+      await image.decode();
+      source = image;
+    }
+    const width = source instanceof HTMLImageElement ? source.naturalWidth || source.width : source.width;
+    const height = source instanceof HTMLImageElement ? source.naturalHeight || source.height : source.height;
+    if (!width || !height) return { payload: null, error: 'decode_failed' };
+    const found = await scanCanvasSource(source, width, height);
+    if (!found) return { payload: null, error: 'no_qr' };
+    return { payload: decodePayload(found.data), error: null };
   } catch {
     return { payload: null, error: 'decode_failed' };
+  } finally {
+    if (source && typeof (source as ImageBitmap).close === 'function') {
+      (source as ImageBitmap).close();
+    }
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
   }
 }

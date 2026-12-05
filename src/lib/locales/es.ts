@@ -44,6 +44,7 @@ export const es: Dict = {
   analyzing: 'Análisis en curso…',
   analyzingCloud: 'Análisis con IA en curso (Infomaniak, Suiza)…',
   cameraError: 'No se puede acceder a la cámara. Use la subida de imágenes.',
+  choosePhoto: 'Elegir una foto en su lugar',
   decodeError: 'No se encontró ningún código QR en esta imagen.',
   nothingFound: 'Contenido no reconocido. Pegue el texto o la URL manualmente.',
   pasteError: 'Introduzca un texto para analizar.',
