@@ -60,14 +60,17 @@ const banksByIid = new Map<number, BankRow>();
 for (const row of rows) {
   const rawIid = row[iidColumn]?.trim() || '';
   const country = row[countryColumn]?.trim() || '';
-  if (!/^\d{1,5}$/.test(rawIid) || (country !== 'CH' && country !== 'LI')) continue;
-  const iid = parseInt(rawIid, 10);
+  const concatenated = (row[concatColumn]?.trim() || '').toUpperCase() === 'Y';
   const rawNew = row[newIidColumn]?.trim() || '';
+  // Concatenated legacy rows may lack a country — keep them so the IID
+  // chain can be followed to the successor bank.
+  if (!/^\d{1,5}$/.test(rawIid) || (country !== 'CH' && country !== 'LI' && !concatenated)) continue;
+  const iid = parseInt(rawIid, 10);
   banksByIid.set(iid, {
     iid,
     name: row[nameColumn]?.trim() || '',
     newIid: /^\d{1,5}$/.test(rawNew) ? parseInt(rawNew, 10) : null,
-    concatenated: (row[concatColumn]?.trim() || '').toUpperCase() === 'Y',
+    concatenated,
   });
 }
 
