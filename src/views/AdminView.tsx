@@ -450,7 +450,7 @@ export default function AdminView() {
             <button
               onClick={() => void signIn(false)}
               disabled={busy || !email || !password}
-              className="w-full rounded-xl bg-brand-600 text-white font-bold py-3 disabled:opacity-40 hover:bg-brand-500 transition flex items-center justify-center gap-2"
+              className="w-full rounded-xl bg-brand-700 text-white font-bold py-3 disabled:opacity-40 hover:bg-brand-800 transition flex items-center justify-center gap-2"
             >
               {busy ? <Loader2 size={18} className="animate-spin" /> : <Lock size={18} />} {t.adminLogin}
             </button>
@@ -506,7 +506,7 @@ export default function AdminView() {
             <button
               key={id}
               onClick={() => setTab(id)}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-bold transition ${tab === id ? 'bg-brand-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
+              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-bold transition ${tab === id ? 'bg-brand-700 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
             >
               {icon} {label}
             </button>
@@ -631,7 +631,7 @@ export default function AdminView() {
                         />
                         <button
                           onClick={() => { void setTriage(r.id, r.status, notesDraft); setNotesFor(null); }}
-                          className="mt-1 flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-bold hover:bg-brand-500 transition"
+                          className="mt-1 flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-bold hover:bg-brand-800 transition"
                         >
                           <CheckCircle2 size={13} /> {t.notesSave}
                         </button>
@@ -759,7 +759,7 @@ export default function AdminView() {
                     <button
                       onClick={() => void saveSummary(c, sLang, false)}
                       disabled={draftingHash === c.hash || !(draftText[key] ?? '').trim()}
-                      className="flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-bold hover:bg-brand-500 transition disabled:opacity-40"
+                      className="flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-bold hover:bg-brand-800 transition disabled:opacity-40"
                     >
                       <CheckCircle2 size={13} /> {t.cmpSave}
                     </button>
@@ -813,7 +813,7 @@ export default function AdminView() {
                 <button
                   onClick={() => void seedWave()}
                   disabled={workBusy !== null}
-                  className="flex items-center justify-center gap-2 rounded-xl bg-brand-600 text-white font-bold py-3 disabled:opacity-40 hover:bg-brand-500 transition text-sm"
+                  className="flex items-center justify-center gap-2 rounded-xl bg-brand-700 text-white font-bold py-3 disabled:opacity-40 hover:bg-brand-800 transition text-sm"
                 >
                   {workBusy === 'seed' ? <Loader2 size={16} className="animate-spin" /> : <Waves size={16} />} {t.wbSeed}
                 </button>
@@ -864,7 +864,7 @@ export default function AdminView() {
           <div className="space-y-4">
             <button
               onClick={() => setShowForm((v) => !v)}
-              className="flex items-center gap-2 rounded-xl bg-brand-600 text-white font-bold px-4 py-3 hover:bg-brand-500 transition text-sm"
+              className="flex items-center gap-2 rounded-xl bg-brand-700 text-white font-bold px-4 py-3 hover:bg-brand-800 transition text-sm"
             >
               <Plus size={16} /> {t.paCreate}
             </button>
@@ -918,7 +918,7 @@ export default function AdminView() {
                 <button
                   onClick={() => void createProviderAlert()}
                   disabled={workBusy !== null || !form.provider_name.trim() || !form.match_value.trim() || !form.reason.trim()}
-                  className="w-full rounded-xl bg-brand-600 text-white font-bold py-3 disabled:opacity-40 hover:bg-brand-500 transition text-sm"
+                  className="w-full rounded-xl bg-brand-700 text-white font-bold py-3 disabled:opacity-40 hover:bg-brand-800 transition text-sm"
                 >
                   {workBusy === 'provider' ? <Loader2 size={16} className="animate-spin mx-auto" /> : t.paPublish}
                 </button>
@@ -966,7 +966,7 @@ export default function AdminView() {
 
       <button
         onClick={() => navigate('/scan')}
-        className="fixed bottom-4 right-4 rounded-full bg-brand-600 text-white font-bold px-5 py-3 shadow-lg hover:bg-brand-500 transition text-sm"
+        className="fixed bottom-4 right-4 rounded-full bg-brand-700 text-white font-bold px-5 py-3 shadow-lg hover:bg-brand-800 transition text-sm"
       >
         {dict[lang].appName}
       </button>

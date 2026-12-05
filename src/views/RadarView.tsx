@@ -175,7 +175,7 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
         <div className="w-12 h-12 rounded-2xl bg-brand-100 flex items-center justify-center">
           <RadarIcon size={26} className="text-brand-700" />
         </div>
-        <h2 className="text-2xl font-extrabold text-slate-900">{t.radarTitle}</h2>
+        <h2 className="font-display text-2xl font-extrabold text-slate-900">{t.radarTitle}</h2>
         {isOffline ? (
           <span className="ml-auto flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-800">
             <WifiOff size={14} /> {t.offline}
@@ -267,7 +267,7 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
               {!isOffline && (
                 <button
                   onClick={() => void load()}
-                  className="mt-3 rounded-xl bg-amber-600 text-white font-bold px-4 py-2.5 text-sm hover:bg-amber-500 active:scale-[0.98] transition"
+                  className="mt-3 rounded-xl bg-verdict-caution-deep text-white font-bold px-4 py-2.5 text-sm hover:bg-verdict-caution active:scale-[0.98] transition"
                 >
                   {t.radarRefresh}
                 </button>
@@ -284,7 +284,7 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
             <Filter size={13} /> {t.radarFilters}
           </p>
           <div>
-            <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-400">{t.radarFilterRegion}</p>
+            <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-slate-500">{t.radarFilterRegion}</p>
             <div className="flex flex-wrap gap-1.5">
               <button
                 onClick={() => setRegionFilter(null)}
@@ -305,7 +305,7 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
             </div>
           </div>
           <div>
-            <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-400">{t.radarFilterKind}</p>
+            <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-slate-500">{t.radarFilterKind}</p>
             <div className="flex flex-wrap gap-1.5">
               <button
                 onClick={() => setKindFilter('all')}

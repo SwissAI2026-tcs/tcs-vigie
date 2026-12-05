@@ -36,10 +36,10 @@ export default function ConfigMenu({
     <div ref={ref} className="relative ml-auto">
       <button
         onClick={() => setOpen((v) => !v)}
-        aria-label="Settings"
+        aria-label={t.settingsLabel}
         aria-expanded={open}
         aria-haspopup="true"
-        className="relative rounded-xl bg-brand-800/70 border border-brand-600 p-2.5 text-white hover:bg-brand-700 transition"
+        className="relative rounded-xl bg-brand-800/70 border border-brand-600 p-3 text-white hover:bg-brand-700 transition"
       >
         <Settings size={20} />
         {consent === null && (
@@ -56,7 +56,7 @@ export default function ConfigMenu({
             value={lang}
             onChange={(e) => onLangChange(e.target.value as Lang)}
             className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-base font-semibold bg-white"
-            aria-label="language"
+            aria-label={t.languageLabel}
           >
             {LANGS.map((l) => (
               <option key={l.id} value={l.id}>{l.label}</option>
@@ -75,7 +75,7 @@ export default function ConfigMenu({
               <button
                 onClick={() => setConsent(true)}
                 className={`rounded-xl font-bold py-3.5 text-base transition active:scale-[0.99] ${
-                  consent ? 'bg-emerald-600 text-white' : 'bg-white border-2 border-slate-300 text-slate-800 hover:border-emerald-500'
+                  consent ? 'bg-emerald-700 text-white' : 'bg-white border-2 border-slate-300 text-slate-800 hover:border-emerald-600'
                 }`}
               >
                 {t.consentAllow}

@@ -169,7 +169,7 @@ function Shell() {
             <ShieldAlert size={22} />
           </div>
           <div className="min-w-0">
-            <h1 className="text-xl font-extrabold leading-tight">{t.appName}</h1>
+            <h1 className="font-display text-2xl font-extrabold leading-tight">{t.appName}</h1>
             <p className="text-xs text-brand-200 truncate">{t.tagline}</p>
           </div>
           <ConfigMenu
@@ -200,7 +200,7 @@ function Shell() {
               <button
                 key={tab.id}
                 onClick={() => navigate(tab.path)}
-                className={`flex flex-col items-center gap-0.5 py-3 text-xs font-bold transition ${active ? 'text-brand-700' : 'text-slate-500 hover:text-slate-700'}`}
+                className={`flex flex-col items-center gap-0.5 py-3 text-xs font-bold transition ${active ? 'text-brand-700' : 'text-slate-600 hover:text-slate-800'}`}
               >
                 <Icon size={24} strokeWidth={active ? 2.6 : 2} />
                 {tab.label}

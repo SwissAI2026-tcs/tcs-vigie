@@ -53,7 +53,7 @@ export default function EscalationSheet({ t, onClose, summary }: Props) {
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" onClick={onClose}>
       <div className="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[85vh] overflow-y-auto p-6 animate-slide-up" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-extrabold flex items-center gap-2 text-slate-900">
+          <h2 className="font-display text-xl font-extrabold flex items-center gap-2 text-slate-900">
             <FileText className="text-brand-700" /> {t.evidenceTitle}
           </h2>
           <button onClick={onClose} className="p-2 rounded-full hover:bg-slate-100" aria-label="close">

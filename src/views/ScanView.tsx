@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
-  Camera, ImagePlus, ClipboardPaste, FileText, Send, Loader2, Sparkles, Mic, Megaphone, Square, WifiOff, Navigation,
+  Camera, ImagePlus, ClipboardPaste, FileText, Send, Loader2, Sparkles, Mic, Megaphone, Square, WifiOff, Navigation, ChevronDown,
 } from 'lucide-react';
-import { dict, type Lang } from '../lib/i18n';
+import { LANGS, dict, type Lang } from '../lib/i18n';
 import { decodePayload, decodeImageFile } from '../lib/decode';
 import type { DecodedPayload } from '../lib/decode';
 import { assessRisk } from '../lib/risk';
@@ -60,6 +60,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
   const navigate = useNavigate();
   const location = useLocation();
   const t = dict[lang];
+  const locale = LANGS.find((l) => l.id === lang)?.voice ?? 'fr-CH';
   const [stored] = useState(() => {
     try {
       const raw = sessionStorage.getItem(STORE_KEY);
@@ -640,7 +641,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
             <WifiOff size={18} className="flex-shrink-0" /> {t.offlineChecksOnly}
           </div>
         )}
-        {pendingReports > 0 && stage === 'input' && (
+        {pendingReports > 0 && (
           <div className="rounded-2xl bg-sky-50 border border-sky-300 px-4 py-3 text-sky-900 font-semibold text-sm">
             {t.pendingReports.replace('{n}', String(pendingReports))}
           </div>
@@ -648,7 +649,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
         {stage === 'input' && (
           <div className="space-y-4">
             <div>
-              <h2 className="text-2xl font-extrabold text-slate-900">{t.scanTitle}</h2>
+              <h2 className="font-display text-2xl font-extrabold text-slate-900">{t.scanTitle}</h2>
               <p className="mt-1 text-slate-600 leading-snug">{t.scanHelp}</p>
             </div>
 
@@ -675,67 +676,84 @@ export default function ScanView({ lang }: { lang: Lang }) {
                 />
               </label>
 
-              <button
-                onClick={() => setPasteMode((v) => !v)}
+              <button onClick={() => setPasteMode((v) => !v)}
                 className="flex items-center gap-4 rounded-2xl bg-white border-2 border-slate-200 p-5 text-left font-bold text-lg text-slate-900 hover:border-brand-400 active:scale-[0.99] transition"
               >
                 <ClipboardPaste size={28} className="text-brand-700" /> {t.pasteText}
               </button>
+            </div>
 
-              <div className="flex gap-3">
-                <label className="flex-1 flex items-center gap-4 rounded-2xl bg-white border-2 border-slate-200 p-5 text-left font-bold text-lg text-slate-900 hover:border-brand-400 active:scale-[0.99] transition cursor-pointer">
-                  <FileText size={28} className="text-brand-700" />
-                  {t.uploadPdf}
-                  <input
-                    type="file"
-                    accept="application/pdf,.pdf"
-                    className="hidden"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (f) void onPdf(f);
-                      e.currentTarget.value = '';
-                    }}
-                  />
-                </label>
+            <details className="group rounded-2xl bg-white border-2 border-slate-200">
+              <summary className="flex items-center gap-4 p-5 text-left font-bold text-lg text-slate-900 cursor-pointer list-none">
+                <FileText size={28} className="text-brand-700 flex-shrink-0" />
+                <span className="flex-1 min-w-0">{t.moreInputs}</span>
+                <ChevronDown size={22} className="text-slate-500 transition-transform group-open:rotate-180 flex-shrink-0" />
+              </summary>
+              <div className="grid gap-3 px-5 pb-5">
+                <div className="flex gap-3 min-w-0">
+                  <label className="flex-1 min-w-0 flex items-center gap-3 rounded-2xl bg-white border-2 border-slate-200 p-4 text-left font-bold text-base text-slate-900 hover:border-brand-400 active:scale-[0.99] transition cursor-pointer">
+                    <FileText size={24} className="text-brand-700 flex-shrink-0" />
+                    <span className="min-w-0">{t.uploadPdf}</span>
+                    <input
+                      type="file"
+                      accept="application/pdf,.pdf"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) void onPdf(f);
+                        e.currentTarget.value = '';
+                      }}
+                    />
+                  </label>
 
 {!isOffline && (
-                <>
-                <label className="flex-1 flex items-center gap-4 rounded-2xl bg-white border-2 border-slate-200 p-5 text-left font-bold text-lg text-slate-900 hover:border-brand-400 active:scale-[0.99] transition cursor-pointer">
-                  <Mic size={28} className="text-brand-700" />
-                  {t.uploadAudio}
-                  <input
-                    type="file"
-                    accept="audio/*"
-                    className="hidden"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (f) void onAudio(f);
-                      e.currentTarget.value = '';
-                    }}
-                  />
-                </label>
+                  <>
+                  <label className="flex-1 min-w-0 flex items-center gap-3 rounded-2xl bg-white border-2 border-slate-200 p-4 text-left font-bold text-base text-slate-900 hover:border-brand-400 active:scale-[0.99] transition cursor-pointer">
+                    <Mic size={24} className="text-brand-700 flex-shrink-0" />
+                    <span className="min-w-0">{t.uploadAudio}</span>
+                    <input
+                      type="file"
+                      accept="audio/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) void onAudio(f);
+                        e.currentTarget.value = '';
+                      }}
+                    />
+                  </label>
 
-                <button
-                  onClick={() => void toggleRecording()}
-                  title={recording ? t.stopRecording : t.recordButton}
-                  aria-label={recording ? t.stopRecording : t.recordButton}
-                  className={`flex items-center justify-center rounded-2xl w-16 flex-shrink-0 transition active:scale-[0.99] ${
-                    recording
-                      ? 'bg-red-600 text-white animate-pulse shadow-md shadow-red-200'
-                      : 'bg-white border-2 border-slate-200 hover:border-red-400'
-                  }`}
-                >
-                  {recording
-                    ? <Square size={24} />
-                    : <span className="relative flex h-6 w-6 items-center justify-center">
-                        <span className="absolute inline-flex h-6 w-6 rounded-full bg-red-500 animate-ping opacity-60" />
-                        <span className="relative inline-flex h-5 w-5 rounded-full bg-red-600" />
-                      </span>}
-                </button>
-                </>
+                  <button
+                    onClick={() => void toggleRecording()}
+                    title={recording ? t.stopRecording : t.recordButton}
+                    aria-label={recording ? t.stopRecording : t.recordButton}
+                    aria-pressed={recording}
+                    className={`flex items-center justify-center gap-2 rounded-2xl px-4 min-w-0 transition active:scale-[0.99] ${
+                      recording
+                        ? 'bg-red-600 text-white animate-pulse shadow-md shadow-red-200'
+                        : 'bg-white border-2 border-slate-200 hover:border-red-400'
+                    }`}
+                  >
+                    {recording ? (
+                      <>
+                        <Square size={20} className="flex-shrink-0" />
+                        <span className="font-bold text-sm text-center">{t.stopRecording}</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="relative flex h-6 w-6 items-center justify-center flex-shrink-0">
+                          <span className="absolute inline-flex h-6 w-6 rounded-full bg-red-500 animate-ping opacity-60" />
+                          <span className="relative inline-flex h-5 w-5 rounded-full bg-red-600" />
+                        </span>
+                        <span className="font-bold text-sm text-center">{t.recordButton}</span>
+                      </>
+                    )}
+                  </button>
+                  </>
 )}
+                </div>
               </div>
-            </div>
+            </details>
 
             {cameraOn && (
               <CameraScanner active onDecode={onDecode} onError={() => { setCameraOn(false); setError(t.cameraError); }} />
@@ -761,7 +779,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
             )}
 
             {busy && (
-              <div className="flex items-center gap-3 rounded-2xl bg-brand-50 border border-brand-200 p-4 text-brand-900 font-semibold">
+              <div role="status" aria-live="polite" className="flex items-center gap-3 rounded-2xl bg-brand-50 border border-brand-200 p-4 text-brand-900 font-semibold">
                 <Loader2 className="animate-spin flex-shrink-0" size={20} />
                 <span className="flex-1">
                   {busy === 'cloud' ? t.analyzingCloud : busy === 'image' ? t.analyzingImage : busy === 'pdf' ? t.analyzingPdf : busy === 'audio' ? t.transcribing : t.analyzing}
@@ -777,31 +795,36 @@ export default function ScanView({ lang }: { lang: Lang }) {
             )}
 
             {notice && (
-              <div className="rounded-2xl bg-sky-50 border border-sky-300 p-4 text-sky-900 font-semibold">
+              <div role="status" className="rounded-2xl bg-sky-50 border border-sky-300 p-4 text-sky-900 font-semibold">
                 {notice}
               </div>
             )}
 
             {error && (
-              <div className="rounded-2xl bg-red-50 border-2 border-red-300 p-4 text-red-900 font-semibold">
+              <div role="alert" className="rounded-2xl bg-red-50 border-2 border-red-300 p-4 text-red-900 font-semibold">
                 {error}
               </div>
             )}
 
-            <div className="flex flex-wrap gap-3 pt-2">
-              <button
-                onClick={() => void runAnalysis(demoPayload('bill'))}
-                className="flex-1 rounded-xl bg-white border-2 border-dashed border-slate-300 px-4 py-3 text-sm font-bold text-slate-700 hover:border-brand-400 hover:text-brand-800 transition"
-              >
-                <Sparkles size={16} className="inline mr-1.5 -mt-0.5 text-amber-500" /> {t.demoBill}
-              </button>
-              <button
-                onClick={() => void runAnalysis(demoPayload('parking'))}
-                className="flex-1 rounded-xl bg-white border-2 border-dashed border-slate-300 px-4 py-3 text-sm font-bold text-slate-700 hover:border-brand-400 hover:text-brand-800 transition"
-              >
-                <Sparkles size={16} className="inline mr-1.5 -mt-0.5 text-amber-500" /> {t.demoParking}
-              </button>
-            </div>
+            <details className="group pt-1">
+              <summary className="cursor-pointer text-sm font-bold text-slate-500 hover:text-brand-800 transition list-none text-center">
+                {t.tryDemo}
+              </summary>
+              <div className="mt-3 flex flex-wrap gap-3">
+                <button
+                  onClick={() => void runAnalysis(demoPayload('bill'))}
+                  className="flex-1 min-w-[140px] rounded-xl bg-white border-2 border-dashed border-slate-300 px-4 py-3 text-sm font-bold text-slate-700 hover:border-brand-400 hover:text-brand-800 transition"
+                >
+                  <Sparkles size={16} className="inline mr-1.5 -mt-0.5 text-amber-500" /> {t.demoBill}
+                </button>
+                <button
+                  onClick={() => void runAnalysis(demoPayload('parking'))}
+                  className="flex-1 min-w-[140px] rounded-xl bg-white border-2 border-dashed border-slate-300 px-4 py-3 text-sm font-bold text-slate-700 hover:border-brand-400 hover:text-brand-800 transition"
+                >
+                  <Sparkles size={16} className="inline mr-1.5 -mt-0.5 text-amber-500" /> {t.demoParking}
+                </button>
+              </div>
+            </details>
           </div>
         )}
 
@@ -814,7 +837,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
               ← {t.back}
             </button>
             <div className="rounded-3xl bg-white border-2 border-slate-200 p-6 text-center">
-              <h2 className="text-2xl font-extrabold leading-snug text-slate-900">
+              <h2 className="font-display text-2xl font-extrabold leading-snug text-slate-900">
                 {analysis.payload.kind === 'qr_bill' || analysis.payload.kind === 'parking_url' ? t.contextQuestion : t.contextQuestionMsg}
               </h2>
               {(analysis.payload.kind === 'parking_url' || analysis.payload.kind === 'url') && (
@@ -823,8 +846,8 @@ export default function ScanView({ lang }: { lang: Lang }) {
                 </p>
               )}
               <div className="mt-6 grid gap-3">
-                <button onClick={() => void handleContext(true)} disabled={contextBusy} className="rounded-2xl bg-emerald-600 text-white font-bold text-xl py-5 hover:bg-emerald-700 active:scale-[0.98] transition disabled:opacity-50">{t.yes}</button>
-                <button onClick={() => void handleContext(false)} disabled={contextBusy} className="rounded-2xl bg-red-600 text-white font-bold text-xl py-5 hover:bg-red-700 active:scale-[0.98] transition disabled:opacity-50">{t.no}</button>
+                <button onClick={() => void handleContext(true)} disabled={contextBusy} className="rounded-2xl bg-emerald-700 text-white font-bold text-xl py-5 hover:bg-emerald-800 active:scale-[0.98] transition disabled:opacity-50">{t.yes}</button>
+                <button onClick={() => void handleContext(false)} disabled={contextBusy} className="rounded-2xl bg-red-700 text-white font-bold text-xl py-5 hover:bg-red-800 active:scale-[0.98] transition disabled:opacity-50">{t.no}</button>
                 <button onClick={() => void handleContext(null)} disabled={contextBusy} className="rounded-2xl bg-slate-100 text-slate-700 font-bold text-lg py-4 hover:bg-slate-200 active:scale-[0.98] transition disabled:opacity-50">{t.notSure}</button>
               </div>
               {contextBusy && (
@@ -838,14 +861,14 @@ export default function ScanView({ lang }: { lang: Lang }) {
           <div className="space-y-4">
             {analysis.providerAlerts.length > 0 && (
               <div className="rounded-2xl border-2 border-amber-400 bg-amber-50 p-5 animate-pop">
-                <h3 className="flex items-center gap-2 font-extrabold text-amber-900">
+                <h2 className="font-bold text-xl flex items-center gap-2 text-slate-900">
                   <Megaphone size={20} /> {t.providerAlertBanner}
-                </h3>
+                </h2>
                 {analysis.providerAlerts.map((a) => (
                   <div key={a.id} className="mt-2">
                     <p className="font-bold text-slate-900 text-lg">{a.provider_name}</p>
                     <p className="text-sm font-medium text-slate-700 leading-snug">{a.reason}</p>
-                    <p className="mt-1 text-xs font-semibold text-slate-500">{t.providerAlertExpiry}: {new Date(a.expires_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</p>
+                    <p className="mt-1 text-xs font-semibold text-slate-500">{t.providerAlertExpiry}: {new Date(a.expires_at).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}</p>
                   </div>
                 ))}
               </div>
@@ -864,9 +887,9 @@ export default function ScanView({ lang }: { lang: Lang }) {
 
             {(analysis.risk.tier === 'high' || analysis.risk.tier === 'uncertain') && (
               <div className="rounded-2xl bg-white border-2 border-slate-200 p-5 space-y-3">
-                <h3 className="font-bold text-lg flex items-center gap-2 text-slate-900">
+                <h2 className="font-bold text-xl flex items-center gap-2 text-slate-900">
                   <Send size={18} className="text-brand-700" /> {t.reportTitle}
-                </h3>
+                </h2>
                 <select
                   value={region}
                   onChange={(e) => setRegion(e.target.value)}
@@ -883,7 +906,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
                     <div className="grid gap-2.5">
                       <button
                         onClick={() => { setConsent(true); setConsentAsk(false); void handleReport(); }}
-                        className="rounded-xl bg-emerald-600 text-white font-bold py-3.5 hover:bg-emerald-700 active:scale-[0.99] transition"
+                        className="rounded-xl bg-brand-700 text-white font-bold py-3.5 hover:bg-brand-800 active:scale-[0.99] transition"
                       >
                         {t.consentAllow}
                       </button>
@@ -904,27 +927,17 @@ export default function ScanView({ lang }: { lang: Lang }) {
                   {reportState === 'sending' ? t.sendingReport : reportState === 'done' ? t.reported : reportState === 'queued' ? t.reportQueued : t.reportButton}
                 </button>
                 {reportState === 'error' && (
-                  <p className="text-sm text-red-700 font-semibold">{t.reportError}</p>
-                )}
-                {(reportState === 'done' || reportState === 'queued') && (
-                  <button
-                    onClick={goEvidence}
-                    className="w-full rounded-2xl border-2 border-brand-700 text-brand-800 font-bold py-3 hover:bg-brand-50 transition"
-                  >
-                    {t.evidenceButton}
-                  </button>
+                  <p className="text-sm text-verdict-danger font-semibold">{t.reportError}</p>
                 )}
               </div>
             )}
 
-            {(reportState === 'done' || reportState === 'queued') && analysis.risk.tier === 'low' && (
-              <button
-                onClick={goEvidence}
-                className="w-full rounded-2xl border-2 border-brand-700 text-brand-800 font-bold py-3 hover:bg-brand-50 transition"
-              >
-                {t.evidenceButton}
-              </button>
-            )}
+            <button
+              onClick={goEvidence}
+              className="w-full rounded-2xl border-2 border-brand-700 text-brand-800 font-bold py-3 hover:bg-brand-50 transition"
+            >
+              {t.evidenceButton}
+            </button>
 
             <button
               onClick={reset}

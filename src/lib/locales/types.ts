@@ -11,6 +11,7 @@ export interface Dict {
   gymTab: string;
   infoTab: string;
   languageLabel: string;
+  settingsLabel: string;
   scanTitle: string;
   scanHelp: string;
   startCamera: string;
@@ -23,6 +24,7 @@ export interface Dict {
   pasteText: string;
   pastePlaceholder: string;
   analyze: string;
+  moreInputs: string;
   cancel: string;
   cancelled: string;
   back: string;

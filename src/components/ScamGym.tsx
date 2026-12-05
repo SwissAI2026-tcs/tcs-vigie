@@ -158,7 +158,7 @@ export default function ScamGym({ lang, t }: Props) {
           <div className="mx-auto w-20 h-20 rounded-3xl bg-amber-100 flex items-center justify-center animate-float shadow-lg shadow-amber-200/50">
             <Dumbbell size={40} className="text-amber-600" />
           </div>
-          <h2 className="mt-5 text-3xl font-extrabold text-slate-900">{t.gymTitle}</h2>
+          <h2 className="font-display mt-5 text-3xl font-extrabold text-slate-900">{t.gymTitle}</h2>
           <p className="mt-2 text-lg text-slate-600 leading-snug">{t.gymIntro}</p>
           <div className="mt-6 flex items-center justify-center gap-6 text-sm font-bold text-slate-500">
             <span className="flex items-center gap-1.5"><Zap size={16} className="text-amber-500" /> +10</span>
@@ -184,7 +184,7 @@ export default function ScamGym({ lang, t }: Props) {
           <div className="mx-auto w-20 h-20 rounded-full bg-emerald-100 flex items-center justify-center animate-pop">
             <Trophy size={40} className="text-emerald-600" />
           </div>
-          <h2 className="mt-4 text-3xl font-extrabold text-slate-900">{t.gymDone}</h2>
+          <h2 className="font-display mt-4 text-3xl font-extrabold text-slate-900">{t.gymDone}</h2>
           <div className="mt-4 flex items-center justify-center gap-2">
             {[1, 2, 3].map((s) => (
               <Star
