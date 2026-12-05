@@ -7,6 +7,8 @@ export const es: Dict = {
   online: 'En línea',
   offline: 'Sin conexión',
   offlineChecksOnly: 'Modo sin conexión — solo comprobaciones locales.',
+  updateAvailable: 'Hay una nueva versión disponible.',
+  updateNow: 'Actualizar',
   pendingReports: '{n} denuncia(s) pendiente(s) — se enviarán cuando vuelva la conexión.',
   scanTab: 'Verificar',
   radarTab: 'Radar',
