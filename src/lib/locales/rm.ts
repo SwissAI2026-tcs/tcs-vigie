@@ -7,8 +7,6 @@ export const rm: Dict = {
   online: 'En lina',
   offline: 'Senza connexiun',
   offlineChecksOnly: 'Modus senza connexiun — be controllas localas.',
-  updateAvailable: 'Ina nova versiun è disponibla.',
-  updateNow: 'Actualisar',
   pendingReports: '{n} rapport(s) en spetga — els vegnan trames cun la return da la connexiun.',
   scanTab: 'Verifitgar',
   radarTab: 'Radar',

@@ -73,7 +73,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       VitePWA({
-        registerType: 'prompt',
+        registerType: 'autoUpdate',
         injectRegister: null,
         // Keep the static public/manifest.webmanifest (it has share_target).
         manifest: false,
@@ -81,7 +81,7 @@ export default defineConfig(({ mode }) => {
           globPatterns: ['**/*.{js,css,html,mjs,wasm,csv,png,svg,webmanifest,woff2,ico}'],
           navigateFallback: '/index.html',
           clientsClaim: true,
-          skipWaiting: false,
+          skipWaiting: true,
           // The anydoc WASM bundle (~6.7 MB) must be precached for offline PDF checks.
           maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
           runtimeCaching: [

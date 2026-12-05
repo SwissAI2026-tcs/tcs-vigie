@@ -13,7 +13,7 @@ import InfoView from './views/InfoView';
 import AdminView from './views/AdminView';
 import ScamGym from './components/ScamGym';
 import EscalationSheet from './components/EscalationSheet';
-import UpdateBanner from './components/UpdateBanner';
+import ServiceWorkerRegistration from './components/ServiceWorkerRegistration';
 import { langFromPath } from './lib/langFromPath';
 
 interface EvidenceState {
@@ -175,7 +175,7 @@ function Shell() {
         </div>
       </nav>
 
-      <UpdateBanner t={t} />
+      <ServiceWorkerRegistration />
     </div>
   );
 }

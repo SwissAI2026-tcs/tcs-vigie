@@ -5,8 +5,6 @@ export interface Dict {
   online: string;
   offline: string;
   offlineChecksOnly: string;
-  updateAvailable: string;
-  updateNow: string;
   pendingReports: string;
   scanTab: string;
   radarTab: string;
