@@ -132,6 +132,13 @@ export interface Dict {
   consentStatusOff: string;
   consentChange: string;
   consentReportHint: string;
+  optInTitle: string;
+  optInBody: string;
+  optInYes: string;
+  optInNo: string;
+  optInWhatShared: string;
+  optInWhatSharedText: string;
+  consentDecidedOn: string;
   spikeBadge: string;
   tryDemo: string;
   demoBill: string;

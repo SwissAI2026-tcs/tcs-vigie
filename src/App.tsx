@@ -4,6 +4,8 @@ import {
   Wifi, WifiOff, ScanLine, Radar as RadarIcon, Target, Info,
 } from 'lucide-react';
 import ConfigMenu from './components/ConfigMenu';
+import ConsentScreen from './components/ConsentScreen';
+import { setConsent, useConsent } from './lib/consent';
 import { LANG_IDS, dict, type Lang } from './lib/i18n';
 import ScanView from './views/ScanView';
 import RadarView from './views/RadarView';
@@ -86,6 +88,7 @@ function Shell() {
   const t = dict[lang];
   const base = `/${lang}`;
   const view = viewFromPath(location.pathname, base);
+  const consent = useConsent();
   const [online, setOnline] = useState(navigator.onLine);
 
   // Keep <html lang> in sync so screen readers and hyphenation follow the UI language.
@@ -142,10 +145,14 @@ function Shell() {
       </header>
 
       <main className="max-w-xl mx-auto px-4 py-5 pb-28">
-        {view === 'scan' && <ScanView lang={lang} />}
+        {view === 'scan' && (consent === null ? (
+          <ConsentScreen t={t} onChoose={(choice) => setConsent(choice === 'yes')} />
+        ) : (
+          <ScanView lang={lang} />
+        ))}
         {view === 'radar' && <RadarView lang={lang} t={t} />}
         {view === 'gym' && <ScamGym lang={lang} t={t} />}
-        {view === 'info' && <InfoView t={t} />}
+        {view === 'info' && <InfoView t={t} lang={lang} />}
       </main>
 
       <nav className="fixed bottom-0 inset-x-0 z-40 bg-surface border-t-2 border-border" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
