@@ -152,9 +152,9 @@ export default function ResultCard({ t, payload, risk, ai, extractedText, speaki
           </span>
           <div>
             <div className="text-sm font-bold uppercase tracking-wide text-ink">{t.riskTitle}</div>
-            <div className={`font-display font-bold text-5xl leading-tight ${tier.text}`}>
+            <h2 className={`font-display font-bold text-5xl leading-tight ${tier.text}`}>
               {risk.tier === 'low' ? t.riskLow : risk.tier === 'uncertain' ? t.riskUncertain : t.riskHigh}
-            </div>
+            </h2>
           </div>
           <button
             onClick={speaking ? onStopSpeak : onSpeak}

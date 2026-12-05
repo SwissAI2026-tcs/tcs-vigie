@@ -95,6 +95,11 @@ function Shell() {
   const view = viewFromPath(location.pathname, base);
   const [online, setOnline] = useState(navigator.onLine);
 
+  // Keep <html lang> in sync so screen readers and hyphenation follow the UI language.
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
   useEffect(() => {
     const on = () => setOnline(true);
     const off = () => setOnline(false);
@@ -170,14 +175,14 @@ function Shell() {
           </div>
           <div className="min-w-0">
             <h1 className="font-display text-2xl font-extrabold leading-tight">{t.appName}</h1>
-            <p className="text-xs text-brand-200 truncate">{t.tagline}</p>
+            <p className="text-sm text-brand-200 truncate">{t.tagline}</p>
           </div>
           <ConfigMenu
             t={t}
             lang={lang}
             onLangChange={(l) => navigate(`/${l}/${view}`, { replace: true })}
           />
-          <span className={`flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-full ${!online ? 'bg-verdict-caution/40 text-white' : 'bg-verdict-safe/40 text-white'}`}>
+          <span className={`flex items-center gap-1 text-sm font-bold px-2 py-1 rounded-full ${!online ? 'bg-verdict-caution/40 text-white' : 'bg-verdict-safe/40 text-white'}`}>
             {!online ? <WifiOff size={12} /> : <Wifi size={12} />}
             {!online ? t.offline : t.online}
           </span>
@@ -201,10 +206,10 @@ function Shell() {
                 key={tab.id}
                 onClick={() => navigate(tab.path)}
                 aria-current={active ? 'page' : undefined}
-                className={`flex flex-col items-center gap-0.5 py-3 px-1 text-xs font-bold transition min-w-0 ${active ? 'text-brand-700 shadow-[inset_0_3px_0_0_#567f22]' : 'text-slate-600 hover:text-slate-800'}`}
+                className={`flex flex-col items-center gap-0.5 py-3 px-1 text-sm font-bold transition min-w-0 ${active ? 'text-brand-700 shadow-[inset_0_3px_0_0_#567f22]' : 'text-slate-600 hover:text-slate-800'}`}
               >
                 <Icon size={24} strokeWidth={active ? 2.6 : 2} />
-                <span className="truncate max-w-full leading-tight">{tab.label}</span>
+                <span className="whitespace-normal hyphens-auto break-words max-w-full leading-tight text-center">{tab.label}</span>
               </button>
             );
           })}

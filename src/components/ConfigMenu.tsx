@@ -43,13 +43,16 @@ export default function ConfigMenu({
       >
         <Settings size={20} />
         {consent === null && (
-          <span className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-amber-400 border-2 border-brand-950" />
+          <span
+            className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-verdict-caution border-2 border-brand-950"
+            title={t.consentStatusOff}
+          />
         )}
       </button>
 
       {open && (
         <div className="absolute right-0 top-full mt-2 w-80 max-w-[calc(100vw-2rem)] max-h-[70dvh] overflow-y-auto rounded-2xl bg-white text-slate-900 shadow-xl border border-slate-200 p-4 z-50">
-          <label className="block text-xs font-bold uppercase tracking-wide text-slate-500">
+          <label className="block text-sm font-bold uppercase tracking-wide text-slate-500">
             {t.languageLabel}
           </label>
           <select
@@ -65,17 +68,17 @@ export default function ConfigMenu({
 
           <div className="mt-4 border-t border-slate-200 pt-4">
             <div className="flex items-center gap-2">
-              <ShieldCheck size={18} className={consent ? 'text-emerald-600' : 'text-slate-400'} />
+              <ShieldCheck size={18} className={consent ? 'text-verdict-safe' : 'text-slate-400'} />
               <p className="text-sm font-bold text-slate-900">
                 {consent ? t.consentStatusOn : t.consentStatusOff}
               </p>
             </div>
-            <p className="mt-2 text-xs text-slate-600 leading-snug">{t.consentBody}</p>
+            <p className="mt-2 text-sm text-slate-600 leading-snug">{t.consentBody}</p>
             <div className="mt-3 grid grid-cols-2 gap-2.5">
               <button
                 onClick={() => setConsent(true)}
                 className={`rounded-xl font-bold py-3.5 text-base transition active:scale-[0.99] ${
-                  consent ? 'bg-emerald-700 text-white' : 'bg-white border-2 border-slate-300 text-slate-800 hover:border-emerald-600'
+                  consent ? 'bg-verdict-safe text-white' : 'bg-white border-2 border-slate-300 text-slate-800 hover:border-verdict-safe'
                 }`}
               >
                 {t.consentAllow}

@@ -87,7 +87,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
   // Artifact hash carried over from a Radar alert card ("Vérifier dans Scanner").
   const [expectedRadarHash, setExpectedRadarHash] = useState<string | null>(null);
   const [contextBusy, setContextBusy] = useState(false);
-  const [region, setRegion] = useState<string>(REGIONS[0].id);
+  const [region, setRegion] = useState<string>('');
   const [consentAsk, setConsentAsk] = useState(false);
   const [gpsAsk, setGpsAsk] = useState<{ answer: boolean | null } | null>(null);
   const [gpsDeclined, setGpsDeclined] = useState(false);
@@ -407,7 +407,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
   };
 
   const handleReport = async () => {
-    if (!analysis) return;
+    if (!analysis || !region) return;
     if (getConsent() !== true) {
       setConsentAsk(true);
       return;
@@ -419,7 +419,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
       iban: analysis.payload.qrBill?.fields.iban,
       creditorName: analysis.payload.qrBill?.fields.creditorName,
       rootDomain: analysis.payload.url?.rootDomain,
-      region,
+      region: region || null,
       risk: analysis.risk.tier,
       extractedText: analysis.extractedText,
       lat: analysis.gps?.lat,
@@ -696,7 +696,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
         {stage === 'input' && (
           <div className="space-y-4">
             <div>
-              <h2 className="font-display text-2xl font-extrabold text-slate-900">{t.scanTitle}</h2>
+              <h2 className="font-display text-2xl font-extrabold text-slate-900 text-balance">{t.scanTitle}</h2>
               <p className="mt-1 text-slate-600 leading-snug">{t.scanHelp}</p>
             </div>
 
@@ -903,7 +903,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
               <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-left">
                 {analysis.payload.qrBill && (
                   <>
-                    <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{t.payee}</p>
+                    <p className="text-sm font-bold uppercase tracking-wide text-slate-500">{t.payee}</p>
                     <p className="font-extrabold text-lg text-slate-900 leading-snug break-words">
                       {analysis.payload.qrBill.fields.creditorName}
                     </p>
@@ -927,12 +927,12 @@ export default function ScanView({ lang }: { lang: Lang }) {
                 )}
                 {analysis.payload.url && (
                   <>
-                    <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{t.domain}</p>
+                    <p className="text-sm font-bold uppercase tracking-wide text-slate-500">{t.domain}</p>
                     <p className="font-extrabold text-lg text-slate-900 leading-snug break-all">
                       {analysis.payload.url.rootDomain || analysis.payload.url.url}
                     </p>
                     {analysis.payload.url.rootDomain && analysis.payload.url.rootDomain !== analysis.payload.url.url && (
-                      <p className="mt-0.5 text-xs text-slate-500 break-all">{analysis.payload.url.url}</p>
+                      <p className="mt-0.5 text-sm text-slate-500 break-all">{analysis.payload.url.url}</p>
                     )}
                   </>
                 )}
@@ -942,11 +942,11 @@ export default function ScanView({ lang }: { lang: Lang }) {
                   </p>
                 )}
               </div>
-              <h2 className="mt-4 font-display text-2xl font-extrabold leading-snug text-slate-900">
+              <h2 className="mt-4 font-display text-2xl font-extrabold leading-snug text-slate-900 text-balance">
                 {analysis.payload.kind === 'qr_bill' || analysis.payload.kind === 'parking_url' ? t.contextQuestion : t.contextQuestionMsg}
               </h2>
               {(analysis.payload.kind === 'parking_url' || analysis.payload.kind === 'url') && (
-                <p className="mt-3 text-xs font-semibold text-slate-500 flex items-center justify-center gap-1.5">
+                <p className="mt-3 text-sm font-semibold text-slate-500 flex items-center justify-center gap-1.5">
                   <Navigation size={12} /> {t.gpsNote}
                 </p>
               )}
@@ -996,7 +996,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
                   <div key={a.id} className="mt-2">
                     <p className="font-bold text-slate-900 text-lg">{a.provider_name}</p>
                     <p className="text-sm font-medium text-slate-700 leading-snug">{a.reason}</p>
-                    <p className="mt-1 text-xs font-semibold text-slate-500">{t.providerAlertExpiry}: {new Date(a.expires_at).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}</p>
+                    <p className="mt-1 text-sm font-semibold text-slate-500">{t.providerAlertExpiry}: {new Date(a.expires_at).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}</p>
                   </div>
                 ))}
               </div>
@@ -1043,6 +1043,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
                   className="w-full rounded-xl border border-slate-300 p-3 text-base font-semibold"
                   aria-label={t.regionLabel}
                 >
+                  <option value="" disabled>{t.regionChoose}</option>
                   {REGIONS.map((r) => (
                     <option key={r.id} value={r.id}>{r.labels[lang]}</option>
                   ))}
@@ -1068,7 +1069,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
                 )}
                 <button
                   onClick={() => void handleReport()}
-                  disabled={reportState === 'sending' || reportState === 'done' || reportState === 'queued'}
+                  disabled={reportState === 'sending' || reportState === 'done' || reportState === 'queued' || !region}
                   className="w-full rounded-2xl bg-brand-700 text-white font-bold text-lg py-4 disabled:opacity-50 hover:bg-brand-800 active:scale-[0.98] transition"
                 >
                   {reportState === 'sending' ? t.sendingReport : reportState === 'done' ? t.reported : reportState === 'queued' ? t.reportQueued : t.reportButton}
