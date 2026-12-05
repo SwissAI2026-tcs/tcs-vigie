@@ -903,217 +903,227 @@ export default function ScanView({ lang }: { lang: Lang }) {
 
   return (
     <div className="space-y-4 animate-slide-up">
-        {isOffline && stage === 'input' && (
+        {!(stage === 'input' && cameraOn) && isOffline && stage === 'input' && (
           <div className="rounded-[16px] bg-verdict-caution-soft border border-border border-l-4 border-l-tcs-yellow px-4 py-3 text-ink font-bold text-sm flex items-center gap-2">
             <WifiOff size={18} className="text-verdict-caution-deep flex-shrink-0" /> {t.offlineChecksOnly}
           </div>
         )}
-        {pendingReports > 0 && (
+        {!(stage === 'input' && cameraOn) && pendingReports > 0 && (
           <div className="rounded-[16px] bg-brand-50 border border-tcs-blue/40 px-4 py-3 text-ink font-semibold text-sm">
             {t.pendingReports.replace('{n}', String(pendingReports))}
           </div>
         )}
-        {expectedRadarHash && stage === 'input' && (
+        {!(stage === 'input' && cameraOn) && expectedRadarHash && stage === 'input' && (
           <div className="rounded-[16px] bg-brand-50 border border-tcs-blue/40 px-4 py-3 flex items-center gap-2.5 text-ink font-semibold text-sm">
             <RadarIcon size={18} className="flex-shrink-0 text-tcs-blue" /> {t.radarVerifyHint}
           </div>
         )}
         {stage === 'input' && (
           <div className="space-y-4">
-            <div>
-              <h2 className="font-display text-2xl font-extrabold text-ink text-balance">{t.scanTitle}</h2>
-              <p className="mt-1 text-slate-600 leading-snug text-balance">{t.scanHelp}</p>
-            </div>
+            <input
+              ref={imgRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) void onImage(f);
+                e.currentTarget.value = '';
+              }}
+            />
 
-            <div className="grid gap-3">
-              <button
-                onClick={() => { setPasteMode(false); setCameraOn((v) => { if (!v) unlockAudio(); return !v; }); }}
-                className="flex items-center gap-4 rounded-[20px] border-2 border-tcs-blue bg-tcs-yellow text-ink p-5 text-left font-bold text-lg hover:bg-tcs-yellow-hover active:translate-y-px transition"
-              >
-                <Camera size={28} className="text-tcs-blue flex-shrink-0" /> {cameraOn ? t.stopCamera : t.startCamera}
-              </button>
-
-              <input
-                ref={imgRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) void onImage(f);
-                  e.currentTarget.value = '';
-                }}
+            {cameraOn ? (
+              <CameraScanner
+                active
+                t={t}
+                onDecode={onDecode}
+                onCancel={() => setCameraOn(false)}
+                onError={() => { setCameraOn(false); setError(t.cameraError); }}
+                onChoosePhoto={() => { setCameraOn(false); imgRef.current?.click(); }}
               />
-              <button
-                type="button"
-                onClick={() => { unlockAudio(); imgRef.current?.click(); }}
-                className="flex w-full items-center gap-4 rounded-[20px] bg-surface border-2 border-border p-5 text-left font-bold text-lg text-ink hover:border-tcs-blue active:scale-[0.99] transition"
-              >
-                <ImagePlus size={28} className="text-tcs-blue flex-shrink-0" />
-                {t.uploadImage}
-              </button>
+            ) : (
+              <>
+                <div>
+                  <h2 className="font-display text-2xl font-extrabold text-ink text-balance">{t.scanTitle}</h2>
+                  <p className="mt-1 text-slate-600 leading-snug text-balance">{t.scanHelp}</p>
+                </div>
 
-              <button onClick={() => setPasteMode((v) => !v)}
-                className="flex items-center gap-4 rounded-[20px] bg-surface border-2 border-border p-5 text-left font-bold text-lg text-ink hover:border-tcs-blue active:scale-[0.99] transition"
-              >
-                <ClipboardPaste size={28} className="text-tcs-blue flex-shrink-0" /> {t.pasteText}
-              </button>
-            </div>
+                <div className="grid gap-3">
+                  <button
+                    onClick={() => {
+                      unlockAudio();
+                      setPasteMode(false);
+                      setError(null);
+                      setNotice(null);
+                      setCameraOn(true);
+                    }}
+                    className="flex items-center gap-4 rounded-[20px] border-2 border-tcs-blue bg-tcs-yellow text-ink p-5 text-left font-bold text-lg hover:bg-tcs-yellow-hover active:translate-y-px transition"
+                  >
+                    <Camera size={28} className="text-tcs-blue flex-shrink-0" /> {t.startCamera}
+                  </button>
 
-            <details className="group rounded-[20px] bg-surface border-2 border-border">
-              <summary className="flex items-center gap-4 p-5 text-left font-bold text-lg text-ink cursor-pointer list-none">
-                <FileText size={28} className="text-tcs-blue flex-shrink-0" />
-                <span className="flex-1 min-w-0 leading-snug break-words">{t.moreInputs}</span>
-                <ChevronDown size={22} className="text-tcs-blue transition-transform group-open:rotate-180 flex-shrink-0" />
-              </summary>
-              <div className="grid gap-3 px-5 pb-5 min-w-0">
-                <input
-                  ref={pdfRef}
-                  type="file"
-                  accept="application/pdf,.pdf"
-                  className="hidden"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) void onPdf(f);
-                    e.currentTarget.value = '';
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={() => { unlockAudio(); pdfRef.current?.click(); }}
-                  className="w-full flex items-center gap-3 rounded-[16px] bg-surface border-2 border-border p-4 text-left font-bold text-base text-ink hover:border-tcs-blue active:scale-[0.99] transition"
-                >
-                  <FileText size={24} className="text-tcs-blue flex-shrink-0" />
-                  <span className="min-w-0 leading-snug break-words">{t.uploadPdf}</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => { unlockAudio(); imgRef.current?.click(); }}
+                    className="flex w-full items-center gap-4 rounded-[20px] bg-surface border-2 border-border p-5 text-left font-bold text-lg text-ink hover:border-tcs-blue active:scale-[0.99] transition"
+                  >
+                    <ImagePlus size={28} className="text-tcs-blue flex-shrink-0" />
+                    {t.uploadImage}
+                  </button>
 
-                {!isOffline && (
-                  <div className="flex items-stretch gap-3 min-w-0">
+                  <button onClick={() => setPasteMode((v) => !v)}
+                    className="flex items-center gap-4 rounded-[20px] bg-surface border-2 border-border p-5 text-left font-bold text-lg text-ink hover:border-tcs-blue active:scale-[0.99] transition"
+                  >
+                    <ClipboardPaste size={28} className="text-tcs-blue flex-shrink-0" /> {t.pasteText}
+                  </button>
+                </div>
+
+                <details className="group rounded-[20px] bg-surface border-2 border-border">
+                  <summary className="flex items-center gap-4 p-5 text-left font-bold text-lg text-ink cursor-pointer list-none">
+                    <FileText size={28} className="text-tcs-blue flex-shrink-0" />
+                    <span className="flex-1 min-w-0 leading-snug break-words">{t.moreInputs}</span>
+                    <ChevronDown size={22} className="text-tcs-blue transition-transform group-open:rotate-180 flex-shrink-0" />
+                  </summary>
+                  <div className="grid gap-3 px-5 pb-5 min-w-0">
                     <input
-                      ref={audioRef}
+                      ref={pdfRef}
                       type="file"
-                      accept="audio/*"
+                      accept="application/pdf,.pdf"
                       className="hidden"
                       onChange={(e) => {
                         const f = e.target.files?.[0];
-                        if (f) void onAudio(f);
+                        if (f) void onPdf(f);
                         e.currentTarget.value = '';
                       }}
                     />
                     <button
                       type="button"
-                      onClick={() => audioRef.current?.click()}
-                      className="flex-1 min-w-0 flex items-center gap-3 rounded-[16px] bg-surface border-2 border-border p-4 text-left font-bold text-base text-ink hover:border-tcs-blue active:scale-[0.99] transition"
+                      onClick={() => { unlockAudio(); pdfRef.current?.click(); }}
+                      className="w-full flex items-center gap-3 rounded-[16px] bg-surface border-2 border-border p-4 text-left font-bold text-base text-ink hover:border-tcs-blue active:scale-[0.99] transition"
                     >
-                      <Mic size={24} className="text-tcs-blue flex-shrink-0" />
-                      <span className="min-w-0 leading-snug break-words">{t.uploadAudio}</span>
+                      <FileText size={24} className="text-tcs-blue flex-shrink-0" />
+                      <span className="min-w-0 leading-snug break-words">{t.uploadPdf}</span>
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => void toggleRecording()}
-                      title={recording ? t.stopRecording : t.recordButton}
-                      aria-label={recording ? t.stopRecording : t.recordButton}
-                      aria-pressed={recording}
-                      className={`flex-shrink-0 w-14 min-h-[56px] rounded-[16px] flex items-center justify-center transition active:scale-[0.99] ${
-                        recording
-                          ? 'bg-tcs-red text-white shadow-md shadow-tcs-red/30'
-                          : 'bg-surface border-2 border-border hover:border-tcs-red/70'
-                      }`}
-                    >
-                      {recording ? (
-                        <Square size={20} fill="currentColor" aria-hidden="true" />
-                      ) : (
-                        <span
-                          className="h-5 w-5 rounded-full bg-tcs-red ring-4 ring-tcs-red/20"
-                          aria-hidden="true"
+                    {!isOffline && (
+                      <div className="flex items-stretch gap-3 min-w-0">
+                        <input
+                          ref={audioRef}
+                          type="file"
+                          accept="audio/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) void onAudio(f);
+                            e.currentTarget.value = '';
+                          }}
                         />
-                      )}
+                        <button
+                          type="button"
+                          onClick={() => audioRef.current?.click()}
+                          className="flex-1 min-w-0 flex items-center gap-3 rounded-[16px] bg-surface border-2 border-border p-4 text-left font-bold text-base text-ink hover:border-tcs-blue active:scale-[0.99] transition"
+                        >
+                          <Mic size={24} className="text-tcs-blue flex-shrink-0" />
+                          <span className="min-w-0 leading-snug break-words">{t.uploadAudio}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => void toggleRecording()}
+                          title={recording ? t.stopRecording : t.recordButton}
+                          aria-label={recording ? t.stopRecording : t.recordButton}
+                          aria-pressed={recording}
+                          className={`flex-shrink-0 w-14 min-h-[56px] rounded-[16px] flex items-center justify-center transition active:scale-[0.99] ${
+                            recording
+                              ? 'bg-tcs-red text-white shadow-md shadow-tcs-red/30'
+                              : 'bg-surface border-2 border-border hover:border-tcs-red/70'
+                          }`}
+                        >
+                          {recording ? (
+                            <Square size={20} fill="currentColor" aria-hidden="true" />
+                          ) : (
+                            <span
+                              className="h-5 w-5 rounded-full bg-tcs-red ring-4 ring-tcs-red/20"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </details>
+
+                {pasteMode && (
+                  <div className="rounded-[20px] bg-surface border-2 border-border p-4">
+                    <textarea
+                      value={pasteText}
+                      onChange={(e) => setPasteText(e.target.value)}
+                      placeholder={t.pastePlaceholder}
+                      aria-label={t.pasteLabel}
+                      rows={5}
+                      className="w-full rounded-[12px] border border-slate-300 bg-surface p-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-tcs-blue"
+                    />
+                    <button
+                      onClick={onPaste}
+                      disabled={!pasteText.trim()}
+                      className="mt-3 w-full rounded-[16px] border-2 border-tcs-blue bg-tcs-yellow text-ink font-bold py-3 disabled:opacity-40 hover:bg-tcs-yellow-hover transition"
+                    >
+                      {t.analyze}
                     </button>
                   </div>
                 )}
-              </div>
-            </details>
 
-            {cameraOn && (
-              <CameraScanner
-                active
-                t={t}
-                onDecode={onDecode}
-                onError={() => { setCameraOn(false); setError(t.cameraError); }}
-                onChoosePhoto={() => imgRef.current?.click()}
-              />
+                {busy && (
+                  <div role="status" aria-live="polite" className="flex items-center gap-3 rounded-[20px] bg-brand-50 border border-tcs-blue/40 p-4 text-ink font-semibold">
+                    <Loader2 className="animate-spin text-tcs-blue flex-shrink-0" size={20} />
+                    <span className="flex-1">
+                      {busy === 'cloud' ? t.analyzingCloud : busy === 'image' ? t.analyzingImage : busy === 'pdf' ? t.analyzingPdf : busy === 'audio' ? t.transcribing : t.analyzing}
+                      {busyElapsed >= 5 ? ` · ${busyElapsed} s` : ''}
+                    </span>
+                    <button
+                      onClick={cancelAnalysis}
+                      className="flex-shrink-0 rounded-[10px] border border-tcs-blue px-3 py-1.5 text-sm font-bold text-tcs-blue hover:bg-brand-100 transition"
+                    >
+                      {t.cancel}
+                    </button>
+                  </div>
+                )}
+
+                {notice && (
+                  <div role="status" className="rounded-[16px] bg-brand-50 border border-tcs-blue/40 p-4 text-ink font-semibold">
+                    {notice}
+                  </div>
+                )}
+
+                {error && (
+                  <div role="alert" className="rounded-[16px] bg-verdict-danger-soft border-2 border-tcs-red p-4 text-ink font-semibold">
+                    {error}
+                  </div>
+                )}
+
+                <details className="group pt-1">
+                  <summary className="mx-auto flex w-fit min-h-[44px] items-center justify-center gap-2 rounded-[12px] border border-border bg-surface px-4 py-3 text-sm font-bold text-ink hover:border-tcs-blue hover:text-tcs-blue transition cursor-pointer list-none">
+                    <Sparkles size={16} className="text-tcs-blue flex-shrink-0" />
+                    <span>{t.tryDemo}</span>
+                    <ChevronDown size={18} className="text-tcs-blue transition-transform group-open:rotate-180 flex-shrink-0" />
+                  </summary>
+                  <div className="mt-3 flex flex-wrap gap-3">
+                    <button
+                      onClick={() => { unlockAudio(); void runAnalysis(demoPayload('bill'), null, null, 'demo'); }}
+                      className="flex-1 min-w-[140px] rounded-[14px] bg-surface border-2 border-dashed border-slate-300 px-4 py-3 text-sm font-bold text-ink hover:border-tcs-blue hover:text-tcs-blue transition"
+                    >
+                      <Sparkles size={16} className="inline mr-1.5 -mt-0.5 text-tcs-blue" /> {t.demoBill}
+                    </button>
+                    <button
+                      onClick={() => { unlockAudio(); void runAnalysis(demoPayload('parking'), null, null, 'demo'); }}
+                      className="flex-1 min-w-[140px] rounded-[14px] bg-surface border-2 border-dashed border-slate-300 px-4 py-3 text-sm font-bold text-ink hover:border-tcs-blue hover:text-tcs-blue transition"
+                    >
+                      <Sparkles size={16} className="inline mr-1.5 -mt-0.5 text-tcs-blue" /> {t.demoParking}
+                    </button>
+                  </div>
+                </details>
+              </>
             )}
-
-            {pasteMode && (
-              <div className="rounded-[20px] bg-surface border-2 border-border p-4">
-                <textarea
-                  value={pasteText}
-                  onChange={(e) => setPasteText(e.target.value)}
-                  placeholder={t.pastePlaceholder}
-                  aria-label={t.pasteLabel}
-                  rows={5}
-                  className="w-full rounded-[12px] border border-slate-300 bg-surface p-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-tcs-blue"
-                />
-                <button
-                  onClick={onPaste}
-                  disabled={!pasteText.trim()}
-                  className="mt-3 w-full rounded-[16px] border-2 border-tcs-blue bg-tcs-yellow text-ink font-bold py-3 disabled:opacity-40 hover:bg-tcs-yellow-hover transition"
-                >
-                  {t.analyze}
-                </button>
-              </div>
-            )}
-
-            {busy && (
-              <div role="status" aria-live="polite" className="flex items-center gap-3 rounded-[20px] bg-brand-50 border border-tcs-blue/40 p-4 text-ink font-semibold">
-                <Loader2 className="animate-spin text-tcs-blue flex-shrink-0" size={20} />
-                <span className="flex-1">
-                  {busy === 'cloud' ? t.analyzingCloud : busy === 'image' ? t.analyzingImage : busy === 'pdf' ? t.analyzingPdf : busy === 'audio' ? t.transcribing : t.analyzing}
-                  {busyElapsed >= 5 ? ` · ${busyElapsed} s` : ''}
-                </span>
-                <button
-                  onClick={cancelAnalysis}
-                  className="flex-shrink-0 rounded-[10px] border border-tcs-blue px-3 py-1.5 text-sm font-bold text-tcs-blue hover:bg-brand-100 transition"
-                >
-                  {t.cancel}
-                </button>
-              </div>
-            )}
-
-            {notice && (
-              <div role="status" className="rounded-[16px] bg-brand-50 border border-tcs-blue/40 p-4 text-ink font-semibold">
-                {notice}
-              </div>
-            )}
-
-            {error && (
-              <div role="alert" className="rounded-[16px] bg-verdict-danger-soft border-2 border-tcs-red p-4 text-ink font-semibold">
-                {error}
-              </div>
-            )}
-
-            <details className="group pt-1">
-              <summary className="mx-auto flex w-fit min-h-[44px] items-center justify-center gap-2 rounded-[12px] border border-border bg-surface px-4 py-3 text-sm font-bold text-ink hover:border-tcs-blue hover:text-tcs-blue transition cursor-pointer list-none">
-                <Sparkles size={16} className="text-tcs-blue flex-shrink-0" />
-                <span>{t.tryDemo}</span>
-                <ChevronDown size={18} className="text-tcs-blue transition-transform group-open:rotate-180 flex-shrink-0" />
-              </summary>
-              <div className="mt-3 flex flex-wrap gap-3">
-                <button
-                  onClick={() => { unlockAudio(); void runAnalysis(demoPayload('bill'), null, null, 'demo'); }}
-                  className="flex-1 min-w-[140px] rounded-[14px] bg-surface border-2 border-dashed border-slate-300 px-4 py-3 text-sm font-bold text-ink hover:border-tcs-blue hover:text-tcs-blue transition"
-                >
-                  <Sparkles size={16} className="inline mr-1.5 -mt-0.5 text-tcs-blue" /> {t.demoBill}
-                </button>
-                <button
-                  onClick={() => { unlockAudio(); void runAnalysis(demoPayload('parking'), null, null, 'demo'); }}
-                  className="flex-1 min-w-[140px] rounded-[14px] bg-surface border-2 border-dashed border-slate-300 px-4 py-3 text-sm font-bold text-ink hover:border-tcs-blue hover:text-tcs-blue transition"
-                >
-                  <Sparkles size={16} className="inline mr-1.5 -mt-0.5 text-tcs-blue" /> {t.demoParking}
-                </button>
-              </div>
-            </details>
           </div>
         )}
 

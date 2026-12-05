@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Flashlight, FlashlightOff, ImagePlus } from 'lucide-react';
+import { Flashlight, FlashlightOff, ImagePlus, X } from 'lucide-react';
 import type { Dict } from '../lib/i18n';
 import { unlockAudio } from '../lib/audioFeedback';
 import { playScanBeep, scanCanvasSource } from '../lib/qrScan';
@@ -13,11 +13,12 @@ interface Props {
   active: boolean;
   onDecode: (raw: string) => void;
   onError: () => void;
+  onCancel?: () => void;
   onChoosePhoto?: () => void;
   t: Dict;
 }
 
-export default function CameraScanner({ active, onDecode, onError, onChoosePhoto, t }: Props) {
+export default function CameraScanner({ active, onDecode, onError, onCancel, onChoosePhoto, t }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -30,6 +31,8 @@ export default function CameraScanner({ active, onDecode, onError, onChoosePhoto
   const torchOnRef = useRef(false);
   const onDecodeRef = useRef(onDecode);
   onDecodeRef.current = onDecode;
+  const onCancelRef = useRef(onCancel);
+  onCancelRef.current = onCancel;
   const [torchOn, setTorchOn] = useState(false);
   const [torchCapable, setTorchCapable] = useState(false);
   const [locked, setLocked] = useState(false);
@@ -69,16 +72,24 @@ export default function CameraScanner({ active, onDecode, onError, onChoosePhoto
     let cancelled = false;
 
     const onHidden = () => {
-      if (document.hidden) stopTracks();
+      if (document.hidden) {
+        stopTracks();
+        onCancelRef.current?.();
+      }
     };
     const onPageHide = () => stopTracks();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCancelRef.current?.();
+    };
     document.addEventListener('visibilitychange', onHidden);
     window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('keydown', onKeyDown);
 
     const release = () => {
       cancelled = true;
       document.removeEventListener('visibilitychange', onHidden);
       window.removeEventListener('pagehide', onPageHide);
+      window.removeEventListener('keydown', onKeyDown);
       stopTracks();
     };
 
@@ -221,7 +232,7 @@ export default function CameraScanner({ active, onDecode, onError, onChoosePhoto
   };
 
   return (
-    <div className="relative rounded-[20px] overflow-hidden bg-black aspect-[4/3] w-full">
+    <div className="relative rounded-[20px] overflow-hidden bg-black w-full h-[calc(100svh-12rem)] min-h-[360px] max-h-[720px]">
       <video ref={videoRef} playsInline muted className="w-full h-full object-cover" />
       <canvas
         ref={overlayRef}
@@ -248,6 +259,17 @@ export default function CameraScanner({ active, onDecode, onError, onChoosePhoto
         <p className="absolute bottom-3 inset-x-3 text-center text-sm font-bold text-white bg-tcs-blue/90 rounded-[12px] px-3 py-2">
           {t.cameraGuide}
         </p>
+      )}
+      {!cameraError && onCancel && (
+        <button
+          type="button"
+          onClick={onCancel}
+          aria-label={t.cancel}
+          className="absolute top-3 left-3 flex items-center gap-1.5 rounded-[14px] bg-tcs-blue/90 border-2 border-white/90 text-white text-sm font-bold px-3.5 py-2 hover:bg-tcs-blue transition"
+        >
+          <X size={16} />
+          {t.cancel}
+        </button>
       )}
       {!cameraError && torchCapable && (
         <button
