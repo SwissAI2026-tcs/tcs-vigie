@@ -113,7 +113,7 @@ button {
 }
 
 .animate-slide-up {
-  animation: slide-up 0.35s ease-out both;
+  animation: slide-up 0.35s ease-out backwards;
 }
 
 /* Brief, firm warning entrance matching qrcatch. */

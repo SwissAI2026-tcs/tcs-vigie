@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   Camera, ImagePlus, ClipboardPaste, FileText, Send, Loader2, Sparkles, Mic, Megaphone, Square, WifiOff, Navigation, ChevronDown, Shield, Radar as RadarIcon, ScanLine,
@@ -1392,21 +1393,25 @@ export default function ScanView({ lang }: { lang: Lang }) {
               {t.evidenceButton}
             </button>
 
-            <div
-              className="fixed inset-x-0 z-30 bg-surface/95 border-t-2 border-border shadow-[0_-4px_12px_rgba(0,0,0,0.08)]"
-              style={{ bottom: 'var(--bottom-nav-h, 70px)' }}
-            >
-              <div className="max-w-xl mx-auto px-4 py-2.5">
-                <button
-                  type="button"
-                  onClick={reset}
-                  className="w-full min-h-[54px] flex items-center justify-center gap-2.5 rounded-[16px] border-2 border-tcs-blue bg-tcs-yellow text-ink font-bold text-lg px-5 py-3 hover:bg-tcs-yellow-hover active:scale-[0.98] transition"
+            {typeof document !== 'undefined' &&
+              createPortal(
+                <div
+                  className="fixed inset-x-0 z-30 bg-surface/95 border-t-2 border-border shadow-[0_-4px_12px_rgba(0,0,0,0.08)]"
+                  style={{ bottom: 'var(--bottom-nav-h, 70px)' }}
                 >
-                  <ScanLine size={22} className="text-tcs-blue flex-shrink-0" aria-hidden="true" />
-                  <span>{t.newScan}</span>
-                </button>
-              </div>
-            </div>
+                  <div className="max-w-xl mx-auto px-4 py-2.5">
+                    <button
+                      type="button"
+                      onClick={reset}
+                      className="w-full min-h-[54px] flex items-center justify-center gap-2.5 rounded-[16px] border-2 border-tcs-blue bg-tcs-yellow text-ink font-bold text-lg px-5 py-3 hover:bg-tcs-yellow-hover active:scale-[0.98] transition"
+                    >
+                      <ScanLine size={22} className="text-tcs-blue flex-shrink-0" aria-hidden="true" />
+                      <span>{t.newScan}</span>
+                    </button>
+                  </div>
+                </div>,
+                document.body,
+              )}
           </div>
         )}
 
