@@ -143,9 +143,15 @@ export const es: Dict = {
   tryDemo: 'Probar un ejemplo',
   demoBill: 'Factura QR manipulada',
   demoParking: 'QR de aparcamiento sospechoso',
+  pdfSpecimenBadge: 'Espécimen de demostración',
   reason_short: {
     'modified_after_creation': 'Documento PDF modificado después de su creación',
     'suspicious_producer': 'PDF generado con una herramienta online inusual',
+    'pdf_eof_revisions': 'El PDF se volvió a guardar después de su creación (actualización incremental): el contenido puede haberse editado después.',
+    'pdf_producer_mismatch': 'Los metadatos del productor del PDF son inconsistentes entre el documento y el bloque XMP: posible edición posterior a la creación.',
+    'pdf_specimen': 'Documento de muestra de demostración: ejemplo sintético, no una factura real.',
+    'contact_domain_scam': 'Una dirección de contacto de este documento coincide con un dominio denunciado como fraude.',
+    'contact_domain_lookalike': 'Una dirección de contacto de este documento imita un dominio de marca conocido: posible phishing.',
 
     iban_bad: 'La verificación matemática del IBAN falla — esta cuenta probablemente no existe.',
     qrr_bad: 'La referencia de pago QR no es válida (dígito de control incorrecto).',

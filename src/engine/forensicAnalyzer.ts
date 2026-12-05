@@ -4,6 +4,7 @@ import { PARKING_ZONES, OFFICIAL_PAYMENT_DOMAINS, amountZScore, findBillerByName
 import { resolveBankByIid } from '../data/swissBanks';
 import type { QrBillResult } from '../lib/qrBill';
 import type { UrlCheckResult } from '../lib/urlCheck';
+import { checkContactDomains } from '../lib/pdfSignals';
 
 export type ForensicSeverity = 'high' | 'medium' | 'low' | 'good';
 
@@ -199,6 +200,20 @@ export function analyzeSenderDomainMismatch(text: string, rootDomain: string | n
     }
   }
   return null;
+}
+
+// PDF contact-domain forensics (issue #3): domains found in the document's
+// text are checked offline against active provider alerts (exact scam-feed
+// match = high) and known Swiss brand domains (lookalike = medium).
+export function analyzeContactDomainFlags(
+  domains: readonly string[],
+  alerts: readonly { match_type: string; match_value: string }[],
+): ForensicFlag[] {
+  const { scam, lookalike } = checkContactDomains(domains, alerts);
+  const flags: ForensicFlag[] = [];
+  for (const domain of scam) flags.push({ id: 'contact_domain_scam', severity: 'high', detail: domain });
+  for (const domain of lookalike) flags.push({ id: 'contact_domain_lookalike', severity: 'medium', detail: domain });
+  return flags;
 }
 
 // ---- Combined forensic entry point --------------------------------------

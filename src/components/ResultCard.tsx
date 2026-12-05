@@ -20,6 +20,7 @@ interface Props {
   extractedText?: string | null;
   voiceMode: boolean;
   speaking: boolean;
+  pdfSpecimen?: boolean;
   onSpeak: () => void;
   onStopSpeak: () => void;
 }
@@ -66,7 +67,7 @@ function BigField({ label, value, danger, ok, breakAll = false }: { label: strin
   );
 }
 
-export default function ResultCard({ t, payload, risk, ai, extractedText, voiceMode, speaking, onSpeak, onStopSpeak }: Props) {
+export default function ResultCard({ t, payload, risk, ai, extractedText, voiceMode, speaking, pdfSpecimen, onSpeak, onStopSpeak }: Props) {
   const tier = TIER_STYLE[risk.tier];
   const TierIcon = tier.icon;
   const steps = nextSteps(risk.tier, payload.kind);
@@ -203,6 +204,11 @@ export default function ResultCard({ t, payload, risk, ai, extractedText, voiceM
         <p className={`mt-3 text-lg leading-snug font-semibold ${tier.desc}`}>
           {risk.tier === 'low' ? t.riskLowDesc : risk.tier === 'uncertain' ? t.riskUncertainDesc : t.riskHighDesc}
         </p>
+        {pdfSpecimen && (
+          <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-sm font-semibold text-slate-600">
+            <Info size={14} className="text-slate-500" /> {t.pdfSpecimenBadge}
+          </p>
+        )}
         {voiceMode && (
           <div className="mt-4">
             <button
