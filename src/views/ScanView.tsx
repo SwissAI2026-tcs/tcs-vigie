@@ -14,7 +14,7 @@ import type { ProviderAlert } from '../lib/radar';
 import { runForensics } from '../engine/forensicAnalyzer';
 import { runAiAnalysis, analyzeImage, transcribeAudio, speakWithCloud, resolveShortLink } from '../lib/ai';
 import type { AiAnalysis } from '../lib/ai';
-import { speak, stopSpeech } from '../lib/voice';
+import { getVoiceMode, speak, stopSpeech, useVoiceMode } from '../lib/voice';
 import { demoPayload } from '../lib/demo';
 import { getActiveAlerts } from '../lib/threatSnapshot';
 import { sanitizeForAi } from '../lib/promptInjection';
@@ -113,6 +113,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
   const audioRef = useRef<HTMLInputElement>(null);
   const [speaking, setSpeaking] = useState(false);
   const speakSeq = useRef(0);
+  const voiceMode = useVoiceMode();
   const [recording, setRecording] = useState(false);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -418,7 +419,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
   };
 
   const handleSpeak = async () => {
-    if (!analysis) return;
+    if (!analysis || !getVoiceMode()) return;
     const seq = ++speakSeq.current;
     setSpeaking(true);
     const tierLabel = analysis.risk.tier === 'low' ? t.riskLow : analysis.risk.tier === 'uncertain' ? t.riskUncertain : t.riskHigh;
@@ -436,6 +437,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
     let cloud = null;
     if (!navigator.onLine || gsw) cloud = null;
     else cloud = await speakWithCloud(summaryText, lang).catch(() => null);
+    if (seq !== speakSeq.current || !getVoiceMode()) return;
     await speak(summaryText, gsw ? 'de' : lang, cloud);
     if (seq === speakSeq.current) setSpeaking(false);
   };
@@ -715,6 +717,14 @@ export default function ScanView({ lang }: { lang: Lang }) {
     stopSpeech();
     setSpeaking(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!voiceMode) {
+      speakSeq.current += 1;
+      stopSpeech();
+      setSpeaking(false);
+    }
+  }, [voiceMode]);
 
   return (
     <div className="space-y-4 animate-slide-up">
@@ -1076,6 +1086,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
               risk={analysis.risk}
               ai={analysis.ai}
               extractedText={analysis.extractedText}
+              voiceMode={voiceMode}
               speaking={speaking}
               onSpeak={() => void handleSpeak()}
               onStopSpeak={handleStopSpeak}

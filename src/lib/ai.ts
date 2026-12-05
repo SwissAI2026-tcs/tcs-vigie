@@ -1,5 +1,6 @@
 import type { Lang } from './i18n';
 import { supabaseConfigured } from './supabase';
+import { getVoiceMode } from './voice';
 
 export interface AiAnalysis {
   flags: string[];
@@ -108,7 +109,7 @@ export async function transcribeAudio(file: File, lang: Lang, signal?: AbortSign
 }
 
 export async function speakWithCloud(text: string, lang: Lang): Promise<Blob | null> {
-  if (!supabaseConfigured || !navigator.onLine) return null;
+  if (!getVoiceMode() || !supabaseConfigured || !navigator.onLine) return null;
   try {
     const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/vigie-voice`;
     const res = await fetch(url, {

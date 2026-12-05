@@ -11,6 +11,7 @@ interface Props {
   risk: RiskResult;
   ai: AiAnalysis | null;
   extractedText?: string | null;
+  voiceMode: boolean;
   speaking: boolean;
   onSpeak: () => void;
   onStopSpeak: () => void;
@@ -46,7 +47,7 @@ function BigField({ label, value, danger, ok }: { label: string; value: string; 
   );
 }
 
-export default function ResultCard({ t, payload, risk, ai, extractedText, speaking, onSpeak, onStopSpeak }: Props) {
+export default function ResultCard({ t, payload, risk, ai, extractedText, voiceMode, speaking, onSpeak, onStopSpeak }: Props) {
   const tier = TIER_STYLE[risk.tier];
   const TierIcon = tier.icon;
   const steps = nextSteps(risk.tier, payload.kind);
@@ -156,15 +157,17 @@ export default function ResultCard({ t, payload, risk, ai, extractedText, speaki
               {risk.tier === 'low' ? t.riskLow : risk.tier === 'uncertain' ? t.riskUncertain : t.riskHigh}
             </h2>
           </div>
-          <button
-            onClick={speaking ? onStopSpeak : onSpeak}
-            title={ai?.detectedLang === 'gsw' ? t.gswVoiceNote : undefined}
-            className="ml-auto flex flex-shrink-0 items-center gap-2 rounded-full bg-brand-700 text-white px-4 py-3 hover:bg-brand-800 active:scale-95 transition"
-            aria-label={speaking ? t.stopReading : t.readAloud}
-          >
-            {speaking ? <VolumeX size={22} /> : <Volume2 size={22} />}
-            <span className="font-bold text-sm whitespace-nowrap">{speaking ? t.stopReading : t.readAloud}</span>
-          </button>
+          {voiceMode && (
+            <button
+              onClick={speaking ? onStopSpeak : onSpeak}
+              title={ai?.detectedLang === 'gsw' ? t.gswVoiceNote : undefined}
+              className="ml-auto flex flex-shrink-0 items-center gap-2 rounded-full bg-brand-700 text-white px-4 py-3 hover:bg-brand-800 active:scale-95 transition"
+              aria-label={speaking ? t.stopReading : t.readAloud}
+            >
+              {speaking ? <VolumeX size={22} /> : <Volume2 size={22} />}
+              <span className="font-bold text-sm whitespace-nowrap">{speaking ? t.stopReading : t.readAloud}</span>
+            </button>
+          )}
         </div>
         <p className={`mt-3 text-lg leading-snug font-semibold ${tier.text}`}>
           {risk.tier === 'low' ? t.riskLowDesc : risk.tier === 'uncertain' ? t.riskUncertainDesc : t.riskHighDesc}

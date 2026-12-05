@@ -12,6 +12,9 @@ export interface Dict {
   infoTab: string;
   languageLabel: string;
   settingsLabel: string;
+  voiceModeLabel: string;
+  voiceModeOn: string;
+  voiceModeOff: string;
   scanTitle: string;
   scanHelp: string;
   startCamera: string;

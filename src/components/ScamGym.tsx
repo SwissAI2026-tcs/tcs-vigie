@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Dumbbell, Volume2, Flame, Star, Trophy, Zap, RotateCcw, CheckCircle2, XCircle } from 'lucide-react';
 import type { Lang, Dict } from '../lib/i18n';
-import { speakFallback, stopSpeech } from '../lib/voice';
+import { speakFallback, stopSpeech, useVoiceMode } from '../lib/voice';
 
 interface Props {
   lang: Lang;
@@ -88,6 +88,9 @@ export default function ScamGym({ lang, t }: Props) {
   const [picked, setPicked] = useState<'A' | 'B' | null>(null);
   const [done, setDone] = useState(false);
   const [timeLeft, setTimeLeft] = useState(QUESTION_TIME);
+  const voiceMode = useVoiceMode();
+
+  useEffect(() => () => stopSpeech(), []);
 
   const scenario = SCENARIOS[index];
   const total = SCENARIOS.length;
@@ -121,10 +124,10 @@ export default function ScamGym({ lang, t }: Props) {
     if (ok) {
       setScore((s) => s + 10 + Math.min(timeLeft, 10) + streak * 5);
       setStreak((s) => s + 1);
-      speakFallback(t.gymCorrect, lang);
+      if (voiceMode) speakFallback(t.gymCorrect, lang);
     } else {
       setStreak(0);
-      speakFallback(t.gymWrong, lang);
+      if (voiceMode) speakFallback(t.gymWrong, lang);
     }
     setTimeout(() => {
       setFeedback(null);
@@ -247,12 +250,14 @@ export default function ScamGym({ lang, t }: Props) {
           </span>
         </div>
 
-        <button
-          onClick={() => speakFallback(scenario.voiceText[lang], lang)}
-          className="mt-4 flex items-center gap-2 rounded-full bg-brand-50 border-2 border-brand-200 text-brand-800 font-bold px-5 py-3 hover:bg-brand-100 hover:border-brand-300 active:scale-95 transition"
-        >
-          <Volume2 size={20} /> {t.gymPlayVoice}
-        </button>
+        {voiceMode && (
+          <button
+            onClick={() => speakFallback(scenario.voiceText[lang], lang)}
+            className="mt-4 flex items-center gap-2 rounded-full bg-brand-50 border-2 border-brand-200 text-brand-800 font-bold px-5 py-3 hover:bg-brand-100 hover:border-brand-300 active:scale-95 transition"
+          >
+            <Volume2 size={20} /> {t.gymPlayVoice}
+          </button>
+        )}
 
         <p className="mt-5 text-xl font-extrabold leading-snug text-slate-900">{t[`gymQ${index + 1}` as keyof Dict] as string}</p>
 
