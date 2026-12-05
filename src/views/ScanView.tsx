@@ -870,7 +870,49 @@ export default function ScanView({ lang }: { lang: Lang }) {
               ← {t.back}
             </button>
             <div className="rounded-3xl bg-white border-2 border-slate-200 p-6 text-center">
-              <h2 className="font-display text-2xl font-extrabold leading-snug text-slate-900">
+              <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-left">
+                {analysis.payload.qrBill && (
+                  <>
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{t.payee}</p>
+                    <p className="font-extrabold text-lg text-slate-900 leading-snug break-words">
+                      {analysis.payload.qrBill.fields.creditorName}
+                    </p>
+                    <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
+                      <div>
+                        <span className="text-slate-500">{t.amount} </span>
+                        <span className="font-bold text-slate-900">
+                          {analysis.payload.qrBill.fields.amount != null
+                            ? `${analysis.payload.qrBill.fields.amount.toFixed(2)} ${analysis.payload.qrBill.fields.currency}`
+                            : '—'}
+                        </span>
+                      </div>
+                      <div className="col-span-2">
+                        <span className="text-slate-500">{t.iban} </span>
+                        <span className="font-semibold text-slate-800 break-all">
+                          {analysis.payload.qrBill.fields.iban}
+                        </span>
+                      </div>
+                    </div>
+                  </>
+                )}
+                {analysis.payload.url && (
+                  <>
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{t.domain}</p>
+                    <p className="font-extrabold text-lg text-slate-900 leading-snug break-all">
+                      {analysis.payload.url.rootDomain || analysis.payload.url.url}
+                    </p>
+                    {analysis.payload.url.rootDomain && analysis.payload.url.rootDomain !== analysis.payload.url.url && (
+                      <p className="mt-0.5 text-xs text-slate-500 break-all">{analysis.payload.url.url}</p>
+                    )}
+                  </>
+                )}
+                {!analysis.payload.qrBill && !analysis.payload.url && (
+                  <p className="text-sm text-slate-800 leading-snug whitespace-pre-line line-clamp-4">
+                    {analysis.extractedText || analysis.payload.raw}
+                  </p>
+                )}
+              </div>
+              <h2 className="mt-4 font-display text-2xl font-extrabold leading-snug text-slate-900">
                 {analysis.payload.kind === 'qr_bill' || analysis.payload.kind === 'parking_url' ? t.contextQuestion : t.contextQuestionMsg}
               </h2>
               {(analysis.payload.kind === 'parking_url' || analysis.payload.kind === 'url') && (

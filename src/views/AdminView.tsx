@@ -266,25 +266,72 @@ export default function AdminView() {
     }
   };
 
-  // Campaigns: draft a multilingual summary via Apertus, save, approve.
-  const draftSummary = async (c: CampaignCluster, sLang: SummaryLang) => {
-    setDraftingHash(c.hash);
-    setDraftMsg(null);
+  const buildFallbackSummary = (c: CampaignCluster, sLang: SummaryLang): string => {
+    const domainPart = c.domain ? c.domain : '';
+    const regionPart = c.regions.length
+      ? ` (${c.regions.map((r) => REGIONS.find((x) => x.id === r)?.labels[sLang as Lang] || r).join(', ')})`
+      : '';
+    switch (sLang) {
+      case 'fr':
+        return `Plusieurs signalements${regionPart} concernent une campagne d'arnaque${domainPart ? ` impliquant ${domainPart}` : ''}. Vérifiez toujours l'expéditeur avant de payer.`;
+      case 'de':
+        return `Mehrere Meldungen${regionPart} betreffen eine Betrugskampagne${domainPart ? ` mit ${domainPart}` : ''}. Prüfen Sie immer den Absender vor einer Zahlung.`;
+      case 'it':
+        return `Diverse segnalazioni${regionPart} riguardano una campagna di truffa${domainPart ? ` che coinvolge ${domainPart}` : ''}. Verificate sempre il mittente prima di pagare.`;
+      case 'en':
+      default:
+        return `Several reports${regionPart} involve a scam campaign${domainPart ? ` using ${domainPart}` : ''}. Always verify the sender before paying.`;
+    }
+  };
+
+  const buildFacts = (c: CampaignCluster, sLang: SummaryLang): string => {
     const regionNames = c.regions.map((r) => REGIONS.find((x) => x.id === r)?.labels[sLang as Lang] || r).join(', ');
-    const facts = [
+    return [
       `Campaign cluster: ${c.count} user reports.`,
       c.domain ? `Domain involved: ${c.domain}.` : `Artifact kinds: ${c.kinds.join(', ')}.`,
       c.regions.length ? `Regions: ${regionNames}.` : '',
       `Channels: ${c.kinds.join(', ')}.`,
       'Draft a short public warning summary for app users about this scam campaign: 2-3 sentences, calm, no percentages.',
     ].filter(Boolean).join(' ');
-    const text = await draftCampaignSummary(facts, sLang);
+  };
+
+  // Campaigns: draft a multilingual summary via Apertus, save, approve.
+  const draftSummary = async (c: CampaignCluster, sLang: SummaryLang) => {
+    setDraftingHash(c.hash);
+    setDraftMsg(null);
+    const text = await draftCampaignSummary(buildFacts(c, sLang), sLang);
     setDraftingHash(null);
     if (text) {
       setDraftText((d) => ({ ...d, [`${c.hash}:${sLang}`]: text }));
     } else {
-      setDraftMsg(t.cmpDraftFailed);
+      setDraftText((d) => ({ ...d, [`${c.hash}:${sLang}`]: buildFallbackSummary(c, sLang) }));
+      setDraftMsg(t.cmpDraftFallback);
     }
+  };
+
+  const draftAllLanguages = async (c: CampaignCluster) => {
+    setDraftingHash(c.hash);
+    setDraftMsg(null);
+    const results: Partial<Record<SummaryLang, string>> = {};
+    let usedFallback = false;
+    for (const sLang of SUMMARY_LANGS) {
+      const text = await draftCampaignSummary(buildFacts(c, sLang), sLang);
+      if (text) {
+        results[sLang] = text;
+      } else {
+        results[sLang] = buildFallbackSummary(c, sLang);
+        usedFallback = true;
+      }
+    }
+    setDraftText((d) => {
+      const next = { ...d };
+      for (const sLang of SUMMARY_LANGS) {
+        next[`${c.hash}:${sLang}`] = results[sLang] || '';
+      }
+      return next;
+    });
+    setDraftingHash(null);
+    if (usedFallback) setDraftMsg(t.cmpDraftFallback);
   };
 
   const saveSummary = async (c: CampaignCluster, sLang: SummaryLang, approve: boolean) => {
@@ -743,6 +790,13 @@ export default function AdminView() {
                       className="flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-bold hover:bg-slate-700 transition disabled:opacity-40"
                     >
                       {draftingHash === c.hash ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />} {t.cmpDraftButton}
+                    </button>
+                    <button
+                      onClick={() => void draftAllLanguages(c)}
+                      disabled={draftingHash === c.hash}
+                      className="flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-bold hover:bg-slate-700 transition disabled:opacity-40"
+                    >
+                      {draftingHash === c.hash ? <Loader2 size={13} className="animate-spin" /> : <Layers size={13} />} {t.cmpDraftAll}
                     </button>
                     {draftingHash === c.hash && <span className="text-xs text-slate-400">{t.cmpDrafting}</span>}
                   </div>

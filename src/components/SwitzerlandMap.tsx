@@ -136,7 +136,7 @@ export default function SwitzerlandMap({ lang, mapLabel, safeLabel, uncoveredLab
     return {
       id: r.id,
       label: r.labels[lang],
-      xy: centroid ? project(centroid[0], centroid[1]) : [0, 0],
+      xy: centroid ? project(centroid[0], centroid[1]) : ([0, 0] as [number, number]),
       kind: (count > 0 ? 'alert' : 'safe') as MarkerKind,
       count,
       clusterCount: clusters?.[r.id] || 0,

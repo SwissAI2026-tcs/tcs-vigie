@@ -218,8 +218,10 @@ export interface Dict {
   cmpThresholdReached: string;
   cmpThresholdPending: string;
   cmpDraftButton: string;
+  cmpDraftAll: string;
   cmpDrafting: string;
   cmpDraftFailed: string;
+  cmpDraftFallback: string;
   cmpDraftPlaceholder: string;
   cmpSave: string;
   cmpSaved: string;
