@@ -39,6 +39,7 @@ export interface Dict {
   yes: string;
   no: string;
   notSure: string;
+  changeAnswer: string;
   riskTitle: string;
   riskLow: string;
   riskUncertain: string;

@@ -45,6 +45,7 @@ export const es: Dict = {
   yes: 'Sí',
   no: 'No',
   notSure: 'No estoy seguro',
+  changeAnswer: 'Cambiar mi respuesta',
   riskTitle: 'Nivel de riesgo',
   riskLow: 'Riesgo bajo',
   riskUncertain: 'Dudoso — precaución',

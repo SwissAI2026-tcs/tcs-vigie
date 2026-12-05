@@ -239,7 +239,7 @@ export default function ScamGym({ lang, t }: Props) {
         </div>
 
         <div className="mt-2 flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wide text-slate-400">
+          <span className="text-sm font-bold uppercase tracking-wide text-slate-400">
             {t.gymScenario} {index + 1} / {total}
           </span>
           <span className={`text-sm font-extrabold tabular-nums ${timeCritical ? 'text-red-600' : 'text-slate-500'}`}>

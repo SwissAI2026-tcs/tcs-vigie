@@ -30,6 +30,23 @@ type ReportState = 'idle' | 'sending' | 'done' | 'queued' | 'error';
 
 const STORE_KEY = 'vigie:scan-state';
 const EVIDENCE_KEY = 'vigie:evidence';
+const SCAN_STATE_EVENT = 'vigie:scan-state';
+
+// In-flight analyses deliberately survive unmount (tab switches): the
+// promise keeps running and persists its result directly, then broadcasts
+// so a remounted ScanView picks it up.
+function persistScanState(s: Stage, a: Analysis | null, r: ReportState) {
+  try {
+    if (a) {
+      sessionStorage.setItem(STORE_KEY, JSON.stringify({ stage: s, analysis: a, reportState: r }));
+    } else {
+      sessionStorage.removeItem(STORE_KEY);
+    }
+  } catch {
+    // Storage blocked/full — persistence is best-effort only.
+  }
+  window.dispatchEvent(new Event(SCAN_STATE_EVENT));
+}
 
 interface Analysis {
   payload: DecodedPayload;
@@ -136,7 +153,23 @@ export default function ScanView({ lang }: { lang: Lang }) {
     }
   }, [stage, analysis, reportState]);
 
-  useEffect(() => () => abortRef.current?.abort(), []);
+  useEffect(() => {
+    const on = () => {
+      try {
+        const raw = sessionStorage.getItem(STORE_KEY);
+        if (!raw) return;
+        const s = JSON.parse(raw) as { stage?: Stage; analysis?: Analysis | null; reportState?: ReportState };
+        if (!s.analysis) return;
+        setAnalysis(s.analysis);
+        if (s.stage === 'context' || s.stage === 'result') setStage(s.stage);
+        if (s.reportState) setReportState(s.reportState);
+      } catch {
+        // Corrupt storage — ignore.
+      }
+    };
+    window.addEventListener(SCAN_STATE_EVENT, on);
+    return () => window.removeEventListener(SCAN_STATE_EVENT, on);
+  }, []);
 
   const offlineRef = useRef(!navigator.onLine);
   offlineRef.current = !navigator.onLine;
@@ -299,7 +332,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
     };
 
     setBusy(null);
-    setAnalysis({
+    const next: Analysis = {
       payload,
       risk: assessRisk(riskInput),
       ai,
@@ -312,7 +345,9 @@ export default function ScanView({ lang }: { lang: Lang }) {
       forensicDetails: forensics.flags.map((f) => (f.detail ? `${f.id}:${f.detail}` : f.id)),
       pdfTamper,
       gps: null,
-    });
+    };
+    setAnalysis(next);
+    persistScanState('context', next, 'idle');
     setStage('context');
     setReportState('idle');
     if (!offlineRef.current && share) void recordScanEvent(payload.kind, assessRisk(riskInput).tier);
@@ -375,7 +410,9 @@ export default function ScanView({ lang }: { lang: Lang }) {
       expectingPayment: answer,
       radarHits: analysis.radarHits,
     });
-    setAnalysis({ ...analysis, risk: updated, expecting: answer, gps, forensicDetails });
+    const next: Analysis = { ...analysis, risk: updated, expecting: answer, gps, forensicDetails };
+    setAnalysis(next);
+    persistScanState('result', next, reportState);
     setStage('result');
   };
 
@@ -760,7 +797,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
                     className="flex-1 min-w-0 flex items-center gap-3 rounded-2xl bg-white border-2 border-slate-200 p-4 text-left font-bold text-base text-slate-900 hover:border-brand-400 active:scale-[0.99] transition"
                   >
                     <FileText size={24} className="text-brand-700 flex-shrink-0" />
-                    <span className="min-w-0 truncate">{t.uploadPdf}</span>
+                    <span className="min-w-0 line-clamp-2">{t.uploadPdf}</span>
                   </button>
 
 {!isOffline && (
@@ -782,7 +819,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
                     className="flex-1 min-w-0 flex items-center gap-3 rounded-2xl bg-white border-2 border-slate-200 p-4 text-left font-bold text-base text-slate-900 hover:border-brand-400 active:scale-[0.99] transition"
                   >
                     <Mic size={24} className="text-brand-700 flex-shrink-0" />
-                    <span className="min-w-0 truncate">{t.uploadAudio}</span>
+                    <span className="min-w-0 line-clamp-2">{t.uploadAudio}</span>
                   </button>
 
                   <button
@@ -878,13 +915,13 @@ export default function ScanView({ lang }: { lang: Lang }) {
                   onClick={() => void runAnalysis(demoPayload('bill'))}
                   className="flex-1 min-w-[140px] rounded-xl bg-white border-2 border-dashed border-slate-300 px-4 py-3 text-sm font-bold text-slate-700 hover:border-brand-400 hover:text-brand-800 transition"
                 >
-                  <Sparkles size={16} className="inline mr-1.5 -mt-0.5 text-verdict-caution" /> {t.demoBill}
+                  <Sparkles size={16} className="inline mr-1.5 -mt-0.5 text-brand-600" /> {t.demoBill}
                 </button>
                 <button
                   onClick={() => void runAnalysis(demoPayload('parking'))}
                   className="flex-1 min-w-[140px] rounded-xl bg-white border-2 border-dashed border-slate-300 px-4 py-3 text-sm font-bold text-slate-700 hover:border-brand-400 hover:text-brand-800 transition"
                 >
-                  <Sparkles size={16} className="inline mr-1.5 -mt-0.5 text-verdict-caution" /> {t.demoParking}
+                  <Sparkles size={16} className="inline mr-1.5 -mt-0.5 text-brand-600" /> {t.demoParking}
                 </button>
               </div>
             </details>
@@ -973,8 +1010,8 @@ export default function ScanView({ lang }: { lang: Lang }) {
                 </div>
               ) : (
                 <div className="mt-6 grid gap-3">
-                  <button onClick={() => void handleContext(true)} disabled={contextBusy} className="rounded-2xl bg-verdict-safe text-white font-bold text-xl py-5 hover:bg-brand-800 active:scale-[0.98] transition disabled:opacity-50">{t.yes}</button>
-                  <button onClick={() => void handleContext(false)} disabled={contextBusy} className="rounded-2xl bg-verdict-danger text-white font-bold text-xl py-5 hover:bg-verdict-danger-deep active:scale-[0.98] transition disabled:opacity-50">{t.no}</button>
+                  <button onClick={() => void handleContext(true)} disabled={contextBusy} className="rounded-2xl bg-brand-700 text-white font-bold text-xl py-5 hover:bg-brand-800 active:scale-[0.98] transition disabled:opacity-50">{t.yes}</button>
+                  <button onClick={() => void handleContext(false)} disabled={contextBusy} className="rounded-2xl bg-white border-2 border-slate-300 text-slate-700 font-bold text-xl py-5 hover:border-slate-400 active:scale-[0.98] transition disabled:opacity-50">{t.no}</button>
                   <button onClick={() => void handleContext(null)} disabled={contextBusy} className="rounded-2xl bg-slate-100 text-slate-700 font-bold text-lg py-4 hover:bg-slate-200 active:scale-[0.98] transition disabled:opacity-50">{t.notSure}</button>
                 </div>
               )}
@@ -1021,6 +1058,12 @@ export default function ScanView({ lang }: { lang: Lang }) {
               </div>
             )}
 
+            <button
+              onClick={() => { setGpsAsk(null); setStage('context'); }}
+              className="flex items-center gap-1.5 text-brand-700 font-bold text-sm hover:text-brand-900 transition"
+            >
+              ← {t.changeAnswer}
+            </button>
             <ResultCard
               t={t}
               payload={analysis.payload}

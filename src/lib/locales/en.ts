@@ -44,6 +44,7 @@ export const en: Dict = {
   yes: 'Yes',
   no: 'No',
   notSure: 'Not sure',
+  changeAnswer: 'Change my answer',
   riskTitle: 'Risk level',
   riskLow: 'Low risk',
   riskUncertain: 'Uncertain — caution',

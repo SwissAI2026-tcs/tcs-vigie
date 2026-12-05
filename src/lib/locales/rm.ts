@@ -47,6 +47,7 @@ export const rm: Dict = {
   yes: 'Gea',
   no: 'Na',
   notSure: 'Betg segir',
+  changeAnswer: 'Midar mia resposta',
   riskTitle: 'Nivel da ristg',
   riskLow: 'Ristg bass',
   riskUncertain: 'Dubius — precauziun',

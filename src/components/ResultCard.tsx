@@ -159,10 +159,11 @@ export default function ResultCard({ t, payload, risk, ai, extractedText, speaki
           <button
             onClick={speaking ? onStopSpeak : onSpeak}
             title={ai?.detectedLang === 'gsw' ? t.gswVoiceNote : undefined}
-            className="ml-auto rounded-full bg-brand-700 text-white p-4 hover:bg-brand-800 active:scale-95 transition"
+            className="ml-auto flex flex-shrink-0 items-center gap-2 rounded-full bg-brand-700 text-white px-4 py-3 hover:bg-brand-800 active:scale-95 transition"
             aria-label={speaking ? t.stopReading : t.readAloud}
           >
-            {speaking ? <VolumeX size={26} /> : <Volume2 size={26} />}
+            {speaking ? <VolumeX size={22} /> : <Volume2 size={22} />}
+            <span className="font-bold text-sm whitespace-nowrap">{speaking ? t.stopReading : t.readAloud}</span>
           </button>
         </div>
         <p className={`mt-3 text-lg leading-snug font-semibold ${tier.text}`}>

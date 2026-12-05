@@ -59,7 +59,7 @@ export default function InfoView({ t }: { t: Dict }) {
         </a>
       </div>
 
-      <p className="text-center text-xs text-slate-500 px-4 pb-4">{t.footer}</p>
+      <p className="text-center text-sm text-slate-500 px-4 pb-4">{t.footer}</p>
     </div>
   );
 }
