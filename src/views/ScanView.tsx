@@ -279,8 +279,13 @@ export default function ScanView({ lang }: { lang: Lang }) {
       }).then((n) => { if (n > 0) setPendingReports(0); else void getQueuedCount().then(setPendingReports); });
     };
     window.addEventListener('online', on);
+    const refreshCount = () => void getQueuedCount().then(setPendingReports);
+    window.addEventListener('vigie:outbox-changed', refreshCount);
     void getQueuedCount().then(setPendingReports);
-    return () => window.removeEventListener('online', on);
+    return () => {
+      window.removeEventListener('online', on);
+      window.removeEventListener('vigie:outbox-changed', refreshCount);
+    };
   }, []);
 
   const runAnalysis = useCallback(async (payload: DecodedPayload, extractedText: string | null = null, pdfTamper: Analysis['pdfTamper'] = null) => {

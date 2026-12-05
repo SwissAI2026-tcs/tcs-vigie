@@ -1,9 +1,11 @@
 import { Check, Globe2, Lock, Phone, Scale, Share2, ShieldAlert } from 'lucide-react';
-import type { Dict } from '../lib/i18n';
-import { setConsent, useConsent } from '../lib/consent';
+import type { Dict, Lang } from '../lib/i18n';
+import { formatConsentDate } from '../lib/i18n';
+import { setConsent, useConsent, useConsentRecord } from '../lib/consent';
 
-export default function InfoView({ t }: { t: Dict }) {
+export default function InfoView({ t, lang }: { t: Dict; lang: Lang }) {
   const consent = useConsent();
+  const consentRecord = useConsentRecord();
   return (
     <div className="animate-slide-up space-y-4">
       <div className="rounded-[24px] bg-surface border border-border p-6">
@@ -28,6 +30,11 @@ export default function InfoView({ t }: { t: Dict }) {
         <p className="mt-3 text-sm font-bold text-ink">
           {consent ? t.consentStatusOn : t.consentStatusOff}
         </p>
+        {consentRecord && (
+          <p className="mt-1 text-sm text-slate-600">
+            {t.consentDecidedOn.replace('{date}', formatConsentDate(consentRecord.decidedAt, lang))}
+          </p>
+        )}
         <div className="mt-4 grid grid-cols-2 gap-3">
           <button
             onClick={() => setConsent(true)}

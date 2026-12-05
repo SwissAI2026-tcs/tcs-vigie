@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bell, BellOff, Check, Languages, Settings, Share2, Volume2, VolumeX } from 'lucide-react';
-import { LANGS, type Dict, type Lang } from '../lib/i18n';
-import { setConsent, useConsent } from '../lib/consent';
+import { LANGS, formatConsentDate, type Dict, type Lang } from '../lib/i18n';
+import { setConsent, useConsent, useConsentRecord } from '../lib/consent';
 import { setVoiceMode, useVoiceMode } from '../lib/voice';
 import { setSoundFx, useSoundFx } from '../lib/audioFeedback';
 import { REGIONS } from '../lib/privacy';
@@ -21,6 +21,7 @@ export default function ConfigMenu({
   const ref = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   const consent = useConsent();
+  const consentRecord = useConsentRecord();
   const voiceMode = useVoiceMode();
   const soundFx = useSoundFx();
   const defaultRegion = useDefaultRegion();
@@ -189,6 +190,11 @@ export default function ConfigMenu({
               </p>
             </div>
             <p className="mt-2 text-sm text-slate-600 leading-snug">{t.consentBody}</p>
+            {consentRecord && (
+              <p className="mt-1.5 text-sm text-slate-600 leading-snug">
+                {t.consentDecidedOn.replace('{date}', formatConsentDate(consentRecord.decidedAt, lang))}
+              </p>
+            )}
             <div className="mt-3 grid grid-cols-2 gap-2.5">
               <button
                 onClick={() => setConsent(true)}

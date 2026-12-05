@@ -62,6 +62,16 @@ export async function getQueuedCount(): Promise<number> {
   return (await getQueuedReports()).length;
 }
 
+// Deletes every queued report — invoked when consent is revoked so no
+// pseudonymised data stays queued on the device. Notifies listeners (e.g. the
+// pending-reports counter on the scan screen) via a window event.
+export async function clearOutbox(): Promise<void> {
+  await withStore('readwrite', (store) => store.clear());
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('vigie:outbox-changed'));
+  }
+}
+
 // Syncs queued reports: submits each, deletes rows that synced or exceeded the
 // 30-day retention. Returns how many were successfully synced.
 export async function flushOutbox(submit: (r: OutboxReport) => Promise<boolean>): Promise<number> {

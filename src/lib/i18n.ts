@@ -33,3 +33,14 @@ export function detectLang(): Lang {
   }
   return 'fr';
 }
+
+// Formats a consent decidedAt 'YYYY-MM-DD' string in the active language.
+// Parsed as local midnight so the day never shifts across timezones.
+export function formatConsentDate(decidedAt: string, lang: Lang): string {
+  try {
+    return new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', year: 'numeric' })
+      .format(new Date(`${decidedAt}T00:00:00`));
+  } catch {
+    return decidedAt;
+  }
+}
