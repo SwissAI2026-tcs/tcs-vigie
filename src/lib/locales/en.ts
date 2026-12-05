@@ -369,4 +369,10 @@ export const en: Dict = {
   gymExplain2: 'Stickers placed over parking meters often lead to fake payment sites: only pay through the official app or directly at the meter.',
   gymExplain3: 'Urgent calls claiming a relative is in trouble and demanding instant Twint payment plus secrecy are classic scams: hang up and call family directly.',
   radarFallbackSummary: 'Multiple recent reports ({kind}) in this canton. Always verify before clicking or paying.',
+  defaultRegionLabel: 'Default region (bills)',
+  defaultRegionNone: 'None (ask me)',
+  regionFromGps: 'Region detected from your current GPS location.',
+  regionParkingGpsHint: 'For parking QR codes, the region uses your current GPS location (not your default bill region).',
+  regionUseGps: 'Detect my GPS location',
+  regionGpsFailed: 'GPS location unavailable — select the canton manually.',
 };

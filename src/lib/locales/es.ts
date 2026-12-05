@@ -369,4 +369,10 @@ export const es: Dict = {
   gymExplain2: 'Las pegatinas en parquímetros suelen dirigir a webs de pago falsas: pague solo con la aplicación oficial o directamente en el parquímetro.',
   gymExplain3: 'Las llamadas urgentes de un supuesto familiar detenido que piden un envío inmediato por Twint y secreto son estafas clásicas: cuelgue y llame a su familia directamente.',
   radarFallbackSummary: 'Varios avisos recientes ({kind}) en este cantón. Verifique siempre antes de hacer clic o pagar.',
+  defaultRegionLabel: 'Región predeterminada (facturas)',
+  defaultRegionNone: 'Ninguna (preguntar)',
+  regionFromGps: 'Región detectada a partir de su ubicación GPS actual.',
+  regionParkingGpsHint: 'Para un aparcamiento se usa su ubicación GPS actual (no su región predeterminada).',
+  regionUseGps: 'Detectar mi ubicación GPS',
+  regionGpsFailed: 'Ubicación GPS no disponible — seleccione el cantón manualmente.',
 };

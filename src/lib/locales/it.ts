@@ -369,4 +369,10 @@ export const it: Dict = {
   gymExplain2: 'Gli adesivi sui parcometri rimandano spesso a falsi siti di pagamento: pagate solo tramite l\u2019app ufficiale o direttamente al parcometro.',
   gymExplain3: 'Le chiamate urgenti di un presunto parente in difficoltà che chiede Twint immediato e segretezza sono truffe classiche: riattaccate e chiamate direttamente un familiare.',
   radarFallbackSummary: 'Diverse segnalazioni recenti ({kind}) in questo cantone. Verificate sempre prima di cliccare o pagare.',
+  defaultRegionLabel: 'Regione predefinita (fatture)',
+  defaultRegionNone: 'Nessuna (chiedi)',
+  regionFromGps: 'Regione rilevata dalla vostra posizione GPS attuale.',
+  regionParkingGpsHint: 'Per un parcheggio si usa la posizione GPS attuale (non la regione predefinita).',
+  regionUseGps: 'Rileva posizione GPS',
+  regionGpsFailed: 'Posizione GPS non disponibile — selezionate il cantone manualmente.',
 };

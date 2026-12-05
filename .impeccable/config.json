@@ -9,16 +9,6 @@
   "detector": {
     "ignoreRules": [],
     "ignoreFiles": [],
-    "ignoreValues": [
-      {
-        "rule": "cream-palette",
-        "value": "*",
-        "files": [
-          "*"
-        ],
-        "createdAt": "2026-12-05T07:18:35.996Z",
-        "reason": "DESIGN.md mandated paper #f5f1e9 (Trusted Noticeboard) on body; confirmed false positive on all scans incl. URL"
-      }
-    ]
+    "ignoreValues": []
   }
 }

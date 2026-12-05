@@ -1,4 +1,4 @@
-import { ShieldAlert, Lock, Scale, Globe2, ShieldCheck } from 'lucide-react';
+import { Check, Globe2, Lock, Phone, Scale, Share2, ShieldAlert } from 'lucide-react';
 import type { Dict } from '../lib/i18n';
 import { setConsent, useConsent } from '../lib/consent';
 
@@ -6,60 +6,63 @@ export default function InfoView({ t }: { t: Dict }) {
   const consent = useConsent();
   return (
     <div className="animate-slide-up space-y-4">
-      <div className="rounded-3xl bg-white border-2 border-slate-200 p-6">
-        <div className="w-12 h-12 rounded-2xl bg-brand-100 flex items-center justify-center">
-          <Lock size={24} className="text-brand-700" />
+      <div className="rounded-[24px] bg-surface border border-border p-6">
+        <div className="w-12 h-12 rounded-[14px] bg-tcs-blue flex items-center justify-center">
+          <Lock size={24} className="text-white" />
         </div>
-        <h2 className="font-display mt-3 text-xl font-extrabold text-slate-900">{t.privacyTitle}</h2>
+        <h2 className="font-display mt-3 text-xl font-extrabold text-ink">{t.privacyTitle}</h2>
         <p className="mt-2 text-slate-700 leading-relaxed text-balance">{t.privacyBody}</p>
         <ul className="mt-4 space-y-2 text-sm text-slate-700">
-          <li className="flex gap-2"><Scale size={18} className="text-brand-700 flex-shrink-0 mt-0.5" /> {t.privacyBulletLegal}</li>
-          <li className="flex gap-2"><Globe2 size={18} className="text-brand-700 flex-shrink-0 mt-0.5" /> {t.privacyBulletInfra}</li>
-          <li className="flex gap-2"><ShieldAlert size={18} className="text-brand-700 flex-shrink-0 mt-0.5" /> {t.privacyBulletRadar}</li>
+          <li className="flex gap-2"><Scale size={18} className="text-tcs-blue flex-shrink-0 mt-0.5" /> {t.privacyBulletLegal}</li>
+          <li className="flex gap-2"><Globe2 size={18} className="text-tcs-blue flex-shrink-0 mt-0.5" /> {t.privacyBulletInfra}</li>
+          <li className="flex gap-2"><ShieldAlert size={18} className="text-tcs-blue flex-shrink-0 mt-0.5" /> {t.privacyBulletRadar}</li>
         </ul>
       </div>
 
-      <div className="rounded-3xl bg-white border-2 border-slate-200 p-6">
+      <div className="rounded-[24px] bg-surface border border-border p-6">
         <div className="flex items-center gap-3">
-          <ShieldCheck size={24} className={consent ? 'text-emerald-600' : 'text-slate-400'} />
-          <h2 className="font-display text-xl font-extrabold text-slate-900">{t.consentTitle}</h2>
+          <Share2 size={24} className={consent ? 'text-tcs-blue flex-shrink-0' : 'text-slate-500 flex-shrink-0'} />
+          <h2 className="font-display text-xl font-extrabold text-ink">{t.consentTitle}</h2>
         </div>
         <p className="mt-2 text-slate-700 leading-relaxed">{t.consentBody}</p>
-        <p className="mt-3 text-sm font-bold text-slate-900">
+        <p className="mt-3 text-sm font-bold text-ink">
           {consent ? t.consentStatusOn : t.consentStatusOff}
         </p>
         <div className="mt-4 grid grid-cols-2 gap-3">
           <button
             onClick={() => setConsent(true)}
-            className={`rounded-2xl font-bold py-4 text-lg transition active:scale-[0.99] ${
-              consent ? 'bg-emerald-600 text-white' : 'bg-white border-2 border-slate-300 text-slate-800 hover:border-emerald-500'
+            className={`flex items-center justify-center gap-2 rounded-[14px] font-bold py-4 px-3 text-lg transition active:scale-[0.99] ${
+              consent ? 'border-[3px] border-tcs-blue bg-tcs-yellow text-ink' : 'bg-surface border-2 border-border text-ink hover:border-tcs-blue'
             }`}
           >
-            {t.consentAllow}
+            <span>{t.consentAllow}</span>
+            {consent ? <Check size={20} className="text-tcs-blue flex-shrink-0" /> : null}
           </button>
           <button
             onClick={() => setConsent(false)}
-            className={`rounded-2xl font-bold py-4 text-lg transition active:scale-[0.99] ${
-              consent === false ? 'bg-slate-700 text-white' : 'bg-white border-2 border-slate-300 text-slate-800 hover:border-slate-500'
+            className={`flex items-center justify-center gap-2 rounded-[14px] font-bold py-4 px-3 text-lg transition active:scale-[0.99] ${
+              consent === false ? 'border-[3px] border-tcs-blue bg-tcs-yellow text-ink' : 'bg-surface border-2 border-border text-ink hover:border-tcs-blue'
             }`}
           >
-            {t.consentDeny}
+            <span>{t.consentDeny}</span>
+            {consent === false ? <Check size={20} className="text-tcs-blue flex-shrink-0" /> : null}
           </button>
         </div>
       </div>
 
-      <div className="rounded-3xl bg-white border-2 border-slate-200 p-6">
-        <h2 className="font-display text-xl font-extrabold text-slate-900">{t.aboutTitle}</h2>
+      <div className="rounded-[24px] bg-surface border border-border p-6">
+        <h2 className="font-display text-xl font-extrabold text-ink">{t.aboutTitle}</h2>
         <p className="mt-2 text-slate-700 leading-relaxed">{t.aboutBody}</p>
         <a
           href="tel:0842144144"
-          className="mt-4 block text-center rounded-2xl bg-brand-700 text-white font-bold text-lg py-4 hover:bg-brand-800 transition"
+          className="mt-4 flex items-center justify-center gap-2 text-center rounded-[16px] border-2 border-tcs-blue bg-tcs-yellow text-ink font-bold text-lg py-4 px-4 hover:bg-tcs-yellow-hover transition"
         >
-          TCS Assista — 0842 144 144
+          <Phone size={20} className="text-tcs-blue flex-shrink-0" />
+          <span>TCS Assista — 0842 144 144</span>
         </a>
       </div>
 
-      <p className="text-center text-sm text-slate-500 px-4 pb-4">{t.footer}</p>
+      <p className="text-center text-sm text-slate-600 px-4 pb-4">{t.footer}</p>
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import {
   ShieldAlert, LogOut, Trash2, Loader2, Mail, Lock, RefreshCw, BarChart3,
   Inbox, Database, Megaphone, CheckCircle2, Eye, XCircle, Sparkles, Waves, Search, Plus,
-  Layers, Send, ThumbsUp, ScanLine, ChevronLeft, ChevronRight, MapPin, Zap,
+  Layers, Send, ThumbsUp, ScanLine, ChevronLeft, ChevronRight, MapPin, Zap, Target,
 } from 'lucide-react';
 import { supabase, supabaseConfigured } from '../lib/supabase';
 import { dict, type Lang } from '../lib/i18n';
@@ -467,8 +467,8 @@ export default function AdminView() {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center px-4">
         <div className="w-full max-w-sm animate-pop">
-          <div className="flex items-center justify-center gap-2 text-brand-400 mb-6">
-            <ShieldAlert size={28} />
+          <div className="flex items-center justify-center gap-2 text-tcs-yellow mb-6">
+            <Target size={28} />
             <h1 className="text-xl font-extrabold text-white">{t.adminSignIn}</h1>
           </div>
           <div className="rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4">
@@ -534,7 +534,7 @@ export default function AdminView() {
     <div className="min-h-screen bg-slate-950 text-white">
       <header className="bg-slate-900 border-b border-slate-800 sticky top-0 z-10">
         <div className="max-w-3xl mx-auto px-4 py-3 flex items-center gap-3">
-          <ShieldAlert size={22} className="text-brand-400" />
+          <Target size={22} className="text-tcs-yellow" />
           <h1 className="font-extrabold">{t.adminTitle}</h1>
           <button
             onClick={() => void signOut()}

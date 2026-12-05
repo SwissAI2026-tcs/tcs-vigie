@@ -198,16 +198,16 @@ export default function SwitzerlandMap({ lang, mapLabel, safeLabel, uncoveredLab
   const interactive = Boolean(onSelect);
 
   return (
-    <div className="rounded-lg bg-white border border-taupe-light p-4">
+    <div className="rounded-[20px] bg-surface border border-border p-4">
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={mapLabel || 'Map of Switzerland'}>
-        <path d={outlinePath} fill="#ede1cd" stroke="#a3977f" strokeWidth="2" strokeLinejoin="round" />
+        <path d={outlinePath} fill="#f2f2f2" stroke="#b5b5b5" strokeWidth="2" strokeLinejoin="round" />
         {points?.map((p, i) => {
           const xy = project(p.lon, p.lat);
           const r = 4 + (p.count / maxPoints) * 10;
           return (
             <g key={`pt-${i}`}>
-              <circle cx={xy[0]} cy={xy[1]} r={r + 4} fill="rgba(205,0,70,0.14)" />
-              <circle cx={xy[0]} cy={xy[1]} r={r} fill="#cd0046" stroke="#ffffff" strokeWidth="1.5" />
+              <circle cx={xy[0]} cy={xy[1]} r={r + 4} fill="rgba(228,0,0,0.16)" />
+              <circle cx={xy[0]} cy={xy[1]} r={r} fill="#e40000" stroke="#ffffff" strokeWidth="1.5" />
             </g>
           );
         })}
@@ -215,7 +215,7 @@ export default function SwitzerlandMap({ lang, mapLabel, safeLabel, uncoveredLab
           if (m.kind === 'uncovered') {
             return (
               <g key={m.id} aria-hidden="true">
-                <circle cx={m.xy[0]} cy={m.xy[1]} r={4.5} fill="#d6cebc" stroke="#ffffff" strokeWidth="1.5" />
+                <circle cx={m.xy[0]} cy={m.xy[1]} r={4.5} fill="#d6d6d6" stroke="#ffffff" strokeWidth="1.5" />
                 <title>{`${m.label} — ${uncoveredText}`}</title>
               </g>
             );
@@ -245,20 +245,20 @@ export default function SwitzerlandMap({ lang, mapLabel, safeLabel, uncoveredLab
               {interactive && (
                 <circle
                   cx={m.xy[0]} cy={m.xy[1]} r={r + 9}
-                  fill="none" stroke="#1b4d47" strokeWidth="3"
+                  fill="none" stroke="#004d99" strokeWidth="3"
                   className="swiss-marker-focus"
                 />
               )}
               {isAlert && (
                 <circle
                   cx={m.xy[0]} cy={m.xy[1]} r={r + 6}
-                  fill="rgba(205,0,70,0.14)"
+                  fill="rgba(228,0,0,0.16)"
                   className={selected === m.id ? 'pulse-ring' : undefined}
                 />
               )}
               <circle
                 cx={m.xy[0]} cy={m.xy[1]} r={r}
-                fill={isAlert ? (selected === m.id ? '#a8003a' : '#cd0046') : (selected === m.id ? '#3a5717' : '#567f22')}
+                fill={isAlert ? (selected === m.id ? '#b80000' : '#e40000') : (selected === m.id ? '#003a73' : '#004d99')}
                 stroke={selected === m.id ? '#ffeb00' : '#ffffff'}
                 strokeWidth={selected === m.id ? 3.5 : 2.5}
               />
@@ -268,7 +268,7 @@ export default function SwitzerlandMap({ lang, mapLabel, safeLabel, uncoveredLab
                 textAnchor={off.anchor}
                 fontSize={isAlert ? 13 : 11}
                 fontWeight="800"
-                fill={isAlert ? '#a8003a' : '#3a5717'}
+                fill={isAlert ? '#b80000' : '#003a73'}
                 stroke="#ffffff"
                 strokeWidth="3.5"
                 paintOrder="stroke"
@@ -280,7 +280,7 @@ export default function SwitzerlandMap({ lang, mapLabel, safeLabel, uncoveredLab
           );
         })}
         {!markers.length && !points?.length && (
-          <text x={W / 2} y={H / 2} textAnchor="middle" fontSize="16" fontWeight="600" fill="#575757">
+          <text x={W / 2} y={H / 2} textAnchor="middle" fontSize="16" fontWeight="600" fill="#595959">
             CH
           </text>
         )}

@@ -369,4 +369,10 @@ export const rm: Dict = {
   gymExplain2: 'Etichettas sin parkometras mainan savens sin paginas da pajament faussas: pajai mo cun l\u2019app uffiziala u directamain al parkometra.',
   gymExplain3: 'Cloms urgents d\u2019in parent en difficultad che pretendan in pajament immediat cun Twint e silenzi èn engianinas classicas: mettai giu e clomai directamain la famiglia.',
   radarFallbackSummary: 'Plirs rapports currents ({kind}) en quest chantun. Verifitgai adina avant che cliccar u pajar.',
+  defaultRegionLabel: 'Regiun da standard (facturas)',
+  defaultRegionNone: 'Nagina (dumandar)',
+  regionFromGps: 'Regiun chattada a basa da Vossa posiziun GPS actuala.',
+  regionParkingGpsHint: 'Per in parking vegn duvrada Vossa posiziun GPS actuala (betg Vossa regiun da standard).',
+  regionUseGps: 'Chattar mia posiziun GPS',
+  regionGpsFailed: 'Posiziun GPS betg disponibla — tscherni il chantun a maun.',
 };

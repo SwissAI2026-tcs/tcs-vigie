@@ -369,4 +369,10 @@ export const de: Dict = {
   gymExplain2: 'Aufkleber auf Parkautomaten führen oft auf gefälschte Zahlungsseiten: Bezahlen Sie nur über die offizielle App oder direkt am Automaten.',
   gymExplain3: 'Dringende Anrufe über einen angeblichen Notfall in der Familie mit sofortiger Twint-Forderung und Schweigepflicht sind typischer Telefonbetrug: Auflegen und Angehörige direkt anrufen.',
   radarFallbackSummary: 'Mehrere aktuelle Meldungen ({kind}) in diesem Kanton. Prüfen Sie immer, bevor Sie klicken oder zahlen.',
+  defaultRegionLabel: 'Standardregion (Rechnungen)',
+  defaultRegionNone: 'Keine (fragen)',
+  regionFromGps: 'Region anhand Ihres aktuellen GPS-Standorts erkannt.',
+  regionParkingGpsHint: 'Für Parkplätze wird Ihr aktueller GPS-Standort verwendet (nicht Ihre Standardregion).',
+  regionUseGps: 'GPS-Standort ermitteln',
+  regionGpsFailed: 'GPS-Standort nicht verfügbar — wählen Sie den Kanton manuell.',
 };

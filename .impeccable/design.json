@@ -1,38 +1,34 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T00:00:00Z",
-  "title": "Design System: TCS Vigie",
+  "generatedAt": "2026-12-05T10:40:00Z",
+  "title": "Design System: TCS Vigie (Extracted from QRCatch)",
   "extensions": {
     "colorMeta": {
-      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#f5f1e9", "tonalRamp": ["#faf7f0", "#f5f1e9", "#ede1cd", "#e3ddd3"] },
-      "cream": { "role": "neutral", "displayName": "Cream", "canonical": "#ede1cd", "tonalRamp": ["#f5f1e9", "#ede1cd", "#e3ddd3", "#d6cebc"] },
-      "taupe": { "role": "neutral", "displayName": "Taupe", "canonical": "#cbbba5", "tonalRamp": ["#d6cebc", "#cbbba5", "#b3a487", "#99917e"] },
-      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#222222", "tonalRamp": ["#3a3a3a", "#222222", "#575757", "#999999"] },
-      "tcs-green": { "role": "primary", "displayName": "TCS Green", "canonical": "#69a023", "tonalRamp": ["#d8edf0", "#9ccf6a", "#69a023", "#567f22", "#3d5c17"] },
-      "signal-yellow": { "role": "tertiary", "displayName": "Signal Yellow", "canonical": "#ffeb00", "tonalRamp": ["#fff7b0", "#ffeb00", "#e5d303"] },
-      "verdict-safe": { "role": "tertiary", "displayName": "Verdict Safe", "canonical": "#567f22", "tonalRamp": ["#dff0c8", "#9ccf6a", "#567f22", "#3d5c17"] },
-      "verdict-caution": { "role": "tertiary", "displayName": "Verdict Caution", "canonical": "#b07c00", "tonalRamp": ["#f7e6bd", "#e0a92e", "#b07c00", "#7d5800"] },
-      "verdict-danger": { "role": "tertiary", "displayName": "Verdict Danger", "canonical": "#cd0046", "tonalRamp": ["#fbdfe8", "#e62252", "#cd0046", "#8f0030"] },
-      "info-blue": { "role": "secondary", "displayName": "Info Blue", "canonical": "#005aa0", "tonalRamp": ["#cfe4f5", "#4a8ec4", "#005aa0", "#003d6e"] }
+      "tcs-blue": { "role": "primary", "displayName": "TCS Blue", "canonical": "#004d99", "tonalRamp": ["#eef5fc", "#dbeafa", "#4d94db", "#004d99", "#003a73"] },
+      "tcs-yellow": { "role": "secondary", "displayName": "TCS Yellow", "canonical": "#ffeb00", "tonalRamp": ["#fff8cc", "#ffeb00", "#f2df00", "#7a5d00"] },
+      "tcs-red": { "role": "tertiary", "displayName": "TCS Red", "canonical": "#e40000", "tonalRamp": ["#fdecec", "#e40000", "#b80000"] },
+      "surface": { "role": "neutral", "displayName": "Surface", "canonical": "#ffffff", "tonalRamp": ["#ffffff", "#f2f2f2"] },
+      "surface-muted": { "role": "neutral", "displayName": "Surface Muted", "canonical": "#f2f2f2", "tonalRamp": ["#ffffff", "#f2f2f2", "#e8e8e8"] },
+      "border": { "role": "neutral", "displayName": "Border", "canonical": "#d6d6d6", "tonalRamp": ["#e8e8e8", "#d6d6d6", "#c2c2c2"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#1a1a1a", "tonalRamp": ["#1a1a1a", "#333333", "#595959", "#8c8c8c"] }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Verdict word, screen titles, empty states." },
+      "display": { "displayName": "Display", "purpose": "Screen titles and verdict headlines." },
       "headline": { "displayName": "Headline", "purpose": "Section and card titles." },
-      "title": { "displayName": "Title", "purpose": "List items, form section labels." },
-      "body": { "displayName": "Body", "purpose": "All explanatory copy; verdict explanations included." },
-      "label": { "displayName": "Label", "purpose": "Buttons, chips, metadata; never below 15px." }
+      "title": { "displayName": "Title", "purpose": "List items, navigation labels, option titles." },
+      "body": { "displayName": "Body", "purpose": "Explanatory copy and verdict details." },
+      "label": { "displayName": "Label", "purpose": "Buttons, chips, metadata." }
     },
     "shadows": [
-      { "name": "overlay", "value": "0 -4px 24px rgba(34,34,34,0.18)", "purpose": "Bottom sheets and modals." },
-      { "name": "toast", "value": "0 4px 16px rgba(34,34,34,0.16)", "purpose": "Transient notifications." }
+      { "name": "overlay", "value": "0 8px 24px rgba(26,26,26,0.16)", "purpose": "Dropdown panels, bottom sheets, modals." }
     ],
     "motion": [
-      { "name": "ease-standard", "value": "cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Default state transitions." },
-      { "name": "pulse-ring", "value": "box-shadow ring 1.6s infinite, respects prefers-reduced-motion", "purpose": "Attention pulse on live alerts." }
+      { "name": "warning-enter", "value": "280ms cubic-bezier(0.2, 0.8, 0.2, 1) 1 both", "purpose": "Firm entrance on Caution and Danger verdict banners; respects prefers-reduced-motion." },
+      { "name": "pulse-ring", "value": "box-shadow ring 1.6s infinite, respects prefers-reduced-motion", "purpose": "Attention pulse on live map alert markers." }
     ],
     "breakpoints": [
-      { "name": "mobile", "value": "480px" },
-      { "name": "admin", "value": "1100px" }
+      { "name": "mobile", "value": "576px" },
+      { "name": "admin", "value": "768px" }
     ]
   },
   "components": [
@@ -40,87 +36,76 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The single action color; full-width on mobile, min 48px tall.",
+      "description": "QRCatch primary CTA: TCS Yellow fill, 2px TCS Blue border, high-contrast ink.",
       "html": "<button class=\"ds-btn-primary\">Prüfen</button>",
-      "css": ".ds-btn-primary{background:#69a023;color:#fff;border:none;border-radius:6px;padding:14px 24px;font:700 15px/1.3 'Source Sans 3',system-ui,sans-serif;min-height:48px;cursor:pointer;transition:background .2s,transform .1s}.ds-btn-primary:hover{background:#567f22}.ds-btn-primary:active{transform:scale(.98)}.ds-btn-primary:focus-visible{outline:3px solid #ffeb00;outline-offset:2px}"
+      "css": ".ds-btn-primary{background:#ffeb00;color:#1a1a1a;border:2px solid #004d99;border-radius:16px;padding:14px 24px;font:700 18px/1.25 'Source Sans 3',system-ui,sans-serif;min-height:56px;cursor:pointer;transition:background .15s,transform .1s}.ds-btn-primary:hover{background:#f2df00}.ds-btn-primary:focus-visible{outline:3px solid #004d99;outline-offset:3px}"
     },
     {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Paper button with taupe border for secondary actions.",
+      "description": "White card button with crisp border hovering to TCS Blue.",
       "html": "<button class=\"ds-btn-secondary\">Später</button>",
-      "css": ".ds-btn-secondary{background:#f5f1e9;color:#222;border:1px solid #d6cebc;border-radius:6px;padding:14px 24px;font:700 15px/1.3 'Source Sans 3',system-ui,sans-serif;min-height:48px;cursor:pointer;transition:border-color .2s,background .2s}.ds-btn-secondary:hover{border-color:#cbbba5;background:#ede1cd}.ds-btn-secondary:focus-visible{outline:3px solid #ffeb00;outline-offset:2px}"
+      "css": ".ds-btn-secondary{background:#ffffff;color:#1a1a1a;border:2px solid #d6d6d6;border-radius:16px;padding:14px 24px;font:700 16px/1.3 'Source Sans 3',system-ui,sans-serif;min-height:52px;cursor:pointer;transition:border-color .15s}.ds-btn-secondary:hover{border-color:#004d99}.ds-btn-secondary:focus-visible{outline:3px solid #004d99;outline-offset:3px}"
     },
     {
       "name": "Verdict Card — Safe",
       "kind": "card",
       "refersTo": "verdict-card-safe",
-      "description": "Signature component: icon + Display word + plain sentence + next steps.",
-      "html": "<div class=\"ds-verdict ds-verdict-safe\"><div class=\"ds-verdict-head\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#567f22\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg><span class=\"ds-verdict-word\">Sicher</span></div><p class=\"ds-verdict-body\">Diese Zahlung sieht legitim aus. Sie können sie wie gewohnt bezahlen.</p></div>",
-      "css": ".ds-verdict{border-radius:12px;padding:20px;border-left:3px solid;border:1px solid #d6cebc;border-left-width:3px}.ds-verdict-safe{background:#ede1cd;border-left-color:#567f22}.ds-verdict-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ds-verdict-word{font:700 32px/1.15 'Zilla Slab',Georgia,serif;color:#222}.ds-verdict-body{font:400 17px/1.55 'Source Sans 3',system-ui,sans-serif;color:#3a3a3a;margin:0;max-width:60ch}"
+      "description": "Calm white verdict banner with circular TCS Blue Shield icon.",
+      "html": "<div class=\"ds-verdict ds-verdict-safe\"><div class=\"ds-verdict-head\"><span class=\"ds-shield\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#004d99\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/></svg></span><span class=\"ds-verdict-word\">Sicher</span></div><p class=\"ds-verdict-body\">Diese Zahlung sieht legitim aus. Sie können sie wie gewohnt bezahlen.</p></div>",
+      "css": ".ds-verdict{border-radius:24px;padding:20px}.ds-verdict-safe{background:#ffffff;border:2px solid #004d99;color:#1a1a1a}.ds-shield{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:9999px;border:2px solid #004d99;background:#ffffff}.ds-verdict-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}.ds-verdict-word{font:700 32px/1.15 'Zilla Slab',Georgia,serif}.ds-verdict-body{font:400 17px/1.55 'Source Sans 3',system-ui,sans-serif;margin:0}"
+    },
+    {
+      "name": "Verdict Card — Caution",
+      "kind": "card",
+      "refersTo": "verdict-card-caution",
+      "description": "Full-bleed TCS Yellow caution banner with TriangleAlert icon and dark ink.",
+      "html": "<div class=\"ds-verdict ds-verdict-caution\"><div class=\"ds-verdict-head\"><svg width=\"40\" height=\"40\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#1a1a1a\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg><span class=\"ds-verdict-word\">Unklar</span></div><p class=\"ds-verdict-body\">Bitte prüfen Sie Empfänger und Betrag genau.</p></div>",
+      "css": ".ds-verdict-caution{background:#ffeb00;color:#1a1a1a}"
     },
     {
       "name": "Verdict Card — Danger",
       "kind": "card",
       "refersTo": "verdict-card-danger",
-      "description": "Same structure as safe; crimson accent, danger-tinted background.",
-      "html": "<div class=\"ds-verdict ds-verdict-danger\"><div class=\"ds-verdict-head\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#cd0046\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg><span class=\"ds-verdict-word\">Betrug</span></div><p class=\"ds-verdict-body\">Vorsicht: Diese Nachricht zeigt typische Anzeichen eines Betrugs. Zahlen Sie nicht und löschen Sie sie.</p></div>",
-      "css": ".ds-verdict-danger{background:#fdf0f4;border-left-color:#cd0046}"
-    },
-    {
-      "name": "Chip",
-      "kind": "chip",
-      "refersTo": null,
-      "description": "Filter and category tags; selected state fills TCS green.",
-      "html": "<span class=\"ds-chip\">QR-Rechnung</span><span class=\"ds-chip ds-chip-on\">SMS</span>",
-      "css": ".ds-chip{display:inline-flex;align-items:center;border-radius:4px;background:#ede1cd;color:#575757;border:1px solid #d6cebc;padding:6px 12px;font:700 15px/1.3 'Source Sans 3',system-ui,sans-serif;cursor:pointer}.ds-chip-on{background:#69a023;color:#fff;border-color:#69a023}.ds-chip:focus-visible{outline:3px solid #ffeb00;outline-offset:2px}"
-    },
-    {
-      "name": "Text Input",
-      "kind": "input",
-      "refersTo": null,
-      "description": "48px fields, 16px text to prevent iOS zoom, yellow focus ring.",
-      "html": "<input class=\"ds-input\" placeholder=\"z.B. parking.ch\" aria-label=\"URL\">",
-      "css": ".ds-input{width:100%;box-sizing:border-box;background:#f5f1e9;color:#222;border:1px solid #cbbba5;border-radius:4px;padding:12px 14px;font:400 16px/1.4 'Source Sans 3',system-ui,sans-serif;min-height:48px}.ds-input::placeholder{color:#999}.ds-input:focus{outline:none;border-color:#69a023;box-shadow:0 0 0 3px #ffeb00}.ds-input:disabled{background:#ede1cd;color:#999}"
+      "description": "Full-bleed TCS Red danger banner with OctagonX icon and crisp white text.",
+      "html": "<div class=\"ds-verdict ds-verdict-danger\"><div class=\"ds-verdict-head\"><svg width=\"40\" height=\"40\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/><path d=\"M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z\"/></svg><span class=\"ds-verdict-word\">Betrug</span></div><p class=\"ds-verdict-body\">Vorsicht: Diese Nachricht zeigt typische Anzeichen eines Betrugs. Zahlen Sie nicht.</p></div>",
+      "css": ".ds-verdict-danger{background:#e40000;color:#ffffff}"
     },
     {
       "name": "Bottom Tab Bar",
       "kind": "nav",
       "refersTo": null,
-      "description": "Mobile-first navigation: paper bar, taupe top border, green active state.",
-      "html": "<nav class=\"ds-tabs\"><span class=\"ds-tab ds-tab-on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><rect x=\"7\" y=\"7\" width=\"10\" height=\"10\" rx=\"1\"/></svg>Prüfen</span><span class=\"ds-tab\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/><path d=\"M2 12h20\"/></svg>Radar</span></nav>",
-      "css": ".ds-tabs{display:flex;background:#f5f1e9;border-top:1px solid #d6cebc;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}.ds-tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font:700 12px/1.2 'Source Sans 3',system-ui,sans-serif;color:#575757;padding:8px 0}.ds-tab-on{color:#69a023}.ds-tab:focus-visible{outline:3px solid #ffeb00;outline-offset:-3px}"
+      "description": "White bar with border-t-2 border-border, TCS Blue icons, and TCS Yellow active tab fill.",
+      "html": "<nav class=\"ds-tabs\"><span class=\"ds-tab ds-tab-on\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#004d99\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><line x1=\"7\" x2=\"17\" y1=\"12\" y2=\"12\"/></svg>Prüfen</span><span class=\"ds-tab\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#004d99\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/></svg>Üben</span></nav>",
+      "css": ".ds-tabs{display:flex;background:#ffffff;border-top:2px solid #d6d6d6}.ds-tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font:700 14px/1.2 'Source Sans 3',system-ui,sans-serif;color:#1a1a1a;padding:10px 4px}.ds-tab-on{background:#ffeb00}"
     }
   ],
   "narrative": {
-    "northStar": "The Trusted Noticeboard",
-    "overview": "TCS Vigie borrows the visual language of tcs.ch — warm paper neutrals, humanist sans body type, slab-serif headlines, and a single confident green for action — translated into an Operate-mode tool for older adults. Where tcs.ch is a marketing surface with compact type, Vigie scales everything up for low-vision users and reserves its loudest signals for verdicts.",
+    "northStar": "Swiss High-Contrast Utility — Extracted from QRCatch",
+    "overview": "TCS Vigie adopts QRCatch's bold Swiss utility palette: neutral #f2f2f2 canvas, crisp #ffffff cards, authoritative TCS Blue (#004d99) chrome, TCS Yellow (#ffeb00) primary CTAs bordered in blue, and unmistakable full-bleed Caution (#ffeb00) and Danger (#e40000) verdicts.",
     "keyCharacteristics": [
-      "Warm paper canvas instead of clinical white",
-      "One action color; verdict colors carry semantic weight only",
-      "Slab-serif headlines, humanist sans body",
-      "Generous type and touch targets for older adults",
-      "Flat surfaces; tonal layering over shadows"
+      "Neutral #f2f2f2 canvas with #ffffff cards and #d6d6d6 borders",
+      "Full-bleed TCS Blue (#004d99) header with white text and crisp white/blue controls",
+      "TCS Yellow (#ffeb00) primary actions framed by 2px TCS Blue borders",
+      "Concentric yellow-on-blue target brand mark and Shield / TriangleAlert / OctagonX verdict icons",
+      "Calm safe verdicts vs. full-bleed caution and danger banners"
     ],
     "rules": [
-      { "name": "The One Voice Rule", "body": "TCS Green is the only chromatic color on chrome; verdict colors live only inside verdict components.", "section": "colors" },
-      { "name": "The No-Yellow-Text Rule", "body": "signal-yellow is a fill, never text — it fails contrast on paper.", "section": "colors" },
-      { "name": "The Verdict-Is-Type Rule", "body": "The verdict word is always Display type at >=2rem.", "section": "typography" },
-      { "name": "The Flat-By-Default Rule", "body": "No card shadows at rest; tonal steps and taupe borders first.", "section": "elevation" }
+      { "name": "The No-Yellow-Text Rule", "body": "#ffeb00 is a fill behind #1a1a1a ink or on #004d99 blue, never text on light surfaces.", "section": "colors" },
+      { "name": "The Calm-Safe / Loud-Warning Rule", "body": "Safe verdicts stay calm (#ffffff + #004d99 border + Shield); Caution (#ffeb00 + TriangleAlert) and Danger (#e40000 + OctagonX) are full-bleed.", "section": "colors" },
+      { "name": "The Icon + Label Rule", "body": "Every verdict and navigation item pairs a lucide-react icon with a plain-language label.", "section": "iconography" }
     ],
     "dos": [
-      "Keep body text >=17px with line-height >=1.5",
-      "Use taupe borders for all separation",
-      "Set verdicts as icon + Display word + plain sentence",
-      "Use signal-yellow only as a fill behind dark content"
+      "Use #ffeb00 + 2px #004d99 border + #1a1a1a ink for primary CTAs",
+      "Use #ffffff cards over #f2f2f2 canvas with #d6d6d6 borders",
+      "Use Shield, TriangleAlert, and OctagonX for Safe, Caution, and Danger verdicts",
+      "Respect prefers-reduced-motion on warning-enter and pulse animations"
     ],
     "donts": [
-      "No TCS logos, icons, or marketing assets",
-      "No additional accent hues beyond the defined palette",
-      "No pure white page background",
-      "No body copy below 15px",
-      "No Museo/MuseoSlab font files"
+      "Never render #ffeb00 as text color on white or #f2f2f2",
+      "Do not mix warm cream/green legacy tokens back into active components",
+      "Never rely on color alone without an icon and text label"
     ]
   }
 }

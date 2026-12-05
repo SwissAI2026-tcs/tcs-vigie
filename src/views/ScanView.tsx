@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
-  Camera, ImagePlus, ClipboardPaste, FileText, Send, Loader2, Sparkles, Mic, Megaphone, Square, WifiOff, Navigation, ChevronDown, ShieldCheck, Radar as RadarIcon,
+  Camera, ImagePlus, ClipboardPaste, FileText, Send, Loader2, Sparkles, Mic, Megaphone, Square, WifiOff, Navigation, ChevronDown, Shield, Radar as RadarIcon,
 } from 'lucide-react';
 import { LANGS, dict, type Lang } from '../lib/i18n';
 import { decodePayload, decodeImageFile } from '../lib/decode';
@@ -20,6 +20,7 @@ import { getActiveAlerts } from '../lib/threatSnapshot';
 import { sanitizeForAi } from '../lib/promptInjection';
 import { queueReport, flushOutbox, getQueuedCount, type OutboxReport } from '../lib/outbox';
 import { getConsent, setConsent } from '../lib/consent';
+import { getDefaultRegion, nearestCoveredRegion, setDefaultRegion, useDefaultRegion } from '../lib/region';
 import { findAppHandoffProvider } from '../lib/appHandoff';
 import CameraScanner from '../components/CameraScanner';
 import ResultCard from '../components/ResultCard';
@@ -105,7 +106,15 @@ export default function ScanView({ lang }: { lang: Lang }) {
   // Artifact hash carried over from a Radar alert card ("Vérifier dans Scanner").
   const [expectedRadarHash, setExpectedRadarHash] = useState<string | null>(null);
   const [contextBusy, setContextBusy] = useState(false);
-  const [region, setRegion] = useState<string>('');
+  const defaultRegion = useDefaultRegion();
+  const [region, setRegion] = useState<string>(() => {
+    if (stored?.analysis?.payload.kind === 'parking_url') {
+      return stored.analysis.gps ? nearestCoveredRegion(stored.analysis.gps.lat, stored.analysis.gps.lon) : '';
+    }
+    return getDefaultRegion();
+  });
+  const [gpsReportBusy, setGpsReportBusy] = useState(false);
+  const [gpsReportError, setGpsReportError] = useState(false);
   const [consentAsk, setConsentAsk] = useState(false);
   const [gpsAsk, setGpsAsk] = useState<{ answer: boolean | null } | null>(null);
   const [gpsDeclined, setGpsDeclined] = useState(false);
@@ -173,6 +182,22 @@ export default function ScanView({ lang }: { lang: Lang }) {
     window.addEventListener(SCAN_STATE_EVENT, on);
     return () => window.removeEventListener(SCAN_STATE_EVENT, on);
   }, []);
+
+  // Parking QR codes resolve region from current GPS; bills/messages reuse the saved default.
+  useEffect(() => {
+    setGpsReportError(false);
+    if (analysis?.payload.kind === 'parking_url') {
+      setRegion(analysis.gps ? nearestCoveredRegion(analysis.gps.lat, analysis.gps.lon) : '');
+    } else {
+      setRegion(getDefaultRegion());
+    }
+  }, [analysis?.payload.kind, analysis?.gps?.lat, analysis?.gps?.lon]);
+
+  useEffect(() => {
+    if (analysis?.payload.kind !== 'parking_url') {
+      setRegion(defaultRegion);
+    }
+  }, [defaultRegion, analysis?.payload.kind]);
 
   const offlineRef = useRef(!navigator.onLine);
   offlineRef.current = !navigator.onLine;
@@ -260,6 +285,8 @@ export default function ScanView({ lang }: { lang: Lang }) {
     setBusy('local');
     setError(null);
     setNotice(null);
+    setGpsReportBusy(false);
+    setGpsReportError(false);
     stopSpeech();
     setSpeaking(false);
     await new Promise((r) => setTimeout(r, 150));
@@ -396,7 +423,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
         navigator.geolocation.getCurrentPosition(
           (pos) => { clearTimeout(timer); resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }); },
           () => { clearTimeout(timer); resolve(null); },
-          { timeout: 4500, maximumAge: 300000 },
+          { timeout: 4500, maximumAge: 0 },
         );
       });
       setContextBusy(false);
@@ -505,6 +532,60 @@ export default function ScanView({ lang }: { lang: Lang }) {
     setReportState(outcome.ok ? 'done' : 'error');
   };
 
+  const detectParkingGps = async () => {
+    if (!analysis || gpsReportBusy) return;
+    if (!('geolocation' in navigator) || !navigator.geolocation) {
+      setGpsReportError(true);
+      return;
+    }
+    setGpsReportBusy(true);
+    setGpsReportError(false);
+    const gps = await new Promise<{ lat: number; lon: number } | null>((resolve) => {
+      const timer = setTimeout(() => resolve(null), 5000);
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          clearTimeout(timer);
+          resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude });
+        },
+        () => {
+          clearTimeout(timer);
+          resolve(null);
+        },
+        { timeout: 4500, maximumAge: 0 },
+      );
+    });
+    if (!gps) {
+      setGpsReportBusy(false);
+      setGpsReportError(true);
+      return;
+    }
+    const forensics = runForensics({
+      kind: analysis.payload.kind,
+      qrBill: analysis.payload.qrBill,
+      url: analysis.payload.url,
+      raw: analysis.extractedText || analysis.payload.raw,
+      isParkingish: analysis.payload.kind === 'parking_url',
+      gps,
+    });
+    if (analysis.pdfTamper) forensics.flags.push({ id: analysis.pdfTamper, severity: 'medium' });
+    const forensicDetails = forensics.flags.map((f) => (f.detail ? `${f.id}:${f.detail}` : f.id));
+    const updated = assessRisk({
+      kind: analysis.payload.kind,
+      qrBill: analysis.payload.qrBill,
+      url: analysis.payload.url,
+      aiFlags: analysis.ai?.flags || [],
+      forensicFlags: forensicDetails.map((d) => d.split(':')[0]),
+      providerAlertSeverities: analysis.providerAlerts.map((a) => a.severity),
+      expectingPayment: analysis.expecting,
+      radarHits: analysis.radarHits,
+    });
+    const next: Analysis = { ...analysis, risk: updated, gps, forensicDetails };
+    setAnalysis(next);
+    persistScanState('result', next, reportState);
+    setRegion(nearestCoveredRegion(gps.lat, gps.lon));
+    setGpsReportBusy(false);
+  };
+
   const buildEvidence = () => {
     if (!analysis) return null;
     return {
@@ -554,6 +635,8 @@ export default function ScanView({ lang }: { lang: Lang }) {
     setBusy('local');
     setError(null);
     setNotice(null);
+    setGpsReportBusy(false);
+    setGpsReportError(false);
     const { payload, error: err } = await decodeImageFile(file);
     if (signal?.aborted) return;
     if (payload) {
@@ -731,6 +814,8 @@ export default function ScanView({ lang }: { lang: Lang }) {
     setExpectedRadarHash(null);
     setGpsAsk(null);
     setGpsDeclined(false);
+    setGpsReportBusy(false);
+    setGpsReportError(false);
   };
 
   useEffect(() => {
@@ -749,33 +834,33 @@ export default function ScanView({ lang }: { lang: Lang }) {
   return (
     <div className="space-y-4 animate-slide-up">
         {isOffline && stage === 'input' && (
-          <div className="rounded-2xl bg-verdict-caution-soft border-2 border-verdict-caution/60 px-4 py-3 text-slate-900 font-bold text-sm flex items-center gap-2">
-            <WifiOff size={18} className="flex-shrink-0" /> {t.offlineChecksOnly}
+          <div className="rounded-[16px] bg-verdict-caution-soft border border-border border-l-4 border-l-tcs-yellow px-4 py-3 text-ink font-bold text-sm flex items-center gap-2">
+            <WifiOff size={18} className="text-verdict-caution-deep flex-shrink-0" /> {t.offlineChecksOnly}
           </div>
         )}
         {pendingReports > 0 && (
-          <div className="rounded-2xl bg-info-blue/10 border border-info-blue/40 px-4 py-3 text-slate-900 font-semibold text-sm">
+          <div className="rounded-[16px] bg-brand-50 border border-tcs-blue/40 px-4 py-3 text-ink font-semibold text-sm">
             {t.pendingReports.replace('{n}', String(pendingReports))}
           </div>
         )}
         {expectedRadarHash && stage === 'input' && (
-          <div className="rounded-2xl bg-brand-50 border border-brand-200 px-4 py-3 flex items-center gap-2.5 text-brand-950 font-semibold text-sm">
-            <RadarIcon size={18} className="flex-shrink-0 text-brand-700" /> {t.radarVerifyHint}
+          <div className="rounded-[16px] bg-brand-50 border border-tcs-blue/40 px-4 py-3 flex items-center gap-2.5 text-ink font-semibold text-sm">
+            <RadarIcon size={18} className="flex-shrink-0 text-tcs-blue" /> {t.radarVerifyHint}
           </div>
         )}
         {stage === 'input' && (
           <div className="space-y-4">
             <div>
-              <h2 className="font-display text-2xl font-extrabold text-slate-900 text-balance">{t.scanTitle}</h2>
+              <h2 className="font-display text-2xl font-extrabold text-ink text-balance">{t.scanTitle}</h2>
               <p className="mt-1 text-slate-600 leading-snug text-balance">{t.scanHelp}</p>
             </div>
 
             <div className="grid gap-3">
               <button
                 onClick={() => { setPasteMode(false); setCameraOn((v) => !v); }}
-                className="flex items-center gap-4 rounded-2xl bg-brand-700 text-white p-5 text-left font-bold text-lg hover:bg-brand-800 active:scale-[0.99] transition shadow-sm"
+                className="flex items-center gap-4 rounded-[20px] border-2 border-tcs-blue bg-tcs-yellow text-ink p-5 text-left font-bold text-lg hover:bg-tcs-yellow-hover active:translate-y-px transition"
               >
-                <Camera size={28} className="flex-shrink-0" /> {cameraOn ? t.stopCamera : t.startCamera}
+                <Camera size={28} className="text-tcs-blue flex-shrink-0" /> {cameraOn ? t.stopCamera : t.startCamera}
               </button>
 
               <input
@@ -792,24 +877,24 @@ export default function ScanView({ lang }: { lang: Lang }) {
               <button
                 type="button"
                 onClick={() => imgRef.current?.click()}
-                className="flex w-full items-center gap-4 rounded-2xl bg-white border-2 border-slate-200 p-5 text-left font-bold text-lg text-slate-900 hover:border-brand-400 active:scale-[0.99] transition"
+                className="flex w-full items-center gap-4 rounded-[20px] bg-surface border-2 border-border p-5 text-left font-bold text-lg text-ink hover:border-tcs-blue active:scale-[0.99] transition"
               >
-                <ImagePlus size={28} className="text-brand-700 flex-shrink-0" />
+                <ImagePlus size={28} className="text-tcs-blue flex-shrink-0" />
                 {t.uploadImage}
               </button>
 
               <button onClick={() => setPasteMode((v) => !v)}
-                className="flex items-center gap-4 rounded-2xl bg-white border-2 border-slate-200 p-5 text-left font-bold text-lg text-slate-900 hover:border-brand-400 active:scale-[0.99] transition"
+                className="flex items-center gap-4 rounded-[20px] bg-surface border-2 border-border p-5 text-left font-bold text-lg text-ink hover:border-tcs-blue active:scale-[0.99] transition"
               >
-                <ClipboardPaste size={28} className="text-brand-700 flex-shrink-0" /> {t.pasteText}
+                <ClipboardPaste size={28} className="text-tcs-blue flex-shrink-0" /> {t.pasteText}
               </button>
             </div>
 
-            <details className="group rounded-2xl bg-white border-2 border-slate-200">
-              <summary className="flex items-center gap-4 p-5 text-left font-bold text-lg text-slate-900 cursor-pointer list-none">
-                <FileText size={28} className="text-brand-700 flex-shrink-0" />
+            <details className="group rounded-[20px] bg-surface border-2 border-border">
+              <summary className="flex items-center gap-4 p-5 text-left font-bold text-lg text-ink cursor-pointer list-none">
+                <FileText size={28} className="text-tcs-blue flex-shrink-0" />
                 <span className="flex-1 min-w-0 leading-snug break-words">{t.moreInputs}</span>
-                <ChevronDown size={22} className="text-slate-500 transition-transform group-open:rotate-180 flex-shrink-0" />
+                <ChevronDown size={22} className="text-tcs-blue transition-transform group-open:rotate-180 flex-shrink-0" />
               </summary>
               <div className="grid gap-3 px-5 pb-5 min-w-0">
                 <input
@@ -826,9 +911,9 @@ export default function ScanView({ lang }: { lang: Lang }) {
                 <button
                   type="button"
                   onClick={() => pdfRef.current?.click()}
-                  className="w-full flex items-center gap-3 rounded-2xl bg-white border-2 border-slate-200 p-4 text-left font-bold text-base text-slate-900 hover:border-brand-400 active:scale-[0.99] transition"
+                  className="w-full flex items-center gap-3 rounded-[16px] bg-surface border-2 border-border p-4 text-left font-bold text-base text-ink hover:border-tcs-blue active:scale-[0.99] transition"
                 >
-                  <FileText size={24} className="text-brand-700 flex-shrink-0" />
+                  <FileText size={24} className="text-tcs-blue flex-shrink-0" />
                   <span className="min-w-0 leading-snug break-words">{t.uploadPdf}</span>
                 </button>
 
@@ -848,9 +933,9 @@ export default function ScanView({ lang }: { lang: Lang }) {
                     <button
                       type="button"
                       onClick={() => audioRef.current?.click()}
-                      className="flex-1 min-w-0 flex items-center gap-3 rounded-2xl bg-white border-2 border-slate-200 p-4 text-left font-bold text-base text-slate-900 hover:border-brand-400 active:scale-[0.99] transition"
+                      className="flex-1 min-w-0 flex items-center gap-3 rounded-[16px] bg-surface border-2 border-border p-4 text-left font-bold text-base text-ink hover:border-tcs-blue active:scale-[0.99] transition"
                     >
-                      <Mic size={24} className="text-brand-700 flex-shrink-0" />
+                      <Mic size={24} className="text-tcs-blue flex-shrink-0" />
                       <span className="min-w-0 leading-snug break-words">{t.uploadAudio}</span>
                     </button>
 
@@ -860,17 +945,17 @@ export default function ScanView({ lang }: { lang: Lang }) {
                       title={recording ? t.stopRecording : t.recordButton}
                       aria-label={recording ? t.stopRecording : t.recordButton}
                       aria-pressed={recording}
-                      className={`flex-shrink-0 w-14 min-h-[56px] rounded-2xl flex items-center justify-center transition active:scale-[0.99] ${
+                      className={`flex-shrink-0 w-14 min-h-[56px] rounded-[16px] flex items-center justify-center transition active:scale-[0.99] ${
                         recording
-                          ? 'bg-verdict-danger text-white shadow-md shadow-verdict-danger/30'
-                          : 'bg-white border-2 border-slate-200 hover:border-verdict-danger/60'
+                          ? 'bg-tcs-red text-white shadow-md shadow-tcs-red/30'
+                          : 'bg-surface border-2 border-border hover:border-tcs-red/70'
                       }`}
                     >
                       {recording ? (
                         <Square size={20} fill="currentColor" aria-hidden="true" />
                       ) : (
                         <span
-                          className="h-5 w-5 rounded-full bg-verdict-danger ring-4 ring-verdict-danger/20"
+                          className="h-5 w-5 rounded-full bg-tcs-red ring-4 ring-tcs-red/20"
                           aria-hidden="true"
                         />
                       )}
@@ -885,19 +970,19 @@ export default function ScanView({ lang }: { lang: Lang }) {
             )}
 
             {pasteMode && (
-              <div className="rounded-2xl bg-white border-2 border-slate-200 p-4">
+              <div className="rounded-[20px] bg-surface border-2 border-border p-4">
                 <textarea
                   value={pasteText}
                   onChange={(e) => setPasteText(e.target.value)}
                   placeholder={t.pastePlaceholder}
                   aria-label={t.pasteLabel}
                   rows={5}
-                  className="w-full rounded-xl border border-slate-300 p-3 text-base focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  className="w-full rounded-[12px] border border-slate-300 bg-surface p-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-tcs-blue"
                 />
                 <button
                   onClick={onPaste}
                   disabled={!pasteText.trim()}
-                  className="mt-3 w-full rounded-xl bg-brand-700 text-white font-bold py-3 disabled:opacity-40 hover:bg-brand-800 transition"
+                  className="mt-3 w-full rounded-[16px] border-2 border-tcs-blue bg-tcs-yellow text-ink font-bold py-3 disabled:opacity-40 hover:bg-tcs-yellow-hover transition"
                 >
                   {t.analyze}
                 </button>
@@ -905,15 +990,15 @@ export default function ScanView({ lang }: { lang: Lang }) {
             )}
 
             {busy && (
-              <div role="status" aria-live="polite" className="flex items-center gap-3 rounded-2xl bg-brand-50 border border-brand-200 p-4 text-brand-900 font-semibold">
-                <Loader2 className="animate-spin flex-shrink-0" size={20} />
+              <div role="status" aria-live="polite" className="flex items-center gap-3 rounded-[20px] bg-brand-50 border border-tcs-blue/40 p-4 text-ink font-semibold">
+                <Loader2 className="animate-spin text-tcs-blue flex-shrink-0" size={20} />
                 <span className="flex-1">
                   {busy === 'cloud' ? t.analyzingCloud : busy === 'image' ? t.analyzingImage : busy === 'pdf' ? t.analyzingPdf : busy === 'audio' ? t.transcribing : t.analyzing}
                   {busyElapsed >= 5 ? ` · ${busyElapsed} s` : ''}
                 </span>
                 <button
                   onClick={cancelAnalysis}
-                  className="flex-shrink-0 rounded-lg border border-brand-300 px-3 py-1.5 text-sm font-bold text-brand-800 hover:bg-brand-100 transition"
+                  className="flex-shrink-0 rounded-[10px] border border-tcs-blue px-3 py-1.5 text-sm font-bold text-tcs-blue hover:bg-brand-100 transition"
                 >
                   {t.cancel}
                 </button>
@@ -921,35 +1006,35 @@ export default function ScanView({ lang }: { lang: Lang }) {
             )}
 
             {notice && (
-              <div role="status" className="rounded-2xl bg-info-blue/10 border border-info-blue/40 p-4 text-slate-900 font-semibold">
+              <div role="status" className="rounded-[16px] bg-brand-50 border border-tcs-blue/40 p-4 text-ink font-semibold">
                 {notice}
               </div>
             )}
 
             {error && (
-              <div role="alert" className="rounded-2xl bg-verdict-danger-soft border-2 border-verdict-danger/60 p-4 text-slate-900 font-semibold">
+              <div role="alert" className="rounded-[16px] bg-verdict-danger-soft border-2 border-tcs-red p-4 text-ink font-semibold">
                 {error}
               </div>
             )}
 
             <details className="group pt-1">
-              <summary className="mx-auto flex w-fit min-h-[44px] items-center justify-center gap-2 rounded-md border border-taupe bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:border-brand-700 hover:text-brand-800 transition cursor-pointer list-none">
-                <Sparkles size={16} className="text-brand-700 flex-shrink-0" />
+              <summary className="mx-auto flex w-fit min-h-[44px] items-center justify-center gap-2 rounded-[12px] border border-border bg-surface px-4 py-3 text-sm font-bold text-ink hover:border-tcs-blue hover:text-tcs-blue transition cursor-pointer list-none">
+                <Sparkles size={16} className="text-tcs-blue flex-shrink-0" />
                 <span>{t.tryDemo}</span>
-                <ChevronDown size={18} className="text-slate-600 transition-transform group-open:rotate-180 flex-shrink-0" />
+                <ChevronDown size={18} className="text-tcs-blue transition-transform group-open:rotate-180 flex-shrink-0" />
               </summary>
               <div className="mt-3 flex flex-wrap gap-3">
                 <button
                   onClick={() => void runAnalysis(demoPayload('bill'))}
-                  className="flex-1 min-w-[140px] rounded-xl bg-white border-2 border-dashed border-slate-300 px-4 py-3 text-sm font-bold text-slate-700 hover:border-brand-400 hover:text-brand-800 transition"
+                  className="flex-1 min-w-[140px] rounded-[14px] bg-surface border-2 border-dashed border-slate-300 px-4 py-3 text-sm font-bold text-ink hover:border-tcs-blue hover:text-tcs-blue transition"
                 >
-                  <Sparkles size={16} className="inline mr-1.5 -mt-0.5 text-brand-600" /> {t.demoBill}
+                  <Sparkles size={16} className="inline mr-1.5 -mt-0.5 text-tcs-blue" /> {t.demoBill}
                 </button>
                 <button
                   onClick={() => void runAnalysis(demoPayload('parking'))}
-                  className="flex-1 min-w-[140px] rounded-xl bg-white border-2 border-dashed border-slate-300 px-4 py-3 text-sm font-bold text-slate-700 hover:border-brand-400 hover:text-brand-800 transition"
+                  className="flex-1 min-w-[140px] rounded-[14px] bg-surface border-2 border-dashed border-slate-300 px-4 py-3 text-sm font-bold text-ink hover:border-tcs-blue hover:text-tcs-blue transition"
                 >
-                  <Sparkles size={16} className="inline mr-1.5 -mt-0.5 text-brand-600" /> {t.demoParking}
+                  <Sparkles size={16} className="inline mr-1.5 -mt-0.5 text-tcs-blue" /> {t.demoParking}
                 </button>
               </div>
             </details>
@@ -960,30 +1045,30 @@ export default function ScanView({ lang }: { lang: Lang }) {
           <div className="animate-slide-up space-y-6">
             <button
               onClick={() => setStage('input')}
-              className="flex items-center gap-1.5 text-brand-700 font-bold text-sm hover:text-brand-900 transition"
+              className="flex items-center gap-1.5 text-tcs-blue font-bold text-sm hover:text-tcs-blue-deep transition"
             >
               ← {t.back}
             </button>
-            <div className="rounded-3xl bg-white border-2 border-slate-200 p-6 text-center">
-              <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-left">
+            <div className="rounded-[24px] bg-surface border border-border p-6 text-center">
+              <div className="rounded-[16px] bg-surface-muted border border-border p-4 text-left">
                 {analysis.payload.qrBill && (
                   <>
-                    <p className="text-sm font-bold uppercase tracking-wide text-slate-500">{t.payee}</p>
-                    <p className="font-extrabold text-lg text-slate-900 leading-snug break-words">
+                    <p className="text-sm font-bold uppercase tracking-wide text-slate-600">{t.payee}</p>
+                    <p className="font-extrabold text-lg text-ink leading-snug break-words">
                       {analysis.payload.qrBill.fields.creditorName}
                     </p>
                     <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
                       <div>
-                        <span className="text-slate-500">{t.amount} </span>
-                        <span className="font-bold text-slate-900">
+                        <span className="text-slate-600">{t.amount} </span>
+                        <span className="font-bold text-ink">
                           {analysis.payload.qrBill.fields.amount != null
                             ? `${analysis.payload.qrBill.fields.amount.toFixed(2)} ${analysis.payload.qrBill.fields.currency}`
                             : '—'}
                         </span>
                       </div>
                       <div className="col-span-2">
-                        <span className="text-slate-500">{t.iban} </span>
-                        <span className="font-semibold text-slate-800 break-all">
+                        <span className="text-slate-600">{t.iban} </span>
+                        <span className="font-semibold text-ink break-all">
                           {analysis.payload.qrBill.fields.iban}
                         </span>
                       </div>
@@ -992,48 +1077,48 @@ export default function ScanView({ lang }: { lang: Lang }) {
                 )}
                 {analysis.payload.url && (
                   <>
-                    <p className="text-sm font-bold uppercase tracking-wide text-slate-500">{t.domain}</p>
-                    <p className="font-extrabold text-lg text-slate-900 leading-snug break-all">
+                    <p className="text-sm font-bold uppercase tracking-wide text-slate-600">{t.domain}</p>
+                    <p className="font-extrabold text-lg text-tcs-blue leading-snug break-all">
                       {analysis.payload.url.rootDomain || analysis.payload.url.url}
                     </p>
                     {analysis.payload.url.rootDomain && analysis.payload.url.rootDomain !== analysis.payload.url.url && (
-                      <p className="mt-0.5 text-sm text-slate-500 break-all">{analysis.payload.url.url}</p>
+                      <p className="mt-0.5 text-sm text-slate-600 break-all">{analysis.payload.url.url}</p>
                     )}
                   </>
                 )}
                 {!analysis.payload.qrBill && !analysis.payload.url && (
-                  <p className="text-sm text-slate-800 leading-snug whitespace-pre-line line-clamp-4">
+                  <p className="text-sm text-ink leading-snug whitespace-pre-line line-clamp-4">
                     {analysis.extractedText || analysis.payload.raw}
                   </p>
                 )}
               </div>
-              <h2 className="mt-4 font-display text-2xl font-extrabold leading-snug text-slate-900 text-balance">
+              <h2 className="mt-4 font-display text-2xl font-extrabold leading-snug text-ink text-balance">
                 {analysis.payload.kind === 'qr_bill' || analysis.payload.kind === 'parking_url' || !!findAppHandoffProvider(analysis.payload.url?.rootDomain)
                   ? t.contextQuestion
                   : t.contextQuestionMsg}
               </h2>
               {(analysis.payload.kind === 'parking_url' || analysis.payload.kind === 'url') && (
-                <p className="mt-3 text-sm font-semibold text-slate-500 flex items-center justify-center gap-1.5">
-                  <Navigation size={12} /> {t.gpsNote}
+                <p className="mt-3 text-sm font-semibold text-slate-600 flex items-center justify-center gap-1.5">
+                  <Navigation size={12} className="text-tcs-blue" /> {t.gpsNote}
                 </p>
               )}
               {gpsAsk ? (
-                <div className="mt-6 rounded-2xl border-2 border-brand-300 bg-brand-50 p-4 space-y-3">
-                  <p className="font-bold text-slate-900">{t.gpsAskTitle}</p>
-                  <p className="text-sm font-semibold text-slate-500 leading-snug">{t.youAnswered} {gpsAsk.answer === true ? t.yes : gpsAsk.answer === false ? t.no : t.notSure}</p>
-                  <p className="text-sm font-semibold text-slate-700 leading-snug">{t.gpsAskBody}</p>
+                <div className="mt-6 rounded-[20px] border-2 border-tcs-blue bg-brand-50 p-4 space-y-3">
+                  <p className="font-bold text-ink">{t.gpsAskTitle}</p>
+                  <p className="text-sm font-semibold text-slate-600 leading-snug">{t.youAnswered} {gpsAsk.answer === true ? t.yes : gpsAsk.answer === false ? t.no : t.notSure}</p>
+                  <p className="text-sm font-semibold text-ink leading-snug">{t.gpsAskBody}</p>
                   <div className="grid gap-2.5">
                     <button
                       onClick={() => { const a = gpsAsk.answer; setGpsAsk(null); void handleContext(a, true); }}
                       disabled={contextBusy}
-                      className="rounded-xl bg-brand-700 text-white font-bold py-3.5 hover:bg-brand-800 active:scale-[0.99] transition disabled:opacity-50"
+                      className="rounded-[14px] border-2 border-tcs-blue bg-tcs-yellow text-ink font-bold py-3.5 hover:bg-tcs-yellow-hover active:scale-[0.99] transition disabled:opacity-50"
                     >
                       {t.gpsAskYes}
                     </button>
                     <button
                       onClick={() => { const a = gpsAsk.answer; setGpsAsk(null); void handleContext(a, false); }}
                       disabled={contextBusy}
-                      className="rounded-xl bg-white border-2 border-slate-300 text-slate-700 font-bold py-3.5 hover:border-slate-400 active:scale-[0.99] transition disabled:opacity-50"
+                      className="rounded-[14px] bg-surface border-2 border-border text-ink font-bold py-3.5 hover:border-tcs-blue active:scale-[0.99] transition disabled:opacity-50"
                     >
                       {t.gpsAskNo}
                     </button>
@@ -1044,21 +1129,21 @@ export default function ScanView({ lang }: { lang: Lang }) {
                   <button
                     onClick={() => void handleContext(true)}
                     disabled={contextBusy}
-                    className="rounded-xl bg-white border border-taupe text-ink font-bold text-lg py-4 px-4 hover:border-brand-700 hover:bg-brand-50 active:scale-[0.98] transition disabled:opacity-50"
+                    className="rounded-[16px] border-2 border-tcs-blue bg-tcs-yellow text-ink font-bold text-lg py-4 px-4 hover:bg-tcs-yellow-hover active:scale-[0.98] transition disabled:opacity-50"
                   >
                     {t.contextYes}
                   </button>
                   <button
                     onClick={() => void handleContext(false)}
                     disabled={contextBusy}
-                    className="rounded-xl bg-white border border-taupe text-ink font-bold text-lg py-4 px-4 hover:border-brand-700 hover:bg-brand-50 active:scale-[0.98] transition disabled:opacity-50"
+                    className="rounded-[16px] border-2 border-tcs-blue bg-tcs-blue text-white font-bold text-lg py-4 px-4 hover:bg-tcs-blue-deep active:scale-[0.98] transition disabled:opacity-50"
                   >
                     {t.contextNo}
                   </button>
                   <button
                     onClick={() => void handleContext(null)}
                     disabled={contextBusy}
-                    className="rounded-xl bg-white border border-taupe text-ink font-bold text-lg py-4 px-4 hover:border-brand-700 hover:bg-brand-50 active:scale-[0.98] transition disabled:opacity-50"
+                    className="rounded-[16px] bg-surface border-2 border-border text-ink font-bold text-lg py-4 px-4 hover:border-tcs-blue active:scale-[0.98] transition disabled:opacity-50"
                   >
                     {t.contextNotSure}
                   </button>
@@ -1066,7 +1151,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
               )}
               {contextBusy && (
                 <p role="status" className="mt-4 flex items-center justify-center gap-2 text-sm font-semibold text-slate-600">
-                  <Loader2 className="animate-spin flex-shrink-0" size={18} /> {t.checkingArea}
+                  <Loader2 className="animate-spin text-tcs-blue flex-shrink-0" size={18} /> {t.checkingArea}
                 </p>
               )}
             </div>
@@ -1076,34 +1161,34 @@ export default function ScanView({ lang }: { lang: Lang }) {
         {stage === 'result' && analysis && (
           <div className="space-y-4">
             {analysis.providerAlerts.length > 0 && (
-              <div className="rounded-2xl border-2 border-verdict-caution bg-verdict-caution-soft p-5 animate-pop">
-                <h2 className="font-bold text-xl flex items-center gap-2 text-slate-900">
-                  <Megaphone size={20} /> {t.providerAlertBanner}
+              <div className="rounded-[20px] border-2 border-tcs-yellow bg-verdict-caution-soft p-5 animate-pop">
+                <h2 className="font-bold text-xl flex items-center gap-2 text-ink">
+                  <Megaphone size={20} className="text-verdict-caution-deep" /> {t.providerAlertBanner}
                 </h2>
                 {analysis.providerAlerts.map((a) => (
                   <div key={a.id} className="mt-2">
-                    <p className="font-bold text-slate-900 text-lg">{a.provider_name}</p>
-                    <p className="text-sm font-medium text-slate-700 leading-snug">{a.reason}</p>
-                    <p className="mt-1 text-sm font-semibold text-slate-500">{t.providerAlertExpiry}: {new Date(a.expires_at).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}</p>
+                    <p className="font-bold text-ink text-lg">{a.provider_name}</p>
+                    <p className="text-sm font-medium text-ink leading-snug">{a.reason}</p>
+                    <p className="mt-1 text-sm font-semibold text-slate-600">{t.providerAlertExpiry}: {new Date(a.expires_at).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}</p>
                   </div>
                 ))}
               </div>
             )}
 
             {analysis.radarCheck === 'match' && (
-              <div className="rounded-2xl border-2 border-verdict-safe bg-verdict-safe-soft p-5" role="status">
-                <p className="font-extrabold text-slate-900 flex items-center gap-2">
-                  <ShieldCheck size={22} className="flex-shrink-0 text-verdict-safe" /> {t.radarMatchTitle}
+              <div className="rounded-[20px] border-2 border-tcs-blue bg-brand-50 p-5" role="status">
+                <p className="font-extrabold text-ink flex items-center gap-2">
+                  <Shield size={22} className="flex-shrink-0 text-tcs-blue" /> {t.radarMatchTitle}
                 </p>
-                <p className="mt-1.5 text-sm font-semibold text-verdict-safe leading-snug">
+                <p className="mt-1.5 text-sm font-semibold text-tcs-blue leading-snug">
                   {t.radarMatchBody.replace('{count}', String(analysis.radarHits))}
                 </p>
               </div>
             )}
             {analysis.radarCheck === 'different' && (
-              <div className="rounded-2xl border-2 border-slate-300 bg-slate-50 p-5" role="status">
-                <p className="font-extrabold text-slate-800 flex items-center gap-2">
-                  <RadarIcon size={20} className="flex-shrink-0 text-slate-500" /> {t.radarMismatchTitle}
+              <div className="rounded-[20px] border-2 border-border bg-surface p-5" role="status">
+                <p className="font-extrabold text-ink flex items-center gap-2">
+                  <RadarIcon size={20} className="flex-shrink-0 text-tcs-blue" /> {t.radarMismatchTitle}
                 </p>
                 <p className="mt-1.5 text-sm font-semibold text-slate-600 leading-snug">{t.radarMismatchBody}</p>
               </div>
@@ -1111,7 +1196,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
 
             <button
               onClick={() => { setGpsAsk(null); setStage('context'); }}
-              className="flex items-center gap-1.5 text-brand-700 font-bold text-sm hover:text-brand-900 transition"
+              className="flex items-center gap-1.5 text-tcs-blue font-bold text-sm hover:text-tcs-blue-deep transition"
             >
               ← {t.changeAnswer}
             </button>
@@ -1127,37 +1212,71 @@ export default function ScanView({ lang }: { lang: Lang }) {
               onStopSpeak={handleStopSpeak}
             />
 
-            {(analysis.risk.tier === 'high' || analysis.risk.tier === 'uncertain') && (
-              <div className="rounded-2xl bg-white border-2 border-slate-200 p-5 space-y-3">
-                <h2 className="font-bold text-xl flex items-center gap-2 text-slate-900">
-                  <Send size={18} className="text-brand-700" /> {t.reportTitle}
+            {(analysis.risk.tier === 'high' || analysis.risk.tier === 'uncertain') && (() => {
+              const isParking = analysis.payload.kind === 'parking_url';
+              return (
+              <div className="rounded-[24px] bg-surface border border-border p-5 space-y-3">
+                <h2 className="font-bold text-xl flex items-center gap-2 text-ink">
+                  <Send size={18} className="text-tcs-blue" /> {t.reportTitle}
                 </h2>
+                {isParking && analysis.gps && (
+                  <p className="flex items-center gap-1.5 text-sm font-semibold text-tcs-blue leading-snug">
+                    <Navigation size={14} className="flex-shrink-0" /> {t.regionFromGps}
+                  </p>
+                )}
+                {isParking && !analysis.gps && (
+                  <div className="space-y-2">
+                    <p className="text-sm font-semibold text-slate-600 leading-snug">{t.regionParkingGpsHint}</p>
+                    <button
+                      type="button"
+                      onClick={() => void detectParkingGps()}
+                      disabled={gpsReportBusy}
+                      className="inline-flex items-center gap-2 rounded-[12px] border-2 border-tcs-blue bg-surface px-3.5 py-2.5 text-sm font-bold text-tcs-blue hover:bg-brand-50 transition disabled:opacity-50"
+                    >
+                      {gpsReportBusy ? (
+                        <Loader2 size={16} className="animate-spin flex-shrink-0" />
+                      ) : (
+                        <Navigation size={16} className="flex-shrink-0" />
+                      )}
+                      <span>{t.regionUseGps}</span>
+                    </button>
+                    {gpsReportError && (
+                      <p role="alert" className="text-sm font-semibold text-tcs-red-deep">
+                        {t.regionGpsFailed}
+                      </p>
+                    )}
+                  </div>
+                )}
                 <label htmlFor="report-region" className="block text-sm font-bold text-slate-600">{t.regionLabel}</label>
                 <select
                   id="report-region"
                   value={region}
-                  onChange={(e) => setRegion(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 p-3 text-base font-semibold"
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setRegion(val);
+                    if (!isParking) setDefaultRegion(val);
+                  }}
+                  className="w-full rounded-[12px] border-2 border-border bg-surface p-3 text-base font-semibold text-ink"
                 >
                   <option value="" disabled>{t.regionChoose}</option>
                   {REGIONS.map((r) => (
                     <option key={r.id} value={r.id}>{r.labels[lang]}</option>
                   ))}
                 </select>
-                {!region && <p className="text-sm font-semibold text-slate-500">{t.regionRequired}</p>}
+                {!region && <p className="text-sm font-semibold text-slate-600">{t.regionRequired}</p>}
                 {consentAsk && (
-                  <div className="rounded-2xl border-2 border-brand-300 bg-brand-50 p-4 space-y-3">
-                    <p className="text-sm font-semibold text-slate-800 leading-snug">{t.consentReportHint}</p>
+                  <div className="rounded-[20px] border-2 border-tcs-blue bg-brand-50 p-4 space-y-3">
+                    <p className="text-sm font-semibold text-ink leading-snug">{t.consentReportHint}</p>
                     <div className="grid gap-2.5">
                       <button
                         onClick={() => { setConsent(true); setConsentAsk(false); void handleReport(); }}
-                        className="rounded-xl bg-brand-700 text-white font-bold py-3.5 hover:bg-brand-800 active:scale-[0.99] transition"
+                        className="rounded-[14px] border-2 border-tcs-blue bg-tcs-yellow text-ink font-bold py-3.5 hover:bg-tcs-yellow-hover active:scale-[0.99] transition"
                       >
                         {t.consentAllow}
                       </button>
                       <button
                         onClick={() => { setConsent(false); setConsentAsk(false); }}
-                        className="rounded-xl bg-white border-2 border-slate-300 text-slate-700 font-bold py-3.5 hover:border-slate-400 active:scale-[0.99] transition"
+                        className="rounded-[14px] bg-surface border-2 border-border text-ink font-bold py-3.5 hover:border-tcs-blue active:scale-[0.99] transition"
                       >
                         {t.consentDeny}
                       </button>
@@ -1167,26 +1286,27 @@ export default function ScanView({ lang }: { lang: Lang }) {
                 <button
                   onClick={() => void handleReport()}
                   disabled={reportState === 'sending' || reportState === 'done' || reportState === 'queued' || !region}
-                  className="w-full rounded-2xl bg-brand-700 text-white font-bold text-lg py-4 disabled:opacity-50 hover:bg-brand-800 active:scale-[0.98] transition"
+                  className="w-full rounded-[16px] bg-tcs-blue text-white font-bold text-lg py-4 disabled:opacity-50 hover:bg-tcs-blue-deep active:scale-[0.98] transition"
                 >
                   {reportState === 'sending' ? t.sendingReport : reportState === 'done' ? t.reported : reportState === 'queued' ? t.reportQueued : t.reportButton}
                 </button>
                 {reportState === 'error' && (
-                  <p className="text-sm text-verdict-danger font-semibold">{t.reportError}</p>
+                  <p className="text-sm text-tcs-red-deep font-semibold">{t.reportError}</p>
                 )}
               </div>
-            )}
+              );
+            })()}
 
             <button
               onClick={goEvidence}
-              className="w-full rounded-2xl border-2 border-brand-700 text-brand-800 font-bold py-3 hover:bg-brand-50 transition"
+              className="w-full rounded-[16px] border-2 border-tcs-blue bg-surface text-tcs-blue font-bold py-3.5 hover:bg-brand-50 transition"
             >
               {t.evidenceButton}
             </button>
 
             <button
               onClick={reset}
-              className="w-full rounded-2xl bg-slate-200 text-slate-800 font-bold py-4 hover:bg-slate-300 active:scale-[0.98] transition"
+              className="w-full rounded-[16px] border-2 border-tcs-blue bg-tcs-yellow text-ink font-bold text-lg py-4 hover:bg-tcs-yellow-hover active:scale-[0.98] transition"
             >
               {t.newScan}
             </button>

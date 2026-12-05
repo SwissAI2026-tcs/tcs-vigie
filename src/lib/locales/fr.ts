@@ -369,4 +369,10 @@ export const fr: Dict = {
   gymExplain2: 'Les autocollants collés sur les horodateurs renvoient souvent vers de faux sites de paiement : passez uniquement par l\u2019application officielle ou l\u2019horodateur.',
   gymExplain3: 'Les appels urgents d\u2019un proche en détresse demandant un paiement Twint immédiat et le secret sont des arnaques classiques : raccrochez et rappelez la famille directement.',
   radarFallbackSummary: 'Plusieurs signalements récents ({kind}) dans ce canton. Vérifiez toujours avant de cliquer ou de payer.',
+  defaultRegionLabel: 'Région par défaut (factures)',
+  defaultRegionNone: 'Aucune (demander)',
+  regionFromGps: 'Région détectée à partir de votre position GPS actuelle.',
+  regionParkingGpsHint: 'Pour un parking, la région utilise votre position GPS actuelle (et non votre région par défaut).',
+  regionUseGps: 'Détecter ma position GPS',
+  regionGpsFailed: 'Position GPS indisponible — sélectionnez le canton manuellement.',
 };

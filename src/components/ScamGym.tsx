@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Dumbbell, RotateCcw, ShieldCheck, Volume2, XCircle } from 'lucide-react';
+import { CheckCircle2, Medal, RotateCcw, Target, Volume2, XCircle } from 'lucide-react';
 import type { Dict, Lang } from '../lib/i18n';
 import { speakFallback, stopSpeech, useVoiceMode } from '../lib/voice';
 
@@ -114,16 +114,16 @@ export default function ScamGym({ lang, t }: Props) {
 
   if (!started) {
     return (
-      <div className="rounded-lg bg-white border border-taupe-light p-6 space-y-4">
+      <div className="rounded-[24px] bg-surface border border-border p-6 space-y-4">
         <div className="flex items-center gap-3">
-          <Dumbbell size={26} className="text-brand-700 flex-shrink-0" />
+          <Target size={28} className="text-tcs-blue flex-shrink-0" />
           <h2 className="font-display text-2xl font-extrabold text-ink">{t.gymTitle}</h2>
         </div>
         <p className="text-base text-slate-600 leading-relaxed text-pretty">{t.gymIntro}</p>
         <p className="text-sm font-semibold text-slate-600">{t.gymSelfPaced}</p>
         <button
           onClick={restart}
-          className="w-full rounded-md bg-brand-700 text-white font-bold text-lg py-4 px-5 hover:bg-brand-800 active:scale-[0.99] transition"
+          className="w-full rounded-[16px] border-2 border-tcs-blue bg-tcs-yellow text-ink font-bold text-lg py-4 px-5 hover:bg-tcs-yellow-hover active:scale-[0.99] transition"
         >
           {t.gymStart}
         </button>
@@ -133,19 +133,19 @@ export default function ScamGym({ lang, t }: Props) {
 
   if (done) {
     return (
-      <div className="rounded-lg bg-white border border-taupe-light p-6 space-y-4">
+      <div className="rounded-[24px] bg-surface border border-border p-6 space-y-4">
         <div className="flex items-center gap-3">
-          <ShieldCheck size={28} className="text-brand-700 flex-shrink-0" />
+          <Medal size={28} className="text-tcs-blue flex-shrink-0" />
           <h2 className="font-display text-2xl font-extrabold text-ink">{t.gymDone}</h2>
         </div>
-        <p className="text-lg font-bold text-brand-800">
+        <p className="text-lg font-bold text-tcs-blue">
           {t.gymScoreOf.replace('{ok}', String(correctCount)).replace('{total}', String(total))}
         </p>
         <button
           onClick={restart}
-          className="w-full rounded-md bg-brand-700 text-white font-bold text-lg py-4 px-5 flex items-center justify-center gap-2 hover:bg-brand-800 active:scale-[0.99] transition"
+          className="w-full rounded-[16px] border-2 border-tcs-blue bg-tcs-yellow text-ink font-bold text-lg py-4 px-5 flex items-center justify-center gap-2 hover:bg-tcs-yellow-hover active:scale-[0.99] transition"
         >
-          <RotateCcw size={20} className="flex-shrink-0" />
+          <RotateCcw size={20} className="text-tcs-blue flex-shrink-0" />
           <span>{t.gymAgain}</span>
         </button>
       </div>
@@ -155,7 +155,7 @@ export default function ScamGym({ lang, t }: Props) {
   const explain = t[`gymExplain${index + 1}` as keyof Dict] as string;
 
   return (
-    <div className="rounded-lg bg-white border border-taupe-light p-4 sm:p-5 space-y-5 min-w-0">
+    <div className="rounded-[24px] bg-surface border border-border p-4 sm:p-5 space-y-5 min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-bold uppercase tracking-wide text-slate-600">
           {t.gymScenario} {index + 1} / {total}
@@ -163,7 +163,7 @@ export default function ScamGym({ lang, t }: Props) {
         <button
           type="button"
           onClick={quit}
-          className="text-sm font-bold text-brand-800 hover:underline px-2 py-1"
+          className="text-sm font-bold text-tcs-blue hover:underline px-2 py-1"
         >
           {t.gymQuit}
         </button>
@@ -173,8 +173,8 @@ export default function ScamGym({ lang, t }: Props) {
         {SCENARIOS.map((_, i) => (
           <span
             key={i}
-            className={`h-2 flex-1 rounded-sm transition-colors ${
-              i < index ? 'bg-brand-700' : i === index ? 'bg-brand-400' : 'bg-taupe-light'
+            className={`h-2.5 flex-1 rounded-sm transition-colors ${
+              i < index ? 'bg-tcs-blue' : i === index ? 'bg-tcs-yellow border border-tcs-blue' : 'bg-border'
             }`}
           />
         ))}
@@ -184,7 +184,7 @@ export default function ScamGym({ lang, t }: Props) {
         <button
           type="button"
           onClick={() => void speakFallback(scenario.voiceText[lang], lang)}
-          className="inline-flex max-w-full items-center gap-2 rounded-md bg-paper border border-taupe text-brand-800 font-bold px-4 py-3 text-left hover:bg-cream active:scale-[0.99] transition"
+          className="inline-flex max-w-full items-center gap-2 rounded-[12px] bg-surface-muted border-2 border-border text-tcs-blue font-bold px-4 py-3 text-left hover:border-tcs-blue active:scale-[0.99] transition"
         >
           <Volume2 size={20} className="flex-shrink-0" />
           <span>{t.gymPlayVoice}</span>
@@ -206,24 +206,24 @@ export default function ScamGym({ lang, t }: Props) {
               type="button"
               disabled={feedback !== null}
               onClick={() => answer(choice)}
-              className={`w-full rounded-lg border px-4 py-4 text-left font-bold text-base leading-snug transition disabled:cursor-default ${
+              className={`w-full rounded-[16px] border-2 px-4 py-4 text-left font-bold text-base leading-snug transition disabled:cursor-default ${
                 showAsCorrect
-                  ? 'border-verdict-safe bg-verdict-safe-soft text-ink'
+                  ? 'border-tcs-blue bg-brand-50 text-ink'
                   : showAsWrong
-                    ? 'border-verdict-danger bg-verdict-danger-soft text-ink'
+                    ? 'border-tcs-red bg-verdict-danger-soft text-ink'
                     : feedback !== null
-                      ? 'border-taupe-light bg-white text-slate-600'
-                      : 'border-taupe bg-paper text-ink hover:border-brand-700 hover:bg-brand-50'
+                      ? 'border-border bg-surface text-slate-600'
+                      : 'border-border bg-surface text-ink hover:border-tcs-blue hover:bg-brand-50'
               }`}
             >
               <span className="flex items-start gap-3 min-w-0">
                 <span
-                  className={`flex-shrink-0 h-8 w-8 rounded-md flex items-center justify-center text-sm font-extrabold ${
+                  className={`flex-shrink-0 h-8 w-8 rounded-[10px] flex items-center justify-center text-sm font-extrabold ${
                     showAsCorrect
-                      ? 'bg-verdict-safe text-white'
+                      ? 'bg-tcs-blue text-white'
                       : showAsWrong
-                        ? 'bg-verdict-danger text-white'
-                        : 'bg-cream text-ink'
+                        ? 'bg-tcs-red text-white'
+                        : 'bg-surface-muted text-tcs-blue'
                   }`}
                 >
                   {showAsCorrect ? (
@@ -245,15 +245,15 @@ export default function ScamGym({ lang, t }: Props) {
         <div
           role="status"
           aria-live="polite"
-          className={`rounded-lg border p-4 space-y-2 ${
+          className={`rounded-[20px] border border-border border-l-4 p-4 space-y-2 ${
             feedback === 'correct'
-              ? 'border-verdict-safe bg-verdict-safe-soft'
-              : 'border-verdict-danger bg-verdict-danger-soft'
+              ? 'border-l-tcs-blue bg-brand-50'
+              : 'border-l-tcs-red bg-verdict-danger-soft'
           }`}
         >
           <p
             className={`font-bold text-base ${
-              feedback === 'correct' ? 'text-brand-800' : 'text-verdict-danger-deep'
+              feedback === 'correct' ? 'text-tcs-blue' : 'text-tcs-red-deep'
             }`}
           >
             {feedback === 'correct' ? t.gymCorrect : t.gymWrong}
@@ -262,7 +262,7 @@ export default function ScamGym({ lang, t }: Props) {
           <button
             type="button"
             onClick={advance}
-            className="mt-2 w-full rounded-md bg-brand-700 text-white font-bold text-lg py-4 px-5 hover:bg-brand-800 active:scale-[0.99] transition"
+            className="mt-2 w-full rounded-[16px] border-2 border-tcs-blue bg-tcs-yellow text-ink font-bold text-lg py-4 px-5 hover:bg-tcs-yellow-hover active:scale-[0.99] transition"
           >
             {index + 1 < total ? t.gymNext : t.gymFinish}
           </button>
