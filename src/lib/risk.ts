@@ -26,8 +26,8 @@ export interface RiskResult {
   reasons: RiskReason[];
 }
 
-const STRONG_FLAGS = new Set(['iban_bad', 'qrr_bad', 'qrr_missing', 'iban_foreign', 'brand_lookalike', 'domain_unknown', 'url_invalid', 'mismatch_context_no', 'creditor_iban_mismatch', 'homoglyph', 'domain_similarity', 'text_urgency', 'text_payment_pressure', 'prompt_injection']);
-const MEDIUM_FLAGS = new Set(['modified_after_creation', 'suspicious_producer', 'amount_high', 'currency_bad', 'qrr_format', 'no_https', 'shortener', 'odd_port', 'payee_missing', 'creditor_foreign', 'iban_format', 'ai_urgency', 'ai_payment_request', 'ai_generic', 'radar_k3', 'iid_unknown', 'amount_outlier', 'qrr_country_mismatch', 'entropy_high', 'zone_mismatch', 'provider_alert', 'hidden_chars', 'sender_domain_mismatch']);
+const STRONG_FLAGS = new Set(['iban_bad', 'qrr_bad', 'qrr_missing', 'iban_foreign', 'brand_lookalike', 'domain_unknown', 'url_invalid', 'mismatch_context_no', 'creditor_iban_mismatch', 'homoglyph', 'domain_similarity', 'text_urgency', 'text_payment_pressure', 'prompt_injection', 'qr_ref_on_normal_iban', 'qr_iban_currency', 'qr_ref_missing', 'scor_invalid', 'non_reference']);
+const MEDIUM_FLAGS = new Set(['qr_invalid', 'modified_after_creation', 'suspicious_producer', 'amount_high', 'currency_bad', 'qrr_format', 'no_https', 'shortener', 'odd_port', 'payee_missing', 'creditor_foreign', 'iban_format', 'ai_urgency', 'ai_payment_request', 'ai_generic', 'radar_k3', 'iid_unknown', 'amount_outlier', 'qrr_country_mismatch', 'entropy_high', 'zone_mismatch', 'provider_alert', 'hidden_chars', 'sender_domain_mismatch']);
 const GOOD_FLAGS = new Set(['bank_registered']);
 
 export function assessRisk(input: AnalyzeInput): RiskResult {
