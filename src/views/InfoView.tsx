@@ -1,7 +1,9 @@
-import { ShieldAlert, Lock, Scale, Globe2 } from 'lucide-react';
+import { ShieldAlert, Lock, Scale, Globe2, ShieldCheck } from 'lucide-react';
 import type { Dict } from '../lib/i18n';
+import { setConsent, useConsent } from '../lib/consent';
 
 export default function InfoView({ t }: { t: Dict }) {
+  const consent = useConsent();
   return (
     <div className="animate-slide-up space-y-4">
       <div className="rounded-3xl bg-white border-2 border-slate-200 p-6">
@@ -15,6 +17,35 @@ export default function InfoView({ t }: { t: Dict }) {
           <li className="flex gap-2"><Globe2 size={18} className="text-brand-700 flex-shrink-0 mt-0.5" /> Infomaniak (Suisse) — aucune donnée personnelle hors de Suisse</li>
           <li className="flex gap-2"><ShieldAlert size={18} className="text-brand-700 flex-shrink-0 mt-0.5" /> Empreintes anonymisées, agrégation k ≥ 3, aucun profil individuel</li>
         </ul>
+      </div>
+
+      <div className="rounded-3xl bg-white border-2 border-slate-200 p-6">
+        <div className="flex items-center gap-3">
+          <ShieldCheck size={24} className={consent ? 'text-emerald-600' : 'text-slate-400'} />
+          <h2 className="text-xl font-extrabold text-slate-900">{t.consentTitle}</h2>
+        </div>
+        <p className="mt-2 text-slate-700 leading-relaxed">{t.consentBody}</p>
+        <p className="mt-3 text-sm font-bold text-slate-900">
+          {consent ? t.consentStatusOn : t.consentStatusOff}
+        </p>
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <button
+            onClick={() => setConsent(true)}
+            className={`rounded-2xl font-bold py-4 text-lg transition active:scale-[0.99] ${
+              consent ? 'bg-emerald-600 text-white' : 'bg-white border-2 border-slate-300 text-slate-800 hover:border-emerald-500'
+            }`}
+          >
+            {t.consentAllow}
+          </button>
+          <button
+            onClick={() => setConsent(false)}
+            className={`rounded-2xl font-bold py-4 text-lg transition active:scale-[0.99] ${
+              consent === false ? 'bg-slate-700 text-white' : 'bg-white border-2 border-slate-300 text-slate-800 hover:border-slate-500'
+            }`}
+          >
+            {t.consentDeny}
+          </button>
+        </div>
       </div>
 
       <div className="rounded-3xl bg-white border-2 border-slate-200 p-6">

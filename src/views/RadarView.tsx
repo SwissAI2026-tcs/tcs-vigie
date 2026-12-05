@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Radar as RadarIcon, Info, ShieldAlert, Megaphone, Zap, TrendingUp, Loader2, Filter, RefreshCw } from 'lucide-react';
-import type { Lang, Dict } from '../lib/i18n';
+import { useNavigate } from 'react-router-dom';
+import { Radar as RadarIcon, Info, ShieldAlert, Megaphone, TrendingUp, RefreshCw, Filter, WifiOff } from 'lucide-react';
+import { LANGS, type Lang, type Dict } from '../lib/i18n';
 import { REGIONS } from '../lib/privacy';
 import { supabase, supabaseConfigured } from '../lib/supabase';
-import { fetchActiveProviderAlerts, submitReport } from '../lib/radar';
+import { fetchActiveProviderAlerts } from '../lib/radar';
 import type { RadarHit, ProviderAlert } from '../lib/radar';
-import { SYNTHETIC_FRAUD_EVENTS } from '../data/syntheticSwissDatasets';
 import SwitzerlandMap from '../components/SwitzerlandMap';
 
 const K_THRESHOLD = 3;
@@ -13,11 +13,13 @@ const KINDS = ['qr_bill', 'parking_url', 'url', 'sms', 'voice'] as const;
 type KindFilter = (typeof KINDS)[number] | 'all';
 
 export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
+  const navigate = useNavigate();
+  const locale = LANGS.find((l) => l.id === lang)?.voice ?? 'fr-CH';
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
   const [hits, setHits] = useState<RadarHit[] | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [summaries, setSummaries] = useState<Record<string, string>>({});
   const [providerAlerts, setProviderAlerts] = useState<ProviderAlert[]>([]);
-  const [simulating, setSimulating] = useState<string | null>(null);
-  const [simDone, setSimDone] = useState<string | null>(null);
   const [trend, setTrend] = useState<{ last7: number; prev7: number } | null>(null);
   const [regionFilter, setRegionFilter] = useState<string | null>(null);
   const [kindFilter, setKindFilter] = useState<KindFilter>('all');
@@ -27,6 +29,7 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
     setRefreshing(true);
     if (!supabaseConfigured) {
       setHits([]);
+      setLoadFailed(true);
       setProviderAlerts([]);
       setRefreshing(false);
       return;
@@ -36,8 +39,27 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
         supabase.from('radar_summary').select('*').gte('report_count', K_THRESHOLD).order('last_reported_at', { ascending: false }).limit(50),
         fetchActiveProviderAlerts(),
       ]);
-      setHits(radarRes.error ? [] : (radarRes.data || []) as RadarHit[]);
+      if (radarRes.error) {
+        setLoadFailed(true);
+        setHits((prev) => prev ?? []);
+      } else {
+        setLoadFailed(false);
+        setHits((radarRes.data || []) as RadarHit[]);
+      }
       setProviderAlerts(alertsRes);
+
+      // Analyst-approved campaign summaries (public read, RLS-gated): the only
+      // privacy-safe "which scam" text the radar may show.
+      const { data: sumRows } = await supabase
+        .from('campaign_summaries')
+        .select('artifact_hash, lang, summary')
+        .eq('approved', true)
+        .in('lang', [lang, 'en']);
+      const map: Record<string, string> = {};
+      for (const row of sumRows || []) {
+        if (row.lang === lang || !map[row.artifact_hash]) map[row.artifact_hash] = row.summary;
+      }
+      setSummaries(map);
 
       // Trend context: real reports last 7 days vs. previous 7.
       const now = Date.now();
@@ -46,7 +68,8 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
       const { count: realPrev } = await supabase.from('scam_reports').select('id', { count: 'exact', head: true }).gte('created_at', new Date(now - 2 * week).toISOString()).lt('created_at', new Date(now - week).toISOString());
       setTrend({ last7: real7 ?? 0, prev7: realPrev ?? 0 });
     } catch {
-      setHits([]);
+      setLoadFailed(true);
+      setHits((prev) => prev ?? []);
     }
     setRefreshing(false);
   };
@@ -119,28 +142,10 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
     [countsByRegion],
   );
 
-  // Demo control (PRD FR-4.2): simulate a burst of incoming reports for a
-  // synthetic campaign that is just below the k >= 3 threshold, crossing it live.
-  const simulateWave = async () => {
-    const target = SYNTHETIC_FRAUD_EVENTS[0]; // Lausanne parking QR campaign
-    setSimulating(target.artifactKey);
-    const [kindPart, ...rest] = target.artifactKey.split(':');
-    const value = rest.join(':');
-    let kind: 'parking_url' | 'url' = 'parking_url';
-    let rootDomain: string | null = null;
-    if (kindPart === 'url') {
-      rootDomain = value;
-      kind = target.artifactKey.startsWith('url:park') || target.artifactKey.startsWith('url:pay') ? 'parking_url' : 'url';
-    }
-    // Push reports toward the same artifact key so they cluster.
-    for (let i = 0; i < 2; i++) {
-      await submitReport({ kind, rootDomain, region: target.region, risk: target.risk, synthetic: true });
-    }
-    await load();
-    setSimulating(null);
-    setSimDone(target.artifactKey);
-    setTimeout(() => setSimDone(null), 8000);
-  };
+  const filteredRegionCount = useMemo(
+    () => new Set(filtered.map((h) => h.region).filter(Boolean)).size,
+    [filtered],
+  );
 
   const kindLabel = (k: string): string => {
     switch (k) {
@@ -153,6 +158,17 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
     }
   };
 
+  const fmtWhen = (iso: string): string => {
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? '' : d.toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  };
+
+  const fill = (tpl: string, vars: Record<string, string>) =>
+    Object.entries(vars).reduce((s, [k, v]) => s.replace(`{${k}}`, v), tpl);
+
+  const showError = loadFailed && (!hits || hits.length === 0);
+  const showEmpty = hits !== null && !loadFailed && visible.length === 0;
+
   return (
     <div className="animate-slide-up space-y-4">
       <div className="flex items-center gap-3">
@@ -160,7 +176,11 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
           <RadarIcon size={26} className="text-brand-700" />
         </div>
         <h2 className="text-2xl font-extrabold text-slate-900">{t.radarTitle}</h2>
-        {!isOffline && (
+        {isOffline ? (
+          <span className="ml-auto flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-800">
+            <WifiOff size={14} /> {t.offline}
+          </span>
+        ) : (
           <button
             onClick={() => void load()}
             className="ml-auto flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-600 hover:border-brand-400 hover:text-brand-800 transition"
@@ -176,17 +196,26 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
         <p className="text-sm leading-snug text-brand-950">{t.radarNote}</p>
       </div>
 
+      {isOffline && (
+        <p className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-2.5 text-sm font-semibold text-amber-800">
+          {t.radarOfflineStale}
+        </p>
+      )}
+
       {/* Trend context */}
       {trend && (
         <div className="flex items-center gap-3 rounded-2xl bg-white border border-slate-200 p-4">
           <TrendingUp size={20} className={trend.last7 >= trend.prev7 ? 'text-red-500' : 'text-emerald-500'} />
           <p className="text-sm font-semibold text-slate-700">
             {t.radarTrend.replace('{last}', String(trend.last7)).replace('{prev}', String(trend.prev7))}
+            <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-bold ${trend.last7 >= trend.prev7 ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}`}>
+              {trend.last7 >= trend.prev7 ? t.radarTrendUp : t.radarTrendDown}
+            </span>
           </p>
         </div>
       )}
 
-      {/* Live cluster totals (visible clusters × k ≥ 3 rule) */}
+      {/* Live cluster totals — all three cards share the same filtered scope */}
       {hits !== null && visible.length > 0 && (
         <div className="grid grid-cols-3 gap-2">
           <div className="rounded-2xl bg-red-50 border border-red-200 p-3 text-center">
@@ -197,9 +226,9 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
             <p className="text-2xl font-extrabold text-red-800">{filtered.reduce((s, h) => s + h.report_count, 0)}</p>
             <p className="text-xs font-bold text-red-600">{t.radarStatReports}</p>
           </div>
-          <div className="rounded-2xl bg-red-50 border border-red-200 p-3 text-center">
-            <p className="text-2xl font-extrabold text-red-800">{Object.keys(countsByRegion).length}</p>
-            <p className="text-xs font-bold text-red-600">{t.radarStatCantons}</p>
+          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3 text-center">
+            <p className="text-2xl font-extrabold text-slate-700">{filteredRegionCount}</p>
+            <p className="text-xs font-bold text-slate-500">{t.radarStatCantons}</p>
           </div>
         </div>
       )}
@@ -215,7 +244,7 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
               <p className="font-bold text-slate-900">{a.provider_name}</p>
               <p className="mt-1 text-sm font-medium text-slate-700 leading-snug">{a.reason}</p>
               <p className="mt-2 text-xs font-semibold text-slate-500">
-                {t.providerAlertExpiry}: {new Date(a.expires_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                {t.providerAlertExpiry}: {new Date(a.expires_at).toLocaleDateString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
               </p>
             </div>
           ))}
@@ -223,58 +252,86 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
       )}
 
       {hits === null && (
-        <div className="rounded-2xl bg-white border border-slate-200 p-6 text-center text-slate-500 font-semibold">
+        <div className="rounded-2xl bg-white border border-slate-200 p-6 text-center" role="status" aria-live="polite">
           <RadarIcon className="mx-auto animate-spin text-brand-600" size={28} />
+          <p className="mt-3 text-sm font-bold text-slate-600">{t.radarLoading}</p>
         </div>
       )}
 
-      {/* Regional filters (canton level): chips + artifact-kind filter */}
+      {showError && (
+        <div className="rounded-2xl bg-amber-50 border-2 border-amber-300 p-5" role="alert">
+          <div className="flex items-start gap-3">
+            <ShieldAlert size={24} className="text-amber-600 flex-shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <p className="font-extrabold text-amber-900">{t.radarError}</p>
+              {!isOffline && (
+                <button
+                  onClick={() => void load()}
+                  className="mt-3 rounded-xl bg-amber-600 text-white font-bold px-4 py-2.5 text-sm hover:bg-amber-500 active:scale-[0.98] transition"
+                >
+                  {t.radarRefresh}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Filters: two labeled groups, one shared active style */}
       {hits !== null && activeRegions.length > 0 && (
         <div className="rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
           <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-500">
             <Filter size={13} /> {t.radarFilters}
           </p>
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              onClick={() => setRegionFilter(null)}
-              className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${regionFilter === null ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
-            >
-              {t.radarFilterAll}
-            </button>
-            {activeRegions.map((r) => (
+          <div>
+            <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-400">{t.radarFilterRegion}</p>
+            <div className="flex flex-wrap gap-1.5">
               <button
-                key={r.id}
-                onClick={() => setRegionFilter(regionFilter === r.id ? null : r.id)}
-                className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${regionFilter === r.id ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                onClick={() => setRegionFilter(null)}
+                className={`rounded-full px-3 py-2 text-xs font-bold transition ${regionFilter === null ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
               >
-                {r.labels[lang]} · {countsByRegion[r.id]}
-                {spikingRegions.has(r.id) && <TrendingUp size={10} className="inline ml-1 -mt-0.5 text-red-500" />}
+                {t.radarFilterAll}
               </button>
-            ))}
+              {activeRegions.map((r) => (
+                <button
+                  key={r.id}
+                  onClick={() => setRegionFilter(regionFilter === r.id ? null : r.id)}
+                  className={`rounded-full px-3 py-2 text-xs font-bold transition ${regionFilter === r.id ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                >
+                  {r.labels[lang]} · {countsByRegion[r.id]}
+                  {spikingRegions.has(r.id) && <TrendingUp size={10} className="inline ml-1 -mt-0.5 text-red-500" />}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              onClick={() => setKindFilter('all')}
-              className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${kindFilter === 'all' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
-            >
-              {t.radarFilterAll}
-            </button>
-            {KINDS.map((k) => (
+          <div>
+            <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-400">{t.radarFilterKind}</p>
+            <div className="flex flex-wrap gap-1.5">
               <button
-                key={k}
-                onClick={() => setKindFilter(k)}
-                className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${kindFilter === k ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                onClick={() => setKindFilter('all')}
+                className={`rounded-full px-3 py-2 text-xs font-bold transition ${kindFilter === 'all' ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
               >
-                {kindLabel(k)}
+                {t.radarFilterAnyKind}
               </button>
-            ))}
+              {KINDS.map((k) => (
+                <button
+                  key={k}
+                  onClick={() => setKindFilter(kindFilter === k ? 'all' : k)}
+                  className={`rounded-full px-3 py-2 text-xs font-bold transition ${kindFilter === k ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                >
+                  {kindLabel(k)}
+                </button>
+              ))}
+            </div>
           </div>
+          <p className="text-xs font-semibold text-slate-400">{t.radarCountLegend}</p>
         </div>
       )}
 
       {hits !== null && visible.length > 0 && (
         <SwitzerlandMap
           lang={lang}
+          mapLabel={t.radarMapLabel}
           counts={countsByRegion}
           clusters={clustersByRegion}
           selected={regionFilter}
@@ -288,7 +345,7 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
         </div>
       )}
 
-      {hits !== null && visible.length === 0 && (
+      {showEmpty && (
         <div className="rounded-2xl bg-white border-2 border-dashed border-slate-200 p-6 text-center text-slate-600 font-semibold leading-snug">
           {t.radarEmpty}
         </div>
@@ -296,47 +353,45 @@ export default function RadarView({ lang, t }: { lang: Lang; t: Dict }) {
 
       {filtered.map((h) => {
         const regionName = REGIONS.find((r) => r.id === h.region);
-        const label = regionName ? regionName.labels[lang] : 'Suisse';
+        const regionLabel = regionName ? regionName.labels[lang] : null;
+        const headline = regionLabel
+          ? fill(t.radarHitHeadline, { count: String(h.report_count), region: regionLabel })
+          : fill(t.radarHitHeadlineAny, { count: String(h.report_count) });
+        const summary = summaries[h.artifact_hash];
+        const when = fmtWhen(h.last_reported_at);
         return (
-          <div key={h.artifact_hash} className="rounded-2xl bg-red-50 border-2 border-red-300 p-5 pulse-ring">
+          <div key={h.artifact_hash} className="rounded-2xl bg-red-50 border-2 border-red-300 p-5">
             <div className="flex items-start gap-3">
               <ShieldAlert size={26} className="text-red-600 flex-shrink-0 mt-0.5" />
-              <div>
-                <p className="text-lg font-extrabold text-red-900 leading-snug">
-                  {lang === 'fr'
-                    ? `Signalé par ${h.report_count} membres — ${label}`
-                    : `Von ${h.report_count} Mitgliedern gemeldet — ${label}`}
-                </p>
+              <div className="flex-1 min-w-0">
+                <p className="text-lg font-extrabold text-red-900 leading-snug">{headline}</p>
+                {summary && (
+                  <p className="mt-1.5 text-sm font-medium text-red-800 leading-snug">{summary}</p>
+                )}
                 <p className="mt-1 text-sm font-semibold text-red-700">
-                  {kindLabel(h.artifact_kind)} · {h.report_count} {t.radarHitsSuffix}
+                  {kindLabel(h.artifact_kind)} · {h.report_count} {t.radarReportsUnit}
                   {h.region && spikingRegions.has(h.region) && (
                     <span className="ml-2 rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">
                       <TrendingUp size={11} className="inline mr-1 -mt-0.5" />{t.spikeBadge}
                     </span>
                   )}
                 </p>
+                {when && (
+                  <p className="mt-1 text-xs font-semibold text-red-600">
+                    {t.radarHitLastReported.replace('{when}', when)}
+                  </p>
+                )}
+                <button
+                  onClick={() => navigate(`/${lang}/scan`)}
+                  className="mt-3 rounded-xl bg-red-700 text-white font-bold px-4 py-2.5 text-sm hover:bg-red-600 active:scale-[0.98] transition"
+                >
+                  {t.radarHitCheckCta}
+                </button>
               </div>
             </div>
           </div>
         );
       })}
-
-      {/* Demo control: simulate incoming reports crossing k >= 3 (PRD FR-4.2) */}
-      {!isOffline && (
-      <div className="rounded-2xl bg-brand-950 text-white p-5">
-        <h3 className="flex items-center gap-2 font-extrabold"><Zap size={18} className="text-amber-400" /> {t.simulateTitle}</h3>
-        <p className="mt-1.5 text-sm leading-snug text-brand-100">{t.simulateHelp}</p>
-        <button
-          onClick={() => void simulateWave()}
-          disabled={simulating !== null}
-          className="mt-3 w-full rounded-xl bg-amber-500 text-brand-950 font-extrabold py-3 disabled:opacity-50 hover:bg-amber-400 active:scale-[0.98] transition flex items-center justify-center gap-2"
-        >
-          {simulating ? <Loader2 size={18} className="animate-spin" /> : <Zap size={18} />}
-          {simulating ? t.simulating : t.simulateButton}
-        </button>
-        {simDone && <p className="mt-2 text-sm font-bold text-amber-300">{t.simulateDone}</p>}
-      </div>
-      )}
     </div>
   );
 }

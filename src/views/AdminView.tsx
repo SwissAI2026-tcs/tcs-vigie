@@ -3,13 +3,14 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import {
   ShieldAlert, LogOut, Trash2, Loader2, Mail, Lock, RefreshCw, BarChart3,
   Inbox, Database, Megaphone, CheckCircle2, Eye, XCircle, Sparkles, Waves, Search, Plus,
-  Layers, Send, ThumbsUp, ScanLine, ChevronLeft, ChevronRight, MapPin,
+  Layers, Send, ThumbsUp, ScanLine, ChevronLeft, ChevronRight, MapPin, Zap,
 } from 'lucide-react';
 import { supabase, supabaseConfigured } from '../lib/supabase';
 import { dict, type Lang } from '../lib/i18n';
 import { REGIONS } from '../lib/privacy';
 import { langFromPath } from '../lib/langFromPath';
 import { submitReport, type ProviderAlert } from '../lib/radar';
+import { SYNTHETIC_FRAUD_EVENTS } from '../data/syntheticSwissDatasets';
 import { draftCampaignSummary } from '../lib/ai';
 import SwitzerlandMap from '../components/SwitzerlandMap';
 
@@ -323,6 +324,28 @@ export default function AdminView() {
     await Promise.all([loadRows(), loadProviderAlerts(), loadCampaigns()]);
     setWorkBusy(null);
     setWorkMsg(t.wbSeeded);
+  };
+
+  // Demo control (PRD FR-4.2): push reports toward one synthetic campaign so
+  // it crosses the k >= 3 threshold live on the public radar.
+  const simulateWave = async () => {
+    setWorkBusy('sim');
+    setWorkMsg(null);
+    const target = SYNTHETIC_FRAUD_EVENTS[0]; // Lausanne parking QR campaign
+    const [kindPart, ...rest] = target.artifactKey.split(':');
+    const value = rest.join(':');
+    let kind: 'parking_url' | 'url' = 'parking_url';
+    let rootDomain: string | null = null;
+    if (kindPart === 'url') {
+      rootDomain = value;
+      kind = target.artifactKey.startsWith('url:park') || target.artifactKey.startsWith('url:pay') ? 'parking_url' : 'url';
+    }
+    for (let i = 0; i < 2; i++) {
+      await submitReport({ kind, rootDomain, region: target.region, risk: target.risk, synthetic: true });
+    }
+    await Promise.all([loadRows(), loadCampaigns()]);
+    setWorkBusy(null);
+    setWorkMsg(t.simulateDone);
   };
 
   const resetSynthetic = async () => {
@@ -791,13 +814,21 @@ export default function AdminView() {
           <div className="space-y-4">
             <div className="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-3">
               <h3 className="font-extrabold flex items-center gap-2"><Sparkles size={18} className="text-amber-400" /> {t.wbDemoTools}</h3>
-              <div className="grid grid-cols-2 gap-2">
+              <p className="text-xs text-slate-500 leading-snug">{t.simulateHelp}</p>
+              <div className="grid grid-cols-3 gap-2">
                 <button
                   onClick={() => void seedWave()}
                   disabled={workBusy !== null}
                   className="flex items-center justify-center gap-2 rounded-xl bg-brand-600 text-white font-bold py-3 disabled:opacity-40 hover:bg-brand-500 transition text-sm"
                 >
                   {workBusy === 'seed' ? <Loader2 size={16} className="animate-spin" /> : <Waves size={16} />} {t.wbSeed}
+                </button>
+                <button
+                  onClick={() => void simulateWave()}
+                  disabled={workBusy !== null}
+                  className="flex items-center justify-center gap-2 rounded-xl bg-amber-600 text-white font-bold py-3 disabled:opacity-40 hover:bg-amber-500 transition text-sm"
+                >
+                  {workBusy === 'sim' ? <Loader2 size={16} className="animate-spin" /> : <Zap size={16} />} {t.simulateButton}
                 </button>
                 <button
                   onClick={() => void resetSynthetic()}

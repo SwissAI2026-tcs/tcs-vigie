@@ -23,8 +23,24 @@ button {
   100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
 }
 
-.pulse-ring {
-  animation: pulse-ring 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+@media (prefers-reduced-motion: no-preference) {
+  .pulse-ring {
+    animation: pulse-ring 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+}
+
+.swiss-marker:focus {
+  outline: none;
+}
+
+.swiss-marker-focus {
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+
+.swiss-marker:focus-visible .swiss-marker-focus,
+.swiss-marker:focus .swiss-marker-focus {
+  opacity: 1;
 }
 
 @keyframes slide-up {

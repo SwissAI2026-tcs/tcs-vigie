@@ -10,6 +10,7 @@ export interface Dict {
   radarTab: string;
   gymTab: string;
   infoTab: string;
+  languageLabel: string;
   scanTitle: string;
   scanHelp: string;
   startCamera: string;
@@ -32,6 +33,7 @@ export interface Dict {
   nothingFound: string;
   pasteError: string;
   contextQuestion: string;
+  contextQuestionMsg: string;
   yes: string;
   no: string;
   notSure: string;
@@ -50,6 +52,8 @@ export interface Dict {
   iban: string;
   domain: string;
   operator: string;
+  operatorKnown: string;
+  operatorUnknown: string;
   qrRef: string;
   ibanValidShort: string;
   ibanInvalidShort: string;
@@ -59,7 +63,11 @@ export interface Dict {
   stopReading: string;
   reportTitle: string;
   reportButton: string;
+  sendingReport: string;
   reported: string;
+  reportQueued: string;
+  reportError: string;
+  newScan: string;
   regionLabel: string;
   radarTitle: string;
   radarEmpty: string;

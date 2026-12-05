@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import {
   ShieldAlert, Wifi, WifiOff, ScanLine, Radar as RadarIcon, Dumbbell, Info,
 } from 'lucide-react';
-import { LANGS, LANG_IDS, dict, type Lang } from './lib/i18n';
+import ConfigMenu from './components/ConfigMenu';
+import { LANG_IDS, dict, type Lang } from './lib/i18n';
 import ScanView from './views/ScanView';
 import RadarView from './views/RadarView';
 import InfoView from './views/InfoView';
@@ -171,19 +172,11 @@ function Shell() {
             <h1 className="text-xl font-extrabold leading-tight">{t.appName}</h1>
             <p className="text-xs text-brand-200 truncate">{t.tagline}</p>
           </div>
-          <select
-            value={lang}
-            onChange={(e) => {
-              const l = e.target.value as Lang;
-              navigate((l === 'de' ? '/de' : '') + `/${view}`, { replace: true });
-            }}
-            className="ml-auto bg-brand-800/70 border border-brand-600 rounded-lg px-2 py-1.5 text-sm font-semibold"
-            aria-label="language"
-          >
-            {LANGS.map((l) => (
-              <option key={l.id} value={l.id}>{l.label}</option>
-            ))}
-          </select>
+          <ConfigMenu
+            t={t}
+            lang={lang}
+            onLangChange={(l) => navigate(`/${l}/${view}`, { replace: true })}
+          />
           <span className={`flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-full ${!online ? 'bg-amber-500/20 text-amber-200' : 'bg-emerald-500/20 text-emerald-200'}`}>
             {!online ? <WifiOff size={12} /> : <Wifi size={12} />}
             {!online ? t.offline : t.online}
@@ -207,7 +200,7 @@ function Shell() {
               <button
                 key={tab.id}
                 onClick={() => navigate(tab.path)}
-                className={`flex flex-col items-center gap-0.5 py-3 text-xs font-bold transition ${active ? 'text-brand-700' : 'text-slate-400 hover:text-slate-600'}`}
+                className={`flex flex-col items-center gap-0.5 py-3 text-xs font-bold transition ${active ? 'text-brand-700' : 'text-slate-500 hover:text-slate-700'}`}
               >
                 <Icon size={24} strokeWidth={active ? 2.6 : 2} />
                 {tab.label}

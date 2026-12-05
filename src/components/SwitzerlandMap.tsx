@@ -3,6 +3,8 @@ import { REGIONS } from '../lib/privacy';
 
 interface Props {
   lang: Lang;
+  // Localized accessible name for the map image.
+  mapLabel?: string;
   // region id -> total reports in active clusters (k >= 3 each)
   counts: Record<string, number>;
   // region id -> number of distinct active clusters
@@ -65,7 +67,7 @@ export function nearestRegion(lat: number, lon: number): string | null {
   return best;
 }
 
-export default function SwitzerlandMap({ lang, counts, clusters, selected, onSelect, points }: Props) {
+export default function SwitzerlandMap({ lang, mapLabel, counts, clusters, selected, onSelect, points }: Props) {
   const markers = Object.entries(counts)
     .map(([id, count]) => {
       const region = REGIONS.find((r) => r.id === id);
@@ -87,7 +89,7 @@ export default function SwitzerlandMap({ lang, counts, clusters, selected, onSel
 
   return (
     <div className="rounded-2xl bg-white border-2 border-slate-200 p-4">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Map of Switzerland with alert locations">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={mapLabel || 'Map of Switzerland'}>
         <path d={outlinePath} fill="#eef4f7" stroke="#1b5976" strokeWidth="2" strokeLinejoin="round" />
         {points?.map((p, i) => {
           const xy = project(p.lon, p.lat);
@@ -102,13 +104,29 @@ export default function SwitzerlandMap({ lang, counts, clusters, selected, onSel
         {markers.map((m) => {
           const r = 8 + (m.count / max) * 14;
           const dim = selected && selected !== m.id;
+          const interactive = Boolean(onSelect);
+          const toggle = () => onSelect?.(selected === m.id ? null : m.id);
           return (
             <g
               key={m.id}
               opacity={dim ? 0.3 : 1}
-              className={onSelect ? 'cursor-pointer' : undefined}
-              onClick={() => onSelect?.(selected === m.id ? null : m.id)}
+              className={interactive ? 'swiss-marker cursor-pointer' : undefined}
+              role={interactive ? 'button' : undefined}
+              tabIndex={interactive ? 0 : undefined}
+              aria-label={interactive ? `${m.label} — ${m.count}` : undefined}
+              aria-pressed={interactive ? selected === m.id : undefined}
+              onClick={interactive ? toggle : undefined}
+              onKeyDown={interactive ? (e) => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+              } : undefined}
             >
+              {interactive && (
+                <circle
+                  cx={m.xy[0]} cy={m.xy[1]} r={r + 9}
+                  fill="none" stroke="#f59e0b" strokeWidth="3"
+                  className="swiss-marker-focus"
+                />
+              )}
               <circle
                 cx={m.xy[0]} cy={m.xy[1]} r={r + 6}
                 fill="rgba(220,38,38,0.15)"

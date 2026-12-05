@@ -19,6 +19,7 @@ import { demoPayload } from '../lib/demo';
 import { getActiveAlerts } from '../lib/threatSnapshot';
 import { sanitizeForAi } from '../lib/promptInjection';
 import { queueReport, flushOutbox, getQueuedCount, type OutboxReport } from '../lib/outbox';
+import { getConsent, setConsent } from '../lib/consent';
 import CameraScanner from '../components/CameraScanner';
 import ResultCard from '../components/ResultCard';
 import { extractPdf, warmPdfAssets } from '../lib/pdfExtract';
@@ -83,6 +84,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
   const [reportState, setReportState] = useState<ReportState>(stored?.reportState ?? 'idle');
   const [contextBusy, setContextBusy] = useState(false);
   const [region, setRegion] = useState<string>(REGIONS[0].id);
+  const [consentAsk, setConsentAsk] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [recording, setRecording] = useState(false);
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -174,6 +176,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
     void getQueuedCount().then(setPendingReports);
     const on = () => {
       void flushOutbox(async (r) => {
+        if (getConsent() !== true) return false;
         const { submitReport } = await import('../lib/radar');
         const outcome = await submitReport({ kind: r.kind, iban: r.iban, creditorName: r.creditorName, rootDomain: r.rootDomain, region: r.region, risk: r.risk, synthetic: false, extractedText: r.extractedText, lat: r.lat, lon: r.lon });
         return outcome.ok;
@@ -229,8 +232,10 @@ export default function ScanView({ lang }: { lang: Lang }) {
       url: payload.url?.url,
     });
     // Server-side keyed hash (PRD privacy hardening): the client sends only
-    // the artifact key; the HMAC is computed in the database.
-    const hit = offlineRef.current ? null : await lookupRadarHit(artifact);
+    // the artifact key; the HMAC is computed in the database. Gated by the
+    // opt-in consent — no pseudonymised signal leaves the device otherwise.
+    const share = getConsent() === true;
+    const hit = offlineRef.current || !share ? null : await lookupRadarHit(artifact);
     if (signal?.aborted) return;
     const radarCount = hit?.report_count || 0;
 
@@ -277,7 +282,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
     });
     setStage('context');
     setReportState('idle');
-    if (!offlineRef.current) void recordScanEvent(payload.kind, assessRisk(riskInput).tier);
+    if (!offlineRef.current && share) void recordScanEvent(payload.kind, assessRisk(riskInput).tier);
   }, [lang]);
 
   const handleContext = async (answer: boolean | null) => {
@@ -363,6 +368,11 @@ export default function ScanView({ lang }: { lang: Lang }) {
 
   const handleReport = async () => {
     if (!analysis) return;
+    if (getConsent() !== true) {
+      setConsentAsk(true);
+      return;
+    }
+    setConsentAsk(false);
     setReportState('sending');
     const report: OutboxReport = {
       kind: analysis.payload.kind,
@@ -614,6 +624,7 @@ export default function ScanView({ lang }: { lang: Lang }) {
     setError(null);
     setCameraOn(false);
     setReportState('idle');
+    setConsentAsk(false);
   };
 
   useEffect(() => {
@@ -861,6 +872,25 @@ export default function ScanView({ lang }: { lang: Lang }) {
                     <option key={r.id} value={r.id}>{r.labels[lang]}</option>
                   ))}
                 </select>
+                {consentAsk && (
+                  <div className="rounded-2xl border-2 border-brand-300 bg-brand-50 p-4 space-y-3">
+                    <p className="text-sm font-semibold text-slate-800 leading-snug">{t.consentReportHint}</p>
+                    <div className="grid gap-2.5">
+                      <button
+                        onClick={() => { setConsent(true); setConsentAsk(false); void handleReport(); }}
+                        className="rounded-xl bg-emerald-600 text-white font-bold py-3.5 hover:bg-emerald-700 active:scale-[0.99] transition"
+                      >
+                        {t.consentAllow}
+                      </button>
+                      <button
+                        onClick={() => { setConsent(false); setConsentAsk(false); }}
+                        className="rounded-xl bg-white border-2 border-slate-300 text-slate-700 font-bold py-3.5 hover:border-slate-400 active:scale-[0.99] transition"
+                      >
+                        {t.consentDeny}
+                      </button>
+                    </div>
+                  </div>
+                )}
                 <button
                   onClick={() => void handleReport()}
                   disabled={reportState === 'sending' || reportState === 'done'}
